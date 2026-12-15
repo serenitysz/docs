@@ -18,7 +18,7 @@ type Format = "json" | "yaml" | "yml" | "toml";
 type Strictness = "lenient" | "standard" | "strict";
 type ProjectType = "standard" | "library" | "api";
 
-interface Config {
+type Config = {
   $schema: string;
   linter: {
     use: boolean;
@@ -37,7 +37,7 @@ interface Config {
       autofix: boolean;
     };
   };
-}
+};
 
 const ConfigGenerator = () => {
   const [format, setFormat] = useState<Format>("json");
