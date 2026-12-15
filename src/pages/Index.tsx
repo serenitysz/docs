@@ -1,10 +1,10 @@
-import "@/components/landing/story.css";
+import Capabilities from "@/components/landing/Capabilities";
 import Hero from "@/components/landing/Hero";
 import Features from "@/components/landing/Features";
-import Benchmarks from "@/components/landing/Benchmarks";
+import Configuration from "@/components/landing/Configuration";
 import HowItWorks from "@/components/landing/HowItWorks";
 import FAQ from "@/components/landing/FAQ";
-import Integrations from "@/components/landing/Integrations";
+import "@/components/landing/story.css";
 import Footer from "@/components/landing/Footer";
 import Navbar from "@/components/layout/Navbar";
 
@@ -12,12 +12,14 @@ const Index = () => {
   return (
     <div className="landing" id="top">
       <Navbar />
-      <Hero />
-      <Features />
-      <Benchmarks />
-      <HowItWorks />
-      <FAQ />
-      <Integrations />
+      <main>
+        <Hero />
+        <Features />
+        <Capabilities />
+        <Configuration />
+        <HowItWorks />
+        <FAQ />
+      </main>
       <Footer />
     </div>
   );

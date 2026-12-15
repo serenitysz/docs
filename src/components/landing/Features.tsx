@@ -1,198 +1,140 @@
-import { useEffect, useState } from "react";
-import { Zap, Shield, Terminal, Settings } from "lucide-react";
-import { Highlight } from "prism-react-renderer";
-import "@/lib/prism-setup";
-import { rosePineTheme } from "@/lib/prism-theme";
-import "prismjs/components/prism-bash";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, FileCode2, GitCompareArrows } from "lucide-react";
+import { Highlight, themes } from "prism-react-renderer";
+import detective from "@/assets/detective.webp";
 
-const codeLines = [
-  '# serenity.json',
-  '',
-  '{',
-  '  "severity": "warn",',
-  '  "exclude": ["vendor/**", "**/*_generated.go"],',
-  '  "rules": {',
-  '    "no-magic-numbers": true,',
-  '    "error-not-wrapped": true,',
-  '    "context-first-param": true',
-  '  }',
-  '}',
-  '',
-  '# run locally with auto-fix',
-  'serenity check --write ./...',
-  '',
-  '# run in CI and fail only on errors',
-  'serenity check --severity error --format github ./...',
-  '',
-  '# sample output',
-  'internal/service/user.go:44:13  warn  no-magic-numbers',
-  'internal/http/handler.go:88:9   error error-not-wrapped',
-  '2 issues found (1 fixed, 1 remaining)',
-];
-
-const features = [
+const examples = [
   {
-    icon: Zap,
-    title: "Blazing fast",
-    description: "Optimized AST traversal. Analyze 100k lines of code in under 2 seconds.",
-  },
-  {
-    icon: Shield,
-    title: "Zero noise",
-    description: "Only real issues. No false positives. Every warning matters.",
-  },
-  {
-    icon: Settings,
-    title: "Fully configurable",
-    description: "Enable, disable, or adjust any rule. Your codebase, your standards.",
-  },
-  {
-    icon: Terminal,
-    title: "Auto-fix support",
-    description: "Let Serenity fix common issues automatically with --fix flag.",
-  },
-];
-
-const Features = () => {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
+    title: "Resource lifetime",
+    rule: "no-defer-in-loop",
+    mode: "Manual review",
+    file: "archive.go",
+    code: `func scan(paths []string) error {
+    for _, path := range paths {
+        f, err := os.Open(path)
+        if err != nil {
+            return fmt.Errorf("open: %w", err)
         }
-      },
-      { threshold: 0.3 }
-    );
+        defer f.Close()
+        index(f)
+    }
+    return nil
+}`,
+    change: `func scan(paths []string) error {
+    for _, path := range paths {
+        if err := scanFile(path); err != nil {
+            return fmt.Errorf("scan: %w", err)
+        }
+    }
+    return nil
+}
 
-    const element = document.getElementById("features-section");
-    if (element) observer.observe(element);
+func scanFile(path string) error {
+    f, err := os.Open(path)
+    if err != nil {
+        return fmt.Errorf("open: %w", err)
+    }
+    defer f.Close()
+    index(f)
+    return nil
+}`,
+    before: "defer f.Close()",
+    after: "defer f.Close()",
+    hint: "Each file stays open until scan returns. A large batch can exhaust the process’s file descriptors.",
+    result: "Move each file into its own function so Close runs after every iteration. This refactor needs a human review.",
+  },
+  {
+    title: "Error handling",
+    rule: "error-not-wrapped",
+    mode: "Safe fix · --write",
+    file: "publish.go",
+    code: `func publish(job Job) error {
+    if err := queue.Push(job); err != nil {
+        return err
+    }
+    return nil
+}`,
+    before: "return err",
+    after: 'return fmt.Errorf("%w", err)',
+    hint: "The queue error passes through unchanged. Serenity can wrap it and add the fmt import for you.",
+    result: "The wrapper preserves the cause for errors.Is and errors.As. Add operation details to the message if needed.",
+  },
+  {
+    title: "API design",
+    rule: "context-first-param",
+    mode: "Unsafe fix · --write --unsafe",
+    file: "users.go",
+    code: `func lookup(
+    id string,
+    ctx context.Context,
+) (*User, error) {
+    return store.Get(ctx, id)
+}`,
+    before: "    id string,\n    ctx context.Context,",
+    after: "    ctx context.Context,\n    id string,",
+    hint: "Go callers expect context first. Changing this signature can break call sites, so --write alone leaves it untouched.",
+    result: "The context now comes first. Update callers and run your tests before merging this signature change.",
+  },
+];
 
-    return () => observer.disconnect();
-  }, []);
+export default function Features() {
+  const [example, setExample] = useState(examples[0]);
+  const [changed, setChanged] = useState(false);
+  const code = changed ? example.change ?? example.code.replace(example.before, example.after) : example.code;
+  const match = changed ? example.after : example.before;
+  const line = code.slice(0, code.indexOf(match)).split("\n").length;
+  const lines = match.split("\n").length;
 
-  const codeString = codeLines.join('\n');
   return (
-    <section id="features-section" className="py-24 bg-[#08080a] relative overflow-hidden">
-      {/* Smooth transition from hero */}
-      <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-[#08080a] to-transparent z-10" />
-      
-      <div className="container px-4 relative z-20">
-        <div className="grid lg:grid-cols-2 gap-16 items-stretch max-w-7xl mx-auto">
-          {/* Left side - Content */}
-          <div className="flex flex-col justify-center space-y-12">
-            <div className="space-y-8">
-              <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-base font-medium text-primary w-fit">
-                <span className="flex h-2.5 w-2.5 rounded-full bg-primary mr-3 animate-pulse"></span>
-                Why Serenity?
-              </div>
-
-              <h2 className="text-5xl md:text-6xl font-bold tracking-tight text-foreground leading-[1.1]">
-                Zero compromise on <br className="hidden lg:block" />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
-                  code quality.
-                </span>
-              </h2>
-
-              <p className="text-xl md:text-2xl text-muted-foreground leading-relaxed max-w-xl">
-                Stop wasting time on false positives. Serenity is engineered to be the strict,
-                opinionated, and lightning-fast linter your Go codebase deserves.
-              </p>
+    <section className="story-section" id="examples" aria-labelledby="example-title">
+      <div className="story-width story-pair">
+        <div className="story-intro">
+          <img src={detective} width="640" height="470" loading="lazy" alt="" />
+          <h2 id="example-title">Catch bugs<br />before <em>review.</em></h2>
+          <p>Serenity is an open-source Go linter that analyzes your code’s syntax tree. Every finding includes the rule, source location and a hint about what to change.</p>
+          <p>Compare a manual refactor, a safe automatic fix and a signature change that needs explicit approval.</p>
+          <Link className="story-link" to="/docs#rules">Explore Go lint rules <ArrowRight /></Link>
+        </div>
+        <div className="example">
+          <div className="example-choices" role="group" aria-label="Go examples">
+            {examples.map(item => (
+              <button key={item.rule} aria-pressed={item === example} onClick={() => {
+                setExample(item);
+                setChanged(false);
+              }}>{item.title}</button>
+            ))}
+          </div>
+          <div className="go-window" data-fixed={changed}>
+            <div className="go-bar">
+              <FileCode2 size={16} />
+              <code>{example.file}</code>
+              <span>{example.mode}</span>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-              {features.map((feature) => (
-                <div key={feature.title} className="flex flex-col gap-5 group hover:bg-white/[0.02] p-5 rounded-2xl transition-all duration-300 border border-transparent hover:border-white/5 -ml-5">
-                  <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                    <feature.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-foreground mb-2">
-                      {feature.title}
-                    </h3>
-                    <p className="text-muted-foreground leading-relaxed text-base">
-                      {feature.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
+            <Highlight theme={themes.nightOwl} language="go" code={code.replace(/ {4}/g, "\t")}>
+              {({ tokens, getTokenProps }) => (
+                <pre tabIndex={0} aria-label={example.file} key={example.rule}>
+                  {tokens.map((row, i) => (
+                    <span className={i + 1 >= line && i + 1 < line + lines ? "go-line marked" : "go-line"} key={i}>
+                      <span aria-hidden="true">{i + 1}</span>
+                      {row.map((token, j) => <span key={j} {...getTokenProps({ token })} />)}
+                    </span>
+                  ))}
+                </pre>
+              )}
+            </Highlight>
+            <div className="go-note">
+              <div aria-live="polite">
+                <strong>{example.rule} · {example.file}:{line}</strong>
+                <p>{changed ? example.result : example.hint}</p>
+              </div>
+              <button onClick={() => setChanged(!changed)}>
+                <GitCompareArrows size={17} /> {changed ? "Show original" : example.change ? "View refactor" : "Preview fix"}
+              </button>
             </div>
           </div>
-
-                    {/* Right side - Animated code block */}
-
-                    <div className="relative h-full">
-
-                      {/* Glow effect background (Optimized) */}
-                      <div className="absolute -inset-8 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.15),transparent_70%)] animate-pulse-glow" />
-
-                      <div className="relative h-full rounded-2xl overflow-hidden border border-white/10 bg-[#191724]/40 backdrop-blur-2xl flex flex-col shadow-2xl">
-
-                        {/* Liquid glass gloss overlay */}
-
-                        <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/5 via-transparent to-transparent z-10" />
-
-                        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.05),transparent)] z-10" />
-
-                        
-
-                        {/* Code content */}
-
-                        <div className="p-8 font-mono text-sm md:text-base overflow-x-auto relative z-0 flex-1 scrollbar-none">
-
-                          <Highlight theme={rosePineTheme} code={codeString} language="bash">
-
-                            {({ className, style, tokens, getLineProps, getTokenProps }) => (
-
-                              <pre className={`${className} h-full`} style={{...style, backgroundColor: 'transparent'}}>
-
-                                {tokens.map((line, i) => (
-
-                                  <div
-
-                                    key={i}
-
-                                    {...getLineProps({ line })}
-
-                                    className={`transition-all duration-150 will-change-transform ${
-
-                                      isVisible
-
-                                        ? 'opacity-100 translate-x-0'
-
-                                        : 'opacity-0 -translate-x-4'
-
-                                    }`}
-                                    style={{ transitionDelay: `${i * 40}ms` }}
-
-                                  >
-
-                                    {line.map((token, key) => (
-
-                                      <span key={key} {...getTokenProps({ token })} />
-
-                                    ))}
-
-                                  </div>
-
-                                ))}
-
-                              </pre>
-
-                            )}
-
-                          </Highlight>
-
-                        </div>
-
-                      </div>
-
-                    </div>
         </div>
       </div>
     </section>
   );
-};
-
-export default Features;
+}
