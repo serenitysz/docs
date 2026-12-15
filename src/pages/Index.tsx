@@ -2,6 +2,7 @@ import Capabilities from "@/components/landing/Capabilities";
 import Hero from "@/components/landing/Hero";
 import Features from "@/components/landing/Features";
 import Configuration from "@/components/landing/Configuration";
+import Comparison from "@/components/landing/Comparison";
 import HowItWorks from "@/components/landing/HowItWorks";
 import FAQ from "@/components/landing/FAQ";
 import "@/components/landing/story.css";
@@ -17,6 +18,7 @@ const Index = () => {
         <Features />
         <Capabilities />
         <Configuration />
+        <Comparison />
         <HowItWorks />
         <FAQ />
       </main>

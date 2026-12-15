@@ -1,0 +1,102 @@
+.comparison {
+  border-bottom: 1px solid #c8d2d8;
+}
+
+.comparison .story-intro img {
+  width: min(100%, 24rem);
+}
+
+.comparison h2 {
+  font-size: clamp(2.45rem, 4.1vw, 3.75rem);
+}
+
+.comparison-data {
+  font-size: 1rem;
+  color: #42556a;
+}
+
+.comparison-switch {
+  display: flex;
+  gap: 1.6rem;
+  border-bottom: 1px solid #ccd6db;
+}
+
+.comparison-switch button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding-block: 0.5rem 0.8rem;
+  font-weight: 800;
+}
+
+.comparison-switch button:is(:hover, [aria-pressed="true"]) {
+  color: var(--ink);
+  border-color: currentColor;
+}
+
+.comparison-disclosure {
+  margin-top: 1rem;
+  font-size: 0.91rem;
+}
+
+.comparison-disclosure strong {
+  font-weight: 850;
+  color: var(--ink);
+}
+
+.comparison li {
+  margin-top: 1.8rem;
+}
+
+.comparison-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--ink);
+}
+
+.comparison-label a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 1.15rem;
+  font-weight: 850;
+}
+
+.comparison-label a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.comparison-label > span {
+  font: 600 0.95rem "JetBrains Mono", monospace;
+}
+
+.comparison-track {
+  margin: 0.55rem 0;
+  height: 0.65rem;
+  border-radius: 0.25rem;
+  background: #e7edf0;
+}
+
+.comparison-track div {
+  height: 100%;
+  border-radius: inherit;
+  background: #7795ab;
+}
+
+.comparison li:first-child .comparison-track div {
+  background: #126790;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .comparison-track div { transition: width 280ms ease-out; }
+}
+
+@media (max-width: 639px) {
+  .comparison .story-intro img { width: min(92%, 19rem); }
+  .comparison-switch { gap: 1rem; }
+  .comparison-switch button { font-size: 0.9rem; gap: 0.35rem; }
+}
