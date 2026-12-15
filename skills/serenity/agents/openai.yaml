@@ -1,0 +1,4 @@
+interface:
+  display_name: "Serenity"
+  short_description: "Lint Go modules and review safe fixes with Serenity"
+  default_prompt: "Use $serenity to check this Go module and explain the findings before editing."
