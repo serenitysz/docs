@@ -1,0 +1,225 @@
+.flight-nav,
+.flight-hero {
+  font-family: "Nunito Variable", sans-serif;
+}
+
+.flight-nav nav {
+  height: 5.5rem;
+}
+
+.flight-nav nav > a span,
+.flight-hero h1 {
+  font-family: "Fredoka Variable", sans-serif;
+}
+
+.flight-nav nav > a span {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.flight-nav nav > div > a {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.flight-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: clamp(42rem, 100svh, 68rem);
+  padding: 7rem 1.25rem 9rem;
+  background: #91dcff url("../../assets/sky.webp") center bottom / 100% 100% no-repeat;
+  color: #182f49;
+  text-align: center;
+}
+
+.flight-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.flight-hero h1 {
+  font-size: min(4.65vw, 6rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+}
+
+.flight-hero h1 span {
+  position: relative;
+  white-space: nowrap;
+}
+
+.flight-hero h1 svg {
+  position: absolute;
+  bottom: 0;
+  left: -2%;
+  width: 104%;
+  z-index: -1;
+}
+
+.flight-description {
+  margin: 1.65rem 0 2rem;
+  max-width: min(51vw, 35rem);
+  font-weight: 600;
+  font-size: clamp(1.1rem, 1.35vw, 1.3rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.flight-description strong {
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.flight-links {
+  margin-top: 1.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem 0.85rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.flight-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: underline;
+  text-decoration-color: #182f4970;
+  text-underline-offset: 4px;
+}
+
+.flight-links a:hover {
+  text-decoration-color: currentColor;
+}
+
+.flight-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.pilot {
+  position: absolute;
+  width: min(21.5%, 30rem);
+  transform: translateY(-50%);
+}
+
+.pilot-left {
+  left: 3%;
+  top: 57%;
+}
+
+.pilot-right {
+  right: 3%;
+  top: 34%;
+}
+
+.pilot svg {
+  position: absolute;
+  width: 51%;
+  fill: none;
+  stroke: #325776;
+  stroke-width: 2.5;
+  stroke-dasharray: 8 10;
+  stroke-linecap: round;
+  z-index: -1;
+}
+
+.pilot-left svg {
+  right: 79%;
+  top: 61%;
+}
+
+.pilot-right svg {
+  left: 84%;
+  top: 31%;
+}
+
+@media (max-width: 1050px) {
+  .flight-nav nav {
+    height: 4.25rem;
+  }
+
+  .flight-hero {
+    --scene-height: min(37vw, 16rem);
+    grid-template-rows: var(--scene-height) auto;
+    align-content: center;
+    padding: 6rem 1.25rem 7rem;
+    background-size: max(100%, 70rem) 100%;
+  }
+
+  .flight-scene {
+    position: relative;
+    width: min(100%, 40rem);
+    height: 100%;
+  }
+
+  .pilot {
+    width: 44%;
+  }
+
+  .pilot-left {
+    top: 53%;
+    left: 1%;
+  }
+
+  .pilot-right {
+    top: 37%;
+    right: 1%;
+  }
+
+  .flight-hero h1 {
+    font-size: clamp(2.2rem, 7.8vw, 4.5rem);
+    text-wrap: balance;
+  }
+
+  .flight-description {
+    max-width: 32rem;
+    margin: 1.3rem 0 1.6rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .flight-hero {
+    padding: 4.5rem 1.25rem 6rem;
+    background-image: url("../../assets/sky-portrait.webp");
+    background-size: 100% 100%;
+  }
+
+  .flight-hero h1 {
+    font-size: clamp(2rem, 10vw, 3.5rem);
+  }
+
+  .flight-hero h1 br {
+    display: none;
+  }
+
+  .flight-description {
+    margin: 1.1rem 0 1.5rem;
+    font-size: 1.05rem;
+  }
+}
+
+.flight-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+}
+.flight-actions .agent-trigger { width: 100%; min-width: 15.75rem; background: #fff; }
+.flight-actions .agent-trigger:hover { background: #edf9ff; }
+.flight-actions .agent-trigger svg { stroke-width: 0; }
+.agent-trigger svg + svg { margin-left: -0.25rem; }
+
+@media (max-width: 550px) {
+  .flight-actions { flex-direction: column; width: min(100%, 19rem); }
+  .flight-actions .story-button { min-width: 0; padding-inline: 0.75rem; }
+}

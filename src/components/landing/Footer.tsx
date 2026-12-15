@@ -1,54 +1,29 @@
 import { Link } from "react-router-dom";
-import { Github, Twitter } from "lucide-react";
+import { ArrowUp, Github, Twitter } from "lucide-react";
 import serenityLogo from "@/assets/serenity-logo.png";
+import meadow from "@/assets/meadow.webp";
 
-const Footer = () => {
+export default function Footer() {
   return (
-    <footer className="py-12 bg-[#08080a]">
-      <div className="container px-4">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="flex items-center gap-3">
-            <img src={serenityLogo} alt="Serenity" className="w-8 h-8 rounded object-contain" />
-            <span className="font-semibold text-lg">Serenity</span>
-          </div>
-          <nav className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
-            <Link to="/docs" className="hover:text-foreground transition-colors">
-              Documentation
-            </Link>
-            <Link to="/docs#getting-started" className="hover:text-foreground transition-colors">
-              Getting Started
-            </Link>
-            <Link to="/docs#rules" className="hover:text-foreground transition-colors">
-              Rules
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-4">
-            <a
-              href="https://github.com/serenitysz/serenity"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <Github className="h-5 w-5" />
-            </a>
-            <a
-              href="https://twitter.com/serenitylint"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <Twitter className="h-5 w-5" />
-            </a>
-          </div>
-        </div>
-
-        <div className="mt-8 pt-8 border-t border-border text-center text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} Serenity. Open source under the MIT License.</p>
-        </div>
+    <footer className="story-footer">
+      <div className="meadow">
+        <img src={meadow} loading="lazy" alt="" width="1922" height="818" />
+        <h2>Ready for <em>takeoff?</em></h2>
+        <p>Run your first check without a config file.</p>
+        <a href="#quick-start" className="story-button">Install Serenity <ArrowUp /></a>
+      </div>
+      <div className="story-width footer-row">
+        <a href="#top" className="footer-brand"><img src={serenityLogo} width="44" height="44" alt="" />Serenity</a>
+        <nav aria-label="Footer">
+          <Link to="/docs#getting-started">Getting started</Link>
+          <Link to="/docs#cli">CLI</Link>
+          <Link to="/docs#rules">Rules</Link>
+          <Link to="/docs#configuration">Configuration</Link>
+          <a href="https://github.com/serenitysz/serenity" aria-label="GitHub"><Github /></a>
+          <a href="https://x.com/eualmeidazs" aria-label="X (Twitter) @eualmeidazs"><Twitter /></a>
+        </nav>
+        <small>© {new Date().getFullYear()} Serenity · MIT License</small>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

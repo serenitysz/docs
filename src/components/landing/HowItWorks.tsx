@@ -1,57 +1,50 @@
-import { Zap, Brain, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { toast } from "sonner";
 
-const HowItWorks = () => {
+const steps = [
+  { title: "Install with Go", command: "go install github.com/serenitysz/serenity@latest" },
+  { title: "Check your module", command: "serenity check ." },
+  { title: "Apply safe fixes", command: "serenity check --write ." },
+];
+
+export default function HowItWorks() {
+  const [copied, setCopied] = useState("");
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(""), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  async function copy(command: string) {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopied(command);
+      toast.success("Command copied");
+    } catch {
+      toast.error("Select the command and copy it manually.");
+    }
+  }
+
   return (
-    <section className="pt-32 pb-0 bg-[#08080a] relative overflow-hidden">
-      {/* Background Blurs sutis */}
-      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[600px] h-[600px] bg-accent/5 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="container px-4 relative z-10">
-        <div className="max-w-4xl mx-auto text-center mb-24">
-          <h2 className="text-4xl md:text-6xl font-black tracking-tighter mb-6 bg-gradient-to-b from-white to-white/40 bg-clip-text text-transparent italic uppercase">
-            Elite Engineering
-          </h2>
-          <p className="text-xl text-muted-foreground font-medium max-w-2xl mx-auto">
-            Zero overhead. Infinite scalability. Serenity is the final piece of your high-performance Go stack.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24">
-          {[
-            {
-              icon: Zap,
-              title: "Maximum Concurrency",
-              desc: "Full CPU utilization for instant AST generation and parallel processing.",
-              color: "text-primary",
-            },
-            {
-              icon: Brain,
-              title: "Zero-Alloc Engine",
-              desc: "Deep static analysis rules optimized to run with minimal memory footprint.",
-              color: "text-accent",
-            },
-            {
-              icon: ShieldCheck,
-              title: "Smart Auto-Fix",
-              desc: "Detect and resolve complex technical debt automatically with a single flag.",
-              color: "text-primary",
-            }
-          ].map((item, i) => (
-            <div key={i} className="group relative">
-              <div className="h-full p-10 rounded-3xl bg-white/[0.01] border border-white/5 backdrop-blur-xl transition-all duration-500 hover:bg-white/[0.03] hover:-translate-y-2">
-                <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-8">
-                  <item.icon className={`w-8 h-8 ${item.color}`} />
-                </div>
-                <h3 className="text-2xl font-bold text-white mb-4 tracking-tight">{item.title}</h3>
-                <p className="text-muted-foreground leading-relaxed text-lg">{item.desc}</p>
-              </div>
-            </div>
+    <section className="story-section quick-start" id="quick-start" aria-labelledby="start-title">
+      <div className="story-width">
+        <h2 id="start-title">Get started with <em>Serenity.</em></h2>
+        <p>Install the Go CLI, check your module, then apply safe fixes. Review the diff before committing.</p>
+        <ol>
+          {steps.map(({ title, command }, index) => (
+            <li key={command}>
+              <span aria-hidden="true">0{index + 1}</span>
+              <h3>{title}</h3>
+              <code>{command}</code>
+              <button aria-label={`Copy command: ${title}`} onClick={() => copy(command)} title="Copy command">
+                {copied === command ? <Check /> : <Copy />}
+              </button>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
-};
-
-export default HowItWorks;
+}
