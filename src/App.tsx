@@ -2,10 +2,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { Suspense, lazy } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { Suspense, lazy, useEffect } from "react";
+import Index from "./pages/Index";
 
-const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const DocsLayout = lazy(() => import("./components/docs/DocsLayout"));
 const Introduction = lazy(() => import("./pages/docs/Introduction"));
@@ -20,30 +20,38 @@ const LoadingFallback = () => (
   </div>
 );
 
+function PageMetadata() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const page = pathname.replace(/\/$/, "") || "/";
+    const home = page === "/";
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = new URL(canonical.href).origin + page;
+    document.title = home ? "Serenity — Go linter with safe auto-fixes and code diagnostics"
+      : page === "/docs" ? "Serenity documentation — Go lint rules, CLI and configuration" : "Serenity";
+    document.querySelector('meta[name="robots"]')?.setAttribute("content",
+      home || page === "/docs" ? "index,follow,max-image-preview:large" : "noindex");
+  }, [pathname]);
+  return null;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
+      <PageMetadata />
       <Toaster />
       <Sonner />
-      <BrowserRouter 
-        basename={import.meta.env.BASE_URL}
-        future={{
-          v7_startTransition: true,
-          v7_relativeSplatPath: true,
-        }}
-      >
-        <Suspense fallback={<LoadingFallback />}>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/docs" element={<DocsLayout />}>
-              <Route index element={<Introduction />} />
-            </Route>
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
+      <Suspense fallback={<LoadingFallback />}>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/docs" element={<DocsLayout />}>
+            <Route index element={<Introduction />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </TooltipProvider>
   </QueryClientProvider>
 );
