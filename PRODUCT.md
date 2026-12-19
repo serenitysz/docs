@@ -39,7 +39,7 @@ Every diagnostic has a stable rule name (CLI and suppressions), a numeric ID and
 ## Evidence on Hand
 
 - Real rule catalog with before/after Go examples (`src/pages/docs/rules.ts`), CLI reference, config schema, agent skill (`skills/serenity/SKILL.md`).
-- No benchmarks, testimonials or adoption numbers exist; do not invent them.
+- One measured benchmark exists: serenity/bench/compare.py (Serenity, Revive and golangci-lint on pinned projects, 2026-12-19), shown on the landing comparison with its methodology. No testimonials or adoption numbers exist; do not invent them, and rerun the benchmark rather than editing its numbers.
 
 ## Product Principles
 
