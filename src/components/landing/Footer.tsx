@@ -15,10 +15,10 @@ export default function Footer() {
       <div className="story-width footer-row">
         <a href="#top" className="footer-brand"><img src={serenityLogo} width="44" height="44" alt="" />Serenity</a>
         <nav aria-label="Footer">
-          <Link to="/docs#getting-started">Getting started</Link>
-          <Link to="/docs#cli">CLI</Link>
-          <Link to="/docs#rules">Rules</Link>
-          <Link to="/docs#configuration">Configuration</Link>
+          <Link to="/docs">Getting started</Link>
+          <Link to="/docs/cli">CLI</Link>
+          <Link to="/docs/rules">Rules</Link>
+          <Link to="/docs/configuration">Configuration</Link>
           <a href="https://github.com/serenitysz/serenity" aria-label="GitHub"><Github /></a>
           <a href="https://x.com/eualmeidazs" aria-label="X (Twitter) @eualmeidazs"><Twitter /></a>
         </nav>

@@ -57,7 +57,7 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
             <Link
-              to="/docs#getting-started"
+              to="/docs"
               className={`text-sm font-medium transition-colors ${
                 isDocsPage ? "text-foreground" : linkClass
               }`}
@@ -65,7 +65,7 @@ const Navbar = () => {
               Docs
             </Link>
             <Link
-              to="/docs#rules"
+              to="/docs/rules"
               className={`text-sm font-medium transition-colors ${linkClass}`}
             >
               Rules
@@ -97,7 +97,7 @@ const Navbar = () => {
                   : "bg-gradient-to-r from-primary to-accent hover:opacity-90 border-0 text-white font-semibold"
               }
             >
-              <Link to="/docs#getting-started">Get Started</Link>
+              <Link to="/docs">Get Started</Link>
             </Button>
           </div>
 
@@ -117,14 +117,14 @@ const Navbar = () => {
           <div className="md:hidden py-4 border-t border-white/10">
             <div className="flex flex-col gap-4">
               <Link
-                to="/docs#getting-started"
+                to="/docs"
                 className={`text-sm font-medium ${linkClass}`}
                 onClick={() => setIsOpen(false)}
               >
                 Docs
               </Link>
               <Link
-                to="/docs#rules"
+                to="/docs/rules"
                 className={`text-sm font-medium ${linkClass}`}
                 onClick={() => setIsOpen(false)}
               >
@@ -150,7 +150,7 @@ const Navbar = () => {
                 @eualmeidazs
               </a>
               <Button asChild size="sm" className={isHome ? "w-fit rounded-xl bg-[#182f49] text-white hover:bg-[#264868]" : "bg-gradient-to-r from-primary to-accent hover:opacity-90 w-fit text-white font-semibold"}>
-                <Link to="/docs#getting-started" onClick={() => setIsOpen(false)}>
+                <Link to="/docs" onClick={() => setIsOpen(false)}>
                   Get Started
                 </Link>
               </Button>

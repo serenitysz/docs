@@ -49,7 +49,7 @@ const Hero = () => {
             <Github size={16} /> Star on GitHub
           </a>
           <span aria-hidden="true">·</span>
-          <Link to="/docs#getting-started">Read the docs</Link>
+          <Link to="/docs">Read the docs</Link>
           <span aria-hidden="true" className="hidden sm:inline">·</span>
           <a href="#examples">See examples ↓</a>
         </div>

@@ -2,6 +2,10 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Apply the docs theme before first paint: the saved choice, else the system preference.
+      try { document.documentElement.dataset.docTheme = localStorage.getItem("serenity-docs-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Serenity — Go linter with safe auto-fixes and code diagnostics</title>
     <meta name="description" content="Lint Go code for deferred calls in loops, unwrapped errors and API issues. Preview safe fixes, configure rules and run Serenity locally or in CI." />

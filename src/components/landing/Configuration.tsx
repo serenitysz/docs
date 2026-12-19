@@ -53,7 +53,7 @@ export default function Configuration() {
           <img src={mechanic} width="650" height="610" loading="lazy" alt="" />
           <h2 id="config-title">Set the rules<br />for <em>your team.</em></h2>
           <p>Enforce the same checks locally and in CI. Choose a severity for the three rules above and commit <code>serenity.json</code> alongside <code>go.mod</code>.</p>
-          <Link to="/docs#configuration" className="story-link">More configuration options <ArrowRight /></Link>
+          <Link to="/docs/configuration" className="story-link">More configuration options <ArrowRight /></Link>
         </div>
         <div className="config-sheet">
           <h3>serenity.json <span>Recommended preset</span></h3>

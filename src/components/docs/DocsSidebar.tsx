@@ -1,122 +1,44 @@
-import { useState, useEffect } from "react";
-import { Book, Rocket, Terminal, Settings, List } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import { pages, repository, rulePages, type Page } from "@/pages/docs/content";
 
-const sidebarItems = [
-  {
-    title: "Getting Started",
-    id: "getting-started",
-    icon: Rocket,
-  },
-  {
-    title: "CLI Reference",
-    id: "cli",
-    icon: Terminal,
-  },
-  {
-    title: "Rules",
-    id: "rules",
-    icon: List,
-  },
-  {
-    title: "Configuration",
-    id: "configuration",
-    icon: Settings,
-  },
-];
-
-const DocsSidebar = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [activeSection, setActiveSection] = useState("getting-started");
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      {
-        rootMargin: "-20% 0px -35% 0px",
-        threshold: 0,
-      }
-    );
-
-    const sections = sidebarItems.map((item) => document.getElementById(item.id));
-
-    sections.forEach((section) => {
-      if (section) observer.observe(section);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (location.hash) {
-      const id = location.hash.replace("#", "");
-      if (sidebarItems.some(item => item.id === id)) {
-        setActiveSection(id);
-        const element = document.getElementById(id);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth" });
-        }
-      }
-    }
-  }, [location.hash]);
-
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
-    setActiveSection(id);
-    navigate(`/docs#${id}`, { replace: true });
-
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
+export default function DocsSidebar({ current, close }: { current: Page; close?: () => void }) {
+  const inRules = current.path.startsWith("/docs/rules");
   return (
-    <aside className="w-64 shrink-0 border-r border-white/5 hidden lg:block backdrop-blur-sm bg-[#08080a]/50">
-      <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto py-8 px-4">
-        <nav className="space-y-1">
-          {sidebarItems.map((item) => {
-            const isActive = activeSection === item.id;
-
-            return (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => handleLinkClick(e, item.id)}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group relative cursor-pointer",
-                  isActive
-                    ? "bg-white/5 text-foreground shadow-[inset_0_0_20px_rgba(255,255,255,0.02)]"
-                    : "text-muted-foreground hover:text-white hover:bg-white/5"
+    <nav className="doc-nav" aria-label="Documentation">
+      {Array.from(new Set(pages.map(page => page.group))).map(group => (
+        <div key={group}>
+          <h2>{group}</h2>
+          <ul>
+            {pages.filter(page => page.group === group).map(page => (
+              <li key={page.path}>
+                <Link to={page.path} onClick={close} aria-current={current === page ? "page" : undefined}>
+                  <span>{page.title}</span>
+                  {page.path === "/docs/rules" && <small>{rulePages.length}</small>}
+                </Link>
+                {page.path === "/docs/rules" && inRules && (
+                  <ul className="doc-subnav">
+                    {rulePages.map(rule => (
+                      <li key={rule.path}>
+                        <Link to={rule.path} onClick={close} aria-current={current === rule ? "page" : undefined}>
+                          <span>{rule.title}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              >
-                {isActive && (
-                  <div className="absolute left-0 w-1 h-4 bg-gradient-to-b from-primary to-accent rounded-r-full" />
-                )}
-                <item.icon
-                  className={cn(
-                    "h-4 w-4 transition-colors",
-                    isActive ? "text-primary" : "group-hover:text-white"
-                  )}
-                />
-                <span className={cn("transition-colors", isActive ? "gradient-text font-bold" : "")}>
-                  {item.title}
-                </span>
-              </a>
-            );
-          })}
-        </nav>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href={repository + "/releases"} target="_blank" rel="noreferrer"><span>Releases</span><ArrowUpRight aria-hidden /></a></li>
+          <li><a href={repository + "/issues"} target="_blank" rel="noreferrer"><span>Report an issue</span><ArrowUpRight aria-hidden /></a></li>
+        </ul>
       </div>
-    </aside>
+    </nav>
   );
-};
-
-export default DocsSidebar;
+}

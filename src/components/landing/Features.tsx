@@ -94,7 +94,7 @@ export default function Features() {
           <h2 id="example-title">Catch bugs<br />before <em>review.</em></h2>
           <p>Serenity is an open-source Go linter that analyzes your code’s syntax tree. Every finding includes the rule, source location and a hint about what to change.</p>
           <p>Compare a manual refactor, a safe automatic fix and a signature change that needs explicit approval.</p>
-          <Link className="story-link" to="/docs#rules">Explore Go lint rules <ArrowRight /></Link>
+          <Link className="story-link" to="/docs/rules">Explore Go lint rules <ArrowRight /></Link>
         </div>
         <div className="example">
           <div className="example-choices" role="group" aria-label="Go examples">

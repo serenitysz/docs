@@ -1,0 +1,99 @@
+import { installCommand, site, skillCommand, type Page } from "./content";
+import type { Rule } from "./rules";
+
+const review = "Before checking, run serenity status to find the active configuration (it honors SERENITY_CONFIG_PATH and parent directories). If assistance.autofix is true, a check edits files: use a temporary copy with assistance.autofix set to false via --config. Use serenity check -f json --max-issues 0 ./... so you get every issue as one JSON document on stdout; runs otherwise stop at 20 issues.";
+const report = "Report the commands you ran and their exit codes (0 clean, 1 issues at or above failOn, 2 usage or config error, 3 internal error). Treat parse-error diagnostics as files that were not linted. Include the rule, file and line for each finding.";
+const rulesTask = "Audit the active Serenity lint rules in this Go module. Compare the project's explicit rules with the recommended preset. Run serenity check -f json --max-issues 0 ./... and group findings by rule. Explain the impact and show a minimal Go revision for each group. Separate safe rewrites, manual changes and changes that may break callers. Leave source and configuration unchanged.";
+
+export function rulePrompt(rule: Rule) {
+  return [
+    `Review this Go module for Serenity's ${rule.name} diagnostic (ID ${rule.id}). ${rule.description}`,
+    review,
+    `Check linter.rules.${rule.group}.${rule.key}. If it is inactive, enable it in a temporary config only, using ${JSON.stringify({severity: "warn", ...rule.options})} and use: true for its group. Run serenity check -f json --max-issues 0 ./... with the appropriate config.`,
+    `Focus on this rule. What it checks: ${rule.checks.join(" ")}`,
+    ...rule.caveats ? [`Known limitations: ${rule.caveats.join(" ")}`] : [],
+    `The fix category is "${rule.fix}".${rule.rewrite ? " Serenity's rewrite: " + rule.rewrite : ""} Show a minimal before/after diff for each affected site, explain any risks and leave the working tree untouched.`,
+    report,
+  ].join("\n\n");
+}
+
+// A short request for chat apps: the agent reads the page itself.
+export const askPrompt = (page: Page) =>
+  `I use Serenity, a Go linter. Read ${site}${page.path}.md and help me apply it to my project.`;
+
+export function pagePrompt(page: Page, config: { filename: string; output: string }) {
+  if (page.rule) return rulePrompt(page.rule);
+  switch (page.path) {
+    case "/docs":
+      return [
+        "Set up Serenity for this Go project and run a first lint check. Locate the relevant go.mod and follow the repository's tooling instructions.",
+        `Use the pinned Serenity binary if available. Otherwise verify Go is installed and run ${installCommand}. Verify the installation with serenity check --help.`,
+        review,
+        "From the module root run serenity check -f json ./... without --write or --unsafe. If there is no config, use the defaults. Do not change tracked files.",
+        report + " Suggest the smallest safe next step for each issue.",
+      ].join("\n\n");
+    case "/docs/configuration":
+      return [
+        `Configure Serenity for this Go module using the following ${config.filename}. Locate go.mod and inspect any existing Serenity settings before editing.`,
+        "If a config exists, preserve unrelated settings and flag conflicting values before replacing them. Avoid creating competing configs. Save the selected settings, then validate them with serenity check --config <actual-config-path> ./... using the real path.",
+        review + " Leave Go source files untouched, even if the requested final config enables automatic edits.",
+        "Show the configuration diff and validation result. " + report,
+        config.filename + "\n```" + config.filename.split(".").pop() + "\n" + config.output + "\n```",
+      ].join("\n\n");
+    case "/docs/fixes":
+      return [
+        "Apply only safe Serenity fixes in the current Go module. Inspect git status and preserve existing work. Skip files with unrelated edits if you cannot isolate the changes.",
+        review,
+        "Run serenity check -f json ./... first. Run serenity check --write on the eligible files only. Never pass --unsafe. Review git diff and confirm that all edits address the reported issues. Rerun the check and test the affected packages with go test.",
+        "Summarize changed files, test results and remaining manual fixes separately. " + report,
+      ].join("\n\n");
+    case "/docs/cli":
+      return [
+        "Identify the correct Serenity CLI invocation for this repository. Locate the Go modules, check serenity --version and serenity check --help, and identify the active configuration.",
+        review,
+        "Run a read-only check with -f concise and --max-issues 10 from the relevant module root. Explain the selected flags and give a reproducible command for a full run. Do not edit project files.",
+        report,
+      ].join("\n\n");
+    case "/docs/output":
+      return [
+        "Run Serenity on this Go module and turn its output into a structured report. Do not edit files.",
+        review,
+        "Run serenity check -f json --max-issues 0 ./... from the module root. Read summary.failed, summary.limitReached and the counts, then group diagnostics by rule using rule, path, line, column, fix and source. If the document has an error object instead, report its kind, message and hint.",
+        report,
+      ].join("\n\n");
+    case "/docs/cache":
+      return [
+        "Check how Serenity's lint cache is set up for this repository and its CI. Do not change files unless asked.",
+        "Run serenity status and read performance.use, performance.caching and performance.threads in the active config. Note whether SERENITY_CACHE_DIR is set locally or in CI workflows, and whether the CI saves that directory between runs with a key that includes the config and Go files.",
+        "Time two consecutive runs of serenity check -f concise --max-issues 0 ./... to confirm the second one reuses results. Suggest the smallest change that would enable or improve caching in CI.",
+        report,
+      ].join("\n\n");
+    case "/docs/rules":
+      return [rulesTask, review, report].join("\n\n");
+    case "/docs/suppressions":
+      return [
+        "Audit // @serenity-ignore and // @serenity-ignore-all comments in this Go module. Run serenity check -f json --max-issues 0 ./... and identify stale, overly broad or misplaced exceptions.",
+        review,
+        "Use the CLI rule name for suppressions. Inline comments apply to their line and the following line. File-wide comments belong before the package declaration. Propose the narrowest justified exception or a code fix. Do not edit files or hide findings.",
+        report,
+      ].join("\n\n");
+    case "/docs/agents":
+      return [
+        "Set up the Serenity skill for the coding agent used in this repository. Check project instructions and existing skills first. Avoid changing other agents or global settings.",
+        `If the skill is missing, use npx skills add serenitysz/docs and select the Serenity skill for this project. The all-agents command is ${skillCommand}, but only use it if explicitly requested. Verify the CLI separately with serenity check --help.`,
+        review,
+        "Verify setup with a read-only serenity check -f concise --max-issues 10 ./... from the Go module root. Show the skill location and any setup changes. " + report,
+      ].join("\n\n");
+    case "/docs/ci": {
+      const workflow = page.sections[0].blocks.find(block => typeof block !== "string" && "filename" in block);
+      return [
+        "Integrate Serenity into this repository's GitHub Actions checks for pushes and pull requests. Inspect existing workflows, module roots and pinned versions. Update an existing lint job if possible and avoid duplicate runs.",
+        "Adapt the example below. Use read-only contents permissions, the correct working directory and the project's Go version. Disable automatic edits in CI. Run the lint command locally, validate the YAML and show the diff. Do not push, publish or change Go source.",
+        report,
+        typeof workflow === "object" && "code" in workflow ? workflow.code : "Run serenity check -f github --max-issues 0 ./...",
+      ].join("\n\n");
+    }
+    default:
+      return `Follow the Serenity guide for ${page.title} in this repository. ${page.intro} ${report}`;
+  }
+}
