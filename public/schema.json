@@ -154,7 +154,7 @@
                 "autofix": {
                     "default": false,
                     "type": "boolean",
-                    "description": "Automatically apply fixes when possible."
+                    "description": "Apply safe fixes on every check, as if --write were given. Requires assistance.use. Presets never turn it on, and unsafe fixes still need --write --unsafe."
                 }
             },
             "description": "Editor assistance and hints."
