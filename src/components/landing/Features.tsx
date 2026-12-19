@@ -47,7 +47,7 @@ func scanFile(path string) error {
   {
     title: "Error handling",
     rule: "error-not-wrapped",
-    mode: "Safe fix · --write",
+    mode: "Unsafe fix · --write --unsafe",
     file: "publish.go",
     code: `func publish(job Job) error {
     if err := queue.Push(job); err != nil {
@@ -58,7 +58,7 @@ func scanFile(path string) error {
     before: "return err",
     after: 'return fmt.Errorf("%w", err)',
     hint: "The queue error passes through unchanged. Serenity can wrap it and add the fmt import for you.",
-    result: "The wrapper preserves the cause for errors.Is and errors.As. Add operation details to the message if needed.",
+    result: "The wrapper preserves the cause for errors.Is and errors.As, but err == target comparisons stop matching, so the fix needs --unsafe. Add operation details to the message if needed.",
   },
   {
     title: "API design",
