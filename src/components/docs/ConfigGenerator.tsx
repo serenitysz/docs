@@ -13,10 +13,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronsUpDown, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SCHEMA_URL } from "@/lib/schema";
 
 type Format = "json" | "yaml" | "yml" | "toml";
 type Strictness = "lenient" | "standard" | "strict";
 type ProjectType = "standard" | "library" | "api";
+
+type RuleGroup = Record<string, unknown>;
 
 type Config = {
   $schema: string;
@@ -24,19 +27,31 @@ type Config = {
     use: boolean;
     rules: {
       recommended: boolean;
-      errors: Record<string, unknown>;
-      imports: Record<string, unknown>;
-      bestPractices: Record<string, unknown>;
-      correctness: Record<string, unknown>;
-      complexity: Record<string, unknown>;
-      naming: Record<string, unknown>;
-      style: Record<string, unknown>;
-    };
-    assistance?: {
-      use: boolean;
-      autofix: boolean;
+      errors: RuleGroup;
+      imports: RuleGroup;
+      bestPractices: RuleGroup;
+      correctness: RuleGroup;
+      complexity: RuleGroup;
+      naming: RuleGroup;
+      style: RuleGroup;
     };
   };
+  assistance?: {
+    use: boolean;
+    autofix: boolean;
+  };
+};
+
+const GROUPS = ["errors", "imports", "bestPractices", "correctness", "complexity", "naming", "style"] as const;
+
+// Serenity ignores a rule group unless it declares `use: true`, and an empty group is just noise.
+const withGroupDefaults = (config: Config): Config => {
+  const rules = { ...config.linter.rules } as Config["linter"]["rules"] & Record<string, unknown>;
+  for (const group of GROUPS) {
+    if (Object.keys(rules[group]).length === 0) delete rules[group];
+    else rules[group] = { use: true, ...rules[group] };
+  }
+  return { ...config, linter: { ...config.linter, rules } };
 };
 
 const ConfigGenerator = () => {
@@ -128,7 +143,7 @@ const ConfigGenerator = () => {
     },
     {
       name: "Complexity",
-      rules: ["maxFuncLines", "cyclomaticComplexity", "maxNestingDepth"],
+      rules: ["maxFuncLines", "cyclomaticComplexity", "maxNestingDepth", "maxLineLength"],
     },
     {
       name: "Naming",
@@ -138,7 +153,6 @@ const ConfigGenerator = () => {
       name: "Style",
       rules: [
         "preferIncDec",
-        "maxLineLength",
         "packageComments",
         "commentSpacing",
         "fileHeader",
@@ -148,7 +162,7 @@ const ConfigGenerator = () => {
 
   const generateConfig = useCallback(() => {
     const config: Config = {
-      $schema: "https://raw.githubusercontent.com/serenitysz/serenity/main/schema.json",
+      $schema: SCHEMA_URL,
       linter: {
         use: true,
         rules: {
@@ -173,7 +187,7 @@ const ConfigGenerator = () => {
     if (rules.disallowedPackages) config.linter.rules.imports.disallowedPackages = { severity: "error", packages: ["log"] };
 
     if (rules.noMagicNumbers) config.linter.rules.bestPractices.noMagicNumbers = { severity: "warn" };
-    if (rules.maxParams) config.linter.rules.bestPractices.maxParams = { max: 5 };
+    if (rules.maxParams) config.linter.rules.bestPractices.maxParams = { severity: "warn", max: 5 };
     if (rules.useContextInFirstParam) config.linter.rules.bestPractices.useContextInFirstParam = { severity: "error" };
     if (rules.noDeferInLoop) config.linter.rules.bestPractices.noDeferInLoop = { severity: "error" };
     if (rules.useSliceCapacity) config.linter.rules.bestPractices.useSliceCapacity = { severity: "warn" };
@@ -194,14 +208,14 @@ const ConfigGenerator = () => {
     if (rules.maxFuncLines) config.linter.rules.complexity.maxFuncLines = { severity: "warn", max: 60 };
     if (rules.cyclomaticComplexity) config.linter.rules.complexity.cyclomaticComplexity = { severity: "warn", max: 10 };
     if (rules.maxNestingDepth) config.linter.rules.complexity.maxNestingDepth = { severity: "warn", max: 5 };
+    if (rules.maxLineLength) config.linter.rules.complexity.maxLineLength = { severity: "warn", max: 120 };
 
     if (rules.receiverNames) config.linter.rules.naming.receiverNames = { severity: "info", maxSize: 3 };
     if (rules.bannedChars) config.linter.rules.naming.bannedChars = { severity: "error", chars: ["\u200b"] };
     if (rules.importedIdentifiers) config.linter.rules.naming.importedIdentifiers = { severity: "error", pattern: "^[a-z][a-z0-9]*$" };
 
     if (rules.preferIncDec) config.linter.rules.style.preferIncDec = { severity: "info" };
-    if (rules.maxLineLength) config.linter.rules.style.maxLineLength = { severity: "warn", max: 120 };
-    if (rules.packageComments) config.linter.rules.style.packageComments = { severity: "info", requireTopOfFile: true };
+        if (rules.packageComments) config.linter.rules.style.packageComments = { severity: "info", requireTopOfFile: true };
     if (rules.commentSpacing) config.linter.rules.style.commentSpacing = { severity: "info" };
     if (rules.fileHeader) config.linter.rules.style.fileHeader = { severity: "error", header: "Copyright 2024" };
 
@@ -210,13 +224,13 @@ const ConfigGenerator = () => {
       if (rules.cyclomaticComplexity) (config.linter.rules.complexity.cyclomaticComplexity as Record<string, unknown>).max = 5;
       if (rules.receiverNames) (config.linter.rules.naming.receiverNames as Record<string, unknown>).severity = "warn";
       if (rules.noMagicNumbers) (config.linter.rules.bestPractices.noMagicNumbers as Record<string, unknown>).severity = "error";
-      if (rules.maxLineLength) (config.linter.rules.style.maxLineLength as Record<string, unknown>).max = 100;
+      if (rules.maxLineLength) (config.linter.rules.complexity.maxLineLength as Record<string, unknown>).max = 100;
     } else if (strictness === "lenient") {
       if (rules.maxFuncLines) (config.linter.rules.complexity.maxFuncLines as Record<string, unknown>).max = 100;
       if (rules.cyclomaticComplexity) (config.linter.rules.complexity.cyclomaticComplexity as Record<string, unknown>).max = 20;
       if (rules.receiverNames) (config.linter.rules.naming.receiverNames as Record<string, unknown>).severity = "info";
       if (rules.noMagicNumbers) (config.linter.rules.bestPractices.noMagicNumbers as Record<string, unknown>).severity = "info";
-      if (rules.maxLineLength) (config.linter.rules.style.maxLineLength as Record<string, unknown>).max = 140;
+      if (rules.maxLineLength) (config.linter.rules.complexity.maxLineLength as Record<string, unknown>).max = 140;
     }
 
     if (projectType === "library") {
@@ -227,18 +241,18 @@ const ConfigGenerator = () => {
     } else if (projectType === "api") {
       if (strictness !== "strict") {
         if (rules.maxFuncLines) (config.linter.rules.complexity.maxFuncLines as Record<string, unknown>).max = 80;
-        if (rules.maxLineLength) (config.linter.rules.style.maxLineLength as Record<string, unknown>).max = 120;
+        if (rules.maxLineLength) (config.linter.rules.complexity.maxLineLength as Record<string, unknown>).max = 120;
       }
     }
 
     if (autoFix) {
-      config.linter.assistance = {
+      config.assistance = {
         use: true,
         autofix: true,
       };
     }
 
-    return formatConfig(config, format);
+    return formatConfig(withGroupDefaults(config), format);
   }, [format, strictness, projectType, autoFix, rules]);
 
   useEffect(() => {
