@@ -17,6 +17,12 @@
                     "default": "warn",
                     "enum": ["off", "info", "warn", "error"],
                     "description": "The severity of the rule that will be issued for the issue."
+                },
+                "exclude": {
+                    "type": "array",
+                    "items": { "type": "string", "minLength": 1 },
+                    "description": "Files this rule skips, as .gitignore-style globs relative to the folder of the config file. A pattern without a slash matches a name at any depth (\"*_test.go\"); one with a slash matches from the config folder, a matched folder covers its contents, and ** stands for any number of folders (\"internal/gen/**\").",
+                    "examples": [["*_test.go"], ["internal/gen/**", "**/*.pb.go"]]
                 }
             },
             "required": ["severity"]

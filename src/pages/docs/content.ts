@@ -30,12 +30,12 @@ export const ruleConfig = (rule: Rule) => JSON.stringify({
 }, null, 2);
 
 const sampleOutput = `Warn • use-slice-capacity (10) [fixable]
-orders.go:6:12
+orders.go:6:2
 
   5 │ func Totals(orders []Order) []int {
-> 6 │     totals := make([]int, len(orders))
-    │               ^
-  7 │     for i, o := range orders {
+> 6 │     totals := []int{}
+    │     ^
+  7 │     for _, o := range orders {
 
 Hint:
   provide slice capacity when initializing "totals" in function "Totals"
@@ -174,6 +174,17 @@ autofix = false`, language: "toml", filename: "serenity.toml" }),
           ["never", "Never. Useful while you adopt a new rule."],
         ]),
         { code: '{\n  "linter": {\n    "use": true,\n    "failOn": "error",\n    "rules": { "recommended": true }\n  }\n}', language: "json", filename: "serenity.json" }),
+      section("exclude", "Skipping files for one rule",
+        "Each rule takes an `exclude` list of globs: files that match are not checked by that rule, and every other rule still checks them. Patterns are relative to the folder that holds the config file and always use `/`, on Windows too.",
+        list(
+          "Patterns read as in `.gitignore`. One without a `/` matches a file or folder name at any depth: `*_test.go`, `mocks`.",
+          "One with a `/` at its start or in its middle matches from the config folder: `internal/gen/*.go`, `/main.go`. A leading `./` means the same.",
+          "A pattern that matches a folder covers everything in it: `internal/gen` and `internal/gen/` skip the whole folder. A trailing `/` matches folders only.",
+          "`**` matches any number of folders, none included: `**/*.pb.go`, `internal/gen/**`.",
+          "A malformed pattern, or one that can match nothing, such as `../shared/**`, is a configuration error (exit code `2`) that names the rule.",
+        ),
+        { code: '{\n  "linter": {\n    "rules": {\n      "bestPractices": {\n        "use": true,\n        "noMagicNumbers": { "severity": "warn", "exclude": ["*_test.go"] }\n      },\n      "complexity": {\n        "use": true,\n        "maxLineLength": { "severity": "warn", "max": 120, "exclude": ["*_test.go", "internal/gen/**"] }\n      }\n    }\n  }\n}', language: "json", filename: "serenity.json" },
+        "To silence one place rather than a whole file, use a [suppression comment](/docs/suppressions)."),
       section("limits", "Issue limit",
         "`linter.issues.max` caps how many issues one run reports. `0` means no limit. `--max-issues` on the command line overrides it. A limited run uses a single worker, so it always reports the first issues in file order. Runs that apply fixes ignore the limit, so every fix is reported."),
       section("performance", "Performance",
@@ -185,6 +196,7 @@ autofix = false`, language: "toml", filename: "serenity.toml" }),
           ["linter.rules.recommended", "`true`", "Turns on the [recommended preset](#presets)."],
           ["linter.rules.<group>.use", "`false`", "Runs the rules listed in the group."],
           ["linter.rules.<group>.<rule>", "—", "Turns a rule on. Takes `severity` and the rule's options."],
+          ["linter.rules.<group>.<rule>.exclude", "—", "Globs of files the rule [skips](#exclude), relative to the config folder."],
           ["linter.failOn", "`warn`", "Lowest severity that [fails the run](#fail-on): `error`, `warn`, `info` or `never`."],
           ["linter.issues.max", "`20`", "Maximum issues per run. `0` means no limit."],
           ["assistance.use", "`true`", "Required for `autofix` to apply."],
@@ -192,7 +204,7 @@ autofix = false`, language: "toml", filename: "serenity.toml" }),
           ["performance.use", "`true`", "Required for `caching` and `threads` to apply."],
           ["performance.caching", "`true`", "Reuses results for unchanged packages. See [Cache and performance](/docs/cache)."],
           ["performance.threads", "CPUs", "Number of parallel workers."],
-          ["go.exclude", "—", "Written by `init`. This release does not read it. Serenity always skips `vendor` and `.git` directories."],
+          ["go.exclude", "—", "Written by `init`. This release does not read it. To skip files for a rule, use its [`exclude`](#exclude)."],
           ["go.maxFileSize", "—", "Written by `init`. This release does not read it. Use `--max-file-size`."],
         ]),
         "The defaults are the values Serenity uses when no config file is found."),
@@ -263,12 +275,13 @@ autofix = false`, language: "toml", filename: "serenity.toml" }),
         )),
       section("concise", "Concise",
         "One `path:line:col: severity rule: message` line per remaining issue. Fixable issues end with `[fixable]` or `[unsafe fix]`. Fixed issues are left out.",
-        { code: `orders.go:6:12: warn use-slice-capacity: provide slice capacity when initializing "totals" in function "Totals" [fixable]
-orders.go:14:13: warn no-magic-numbers: extract magic number "500" into a named constant in function "Discount"`, language: "text", filename: "serenity check -f concise ./..." }),
+        { code: `orders.go:6:2: warn use-slice-capacity: provide slice capacity when initializing "totals" in function "Totals" [fixable]
+orders.go:14:13: warn no-magic-numbers: extract magic number "500" into a named constant in function "Discount"
+orders.go:15:18: warn no-magic-numbers: extract magic number "10" into a named constant in function "Discount"`, language: "text", filename: "serenity check -f concise ./..." }),
       section("json", "JSON",
         "One document per run. It is the most complete format: fixed issues stay in it with `\"fix\": \"fixed\"`.",
         { code: `{"version":1,"serenity":"1.0.0","summary":{"total":1,"errors":0,"warnings":1,"infos":0,"fixable":1,"unsafeFixable":0,"fixed":0,"failOn":"warn","failed":true,"limitReached":false},"diagnostics":[
-{"rule":"use-slice-capacity","id":10,"severity":"warn","path":"orders.go","line":6,"column":12,"message":"provide slice capacity when initializing \\"totals\\" in function \\"Totals\\"","fix":"safe","docs":"${site}/docs/rules/use-slice-capacity","source":"\\ttotals := make([]int, len(orders))"}
+{"rule":"use-slice-capacity","id":10,"severity":"warn","path":"orders.go","line":6,"column":2,"message":"provide slice capacity when initializing \\"totals\\" in function \\"Totals\\"","fix":"safe","docs":"${site}/docs/rules/use-slice-capacity","source":"\\ttotals := []int{}"}
 ]}`, language: "json", filename: "serenity check -f json ./..." },
         table(["Field", "Description"], [
           ["version", "Document version. It changes only when a field changes meaning or is removed."],
@@ -289,7 +302,7 @@ orders.go:14:13: warn no-magic-numbers: extract magic number "500" into a named 
         { code: "serenity check -f sarif=serenity.sarif ./..." }),
       section("github", "GitHub annotations",
         "One workflow command per remaining issue. GitHub shows it on the changed line of the pull request. `error` becomes an error annotation, `warn` a warning and `info` a notice.",
-        { code: `::warning file=orders.go,line=6,col=12,title=serenity%3A use-slice-capacity::provide slice capacity when initializing "totals" in function "Totals" (fix with serenity check --write)`, language: "text", filename: "serenity check -f github ./..." }),
+        { code: `::warning file=orders.go,line=6,col=2,title=serenity%3A use-slice-capacity::provide slice capacity when initializing "totals" in function "Totals" (fix with serenity check --write)`, language: "text", filename: "serenity check -f github ./..." }),
       section("multiple", "Several outputs at once",
         "Repeat `--format` to write several formats from one lint pass. Add `=file` to send a format to a file instead of its stream. Only one format can write to stdout, and Serenity refuses to write to a `.go` file.",
         { code: "serenity check -f github -f sarif=serenity.sarif ./...\nserenity check -f concise -f json=serenity.json ./..." },
@@ -361,7 +374,7 @@ hint: pass a Go file, a directory or a pattern such as ./...`, language: "text",
       section("memory", "Memory",
         "A check is a short job that allocates a lot and keeps little, so `serenity check` runs Go's garbage collector less often than usual (`GOGC=400`), with a soft memory limit at half the memory available. In containers and CI that is the cgroup limit. Set `GOGC` or `GOMEMLIMIT` yourself to use your own values instead."),
       section("large-files", "Large files",
-        "Generated files can be large and slow to check. Skip them with `--max-file-size`, in bytes. Directories named `vendor` and `.git` are always skipped.",
+        "Generated files can be large and slow to check. Skip them with `--max-file-size`, in bytes, or leave them out of a rule with its [`exclude`](/docs/configuration#exclude).",
         { code: "serenity check --max-file-size 1048576 ./..." }),
     ],
   },
@@ -420,7 +433,7 @@ hint: pass a Go file, a directory or a pattern such as ./...`, language: "text",
         list(
           "`./...` and `dir/...` mean the directory and everything below it, as with the `go` command.",
           "Targets that overlap are checked once. `serenity check ./... ./internal` checks each file a single time.",
-          "Directories named `vendor` or `.git` are skipped at any depth.",
+          "Inside a directory being walked, Serenity skips what the `go` command skips for `./...`: `vendor` and `testdata` directories, files and directories whose name starts with `.` or `_`, and directories with their own `go.mod`, which are other modules. A directory or file you name directly is always checked.",
           "A path that does not exist, or a file that is not a `.go` file, is a usage error (exit code `2`).",
           "With `--max-issues`, the limit is shared across all paths.",
         ),
