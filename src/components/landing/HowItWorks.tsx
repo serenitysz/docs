@@ -32,10 +32,10 @@ export default function HowItWorks() {
       <div className="story-width">
         <h2 id="start-title">Get started with <em>Serenity.</em></h2>
         <p>Install the Go CLI, check your module, then apply safe fixes. Review the diff before committing.</p>
-        <ol>
+        <ol className="panel">
           {steps.map(({ title, command }, index) => (
             <li key={command}>
-              <span aria-hidden="true">0{index + 1}</span>
+              <span aria-hidden="true">{index + 1}</span>
               <h3>{title}</h3>
               <code>{command}</code>
               <button aria-label={`Copy command: ${title}`} onClick={() => copy(command)} title="Copy command">

@@ -47,12 +47,12 @@ export default function Configuration() {
   const json = JSON.stringify(config, null, 2) + "\n";
 
   return (
-    <section className="story-section settings" aria-labelledby="config-title">
+    <section className="story-section settings" data-nav-tint="#eaf6fb" aria-labelledby="config-title">
       <div className="story-width story-pair">
         <div className="story-intro">
           <img src={mechanic} width="650" height="610" loading="lazy" alt="" />
           <h2 id="config-title">Set the rules<br />for <em>your team.</em></h2>
-          <p>Enforce the same checks locally and in CI. Choose a severity for the three rules above and commit <code>serenity.json</code> alongside <code>go.mod</code>.</p>
+          <p>Enforce the same checks locally and in CI. Pick how strict three key rules should be, then commit <code>serenity.json</code> alongside <code>go.mod</code>.</p>
           <Link to="/docs/configuration" className="story-link">More configuration options <ArrowRight /></Link>
         </div>
         <div className="config-sheet">
