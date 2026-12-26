@@ -1,5 +1,4 @@
 import { ChevronDown } from "lucide-react";
-import reader from "@/assets/reader.webp";
 
 const faqs = [
   {
@@ -32,7 +31,7 @@ const faqs = [
   },
   {
     question: "How do I run Serenity in CI?",
-    answer: <>Install Serenity in a job with Go available and run <code>serenity check .</code> from your module root. Commit your configuration so the job checks the same rules as your team.</>,
+    answer: <>Install Serenity in a job with Go available and run <code>serenity check -f github ./...</code> from your module root to get annotations on the pull request. Commit your configuration so the job checks the same rules as your team.</>,
   },
 ];
 
@@ -41,7 +40,6 @@ export default function FAQ() {
     <section className="story-section questions" id="faq" aria-labelledby="faq-title">
       <div className="story-width story-pair">
         <div className="story-intro">
-          <img src={reader} alt="" width="430" height="530" loading="lazy" />
           <h2 id="faq-title">Common <em>questions.</em></h2>
         </div>
         <div className="answers">
