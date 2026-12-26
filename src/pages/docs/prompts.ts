@@ -9,7 +9,7 @@ export function rulePrompt(rule: Rule) {
   return [
     `Review this Go module for Serenity's ${rule.name} diagnostic (ID ${rule.id}). ${rule.description}`,
     review,
-    `Check linter.rules.${rule.group}.${rule.key}. If it is inactive, enable it in a temporary config only, using ${JSON.stringify({severity: "warn", ...rule.options})} and use: true for its group. Run serenity check -f json --max-issues 0 ./... with the appropriate config.`,
+    `Check linter.rules.${rule.group}.${rule.key}. If it is inactive, enable it in a temporary config only, using ${JSON.stringify({severity: "warn", ...rule.options})} . Run serenity check -f json --max-issues 0 ./... with the appropriate config.`,
     `Focus on this rule. What it checks: ${rule.checks.join(" ")}`,
     ...rule.caveats ? [`Known limitations: ${rule.caveats.join(" ")}`] : [],
     `The fix category is "${rule.fix}".${rule.rewrite ? " Serenity's rewrite: " + rule.rewrite : ""} Show a minimal before/after diff for each affected site, explain any risks and leave the working tree untouched.`,
@@ -35,7 +35,7 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
     case "/docs/configuration":
       return [
         `Configure Serenity for this Go module using the following ${config.filename}. Locate go.mod and inspect any existing Serenity settings before editing.`,
-        "If a config exists, preserve unrelated settings and flag conflicting values before replacing them. Avoid creating competing configs. Save the selected settings, then validate them with serenity check --config <actual-config-path> ./... using the real path.",
+        "If a config exists, preserve unrelated settings and flag conflicting values before replacing them. Avoid creating competing configs. Save the selected settings, then validate them with serenity status --config <actual-config-path>, which exits with 2 and lists every problem if the config is invalid, and run serenity check with the same --config.",
         review + " Leave Go source files untouched, even if the requested final config enables automatic edits.",
         "Show the configuration diff and validation result. " + report,
         config.filename + "\n```" + config.filename.split(".").pop() + "\n" + config.output + "\n```",
@@ -58,7 +58,7 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
       return [
         "Run Serenity on this Go module and turn its output into a structured report. Do not edit files.",
         review,
-        "Run serenity check -f json --max-issues 0 ./... from the module root. Read summary.failed, summary.limitReached and the counts, then group diagnostics by rule using rule, path, line, column, fix and source. If the document has an error object instead, report its kind, message and hint.",
+        "Run serenity check -f json --max-issues 0 ./... from the module root. Read summary.failed, summary.limitReached and the counts, then group diagnostics by rule using rule, path, line, column, fix and source. If the document has an error object instead, report its kind, message and hint, and error.problems for an invalid config.",
         report,
       ].join("\n\n");
     case "/docs/cache":
@@ -72,9 +72,9 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
       return [rulesTask, review, report].join("\n\n");
     case "/docs/suppressions":
       return [
-        "Audit // @serenity-ignore and // @serenity-ignore-all comments in this Go module. Run serenity check -f json --max-issues 0 ./... and identify stale, overly broad or misplaced exceptions.",
+        "Audit the @serenity-ignore comments in this Go module. Run serenity suppressions -f json ./... to list them with their scope and reason, and serenity check -f json --max-issues 0 ./... for the unused-suppression and invalid-suppression diagnostics. Identify stale, overly broad, unexplained or misplaced exceptions.",
         review,
-        "Use the CLI rule name for suppressions. Inline comments apply to their line and the following line. File-wide comments belong before the package declaration. Propose the narrowest justified exception or a code fix. Do not edit files or hide findings.",
+        "Use the CLI rule name for suppressions, followed by a colon and the reason. A comment at the end of a line covers that line, one above code covers the whole declaration or statement, @serenity-ignore-start and @serenity-ignore-end cover the lines between them, and @serenity-ignore-file goes before the package declaration. Propose the narrowest justified exception or a code fix. Do not edit files or hide findings.",
         report,
       ].join("\n\n");
     case "/docs/agents":
