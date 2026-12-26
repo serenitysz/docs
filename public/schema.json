@@ -125,6 +125,12 @@
                     "minimum": 0,
                     "type": "integer",
                     "description": "Maximum allowed file size in bytes. 0 means unlimited."
+                },
+                "generated": {
+                    "default": "skip",
+                    "enum": ["skip", "lint"],
+                    "type": "string",
+                    "description": "What to do with generated files. lint reports their issues without a fix."
                 }
             },
             "description": "Go-specific settings for go files."
