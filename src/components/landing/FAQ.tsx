@@ -11,11 +11,11 @@ const faqs = [
   },
   {
     question: "How do I lint a Go project without a config file?",
-    answer: <>Run <code>serenity check .</code> to start with the recommended rules. Use <code>serenity init -i</code> to choose a preset, a file format and whether to apply fixes automatically.</>,
+    answer: <>Run <code>serenity check .</code> to start with the recommended rules. Use <code>serenity init -i</code> to choose a preset, a file path and whether to apply fixes automatically.</>,
   },
   {
     question: "Which configuration formats does Serenity support?",
-    answer: <>Serenity looks for <code>serenity.json</code>, <code>serenity.yaml</code>, <code>serenity.yml</code> or <code>serenity.toml</code> in your working directory and its parents. Pass <code>--config</code> to use a specific file.</>,
+    answer: <>JSON, with comments and trailing commas. Serenity looks for <code>serenity.json</code> or <code>serenity.jsonc</code> in your working directory and its parents. Pass <code>--config</code> to use a specific file.</>,
   },
   {
     question: "Will Serenity change my code?",

@@ -4,27 +4,9 @@ import { rules } from "@/pages/docs/rules";
 
 type Settings = { [key: string]: Settings | string | number | boolean | string[] };
 
-function serialize(settings: Settings, format: string, prefix = ""): string {
-  if (format === "json") return JSON.stringify(settings, null, 2);
-  const toml = format === "toml";
-  const lines: string[] = [];
-  const sections: string[] = [];
-  for (const [key, value] of Object.entries(settings)) {
-    if (typeof value !== "object" || Array.isArray(value)) {
-      lines.push((toml ? key + " = " : prefix + key + ": ") + JSON.stringify(value));
-    } else {
-      const name = prefix + key;
-      sections.push(toml ? "[" + name + "]" : name + ":",
-        serialize(value, format, toml ? name + "." : prefix + "  "));
-    }
-  }
-  return [...lines, ...sections].join("\n");
-}
-
 const recommended = [3, 6, 7, 8, 9, 10, 11, 12, 13, 20];
 
 export function useConfig() {
-  const [format, setFormat] = useState("json");
   const [level, setLevel] = useState("standard");
   const [project, setProject] = useState("application");
   const [autoFix, setAutoFix] = useState(false);
@@ -43,16 +25,16 @@ export function useConfig() {
     group[rule.key] = settings;
   }
 
-  const output = serialize({
-    ...(format === "json" && { $schema: SCHEMA_URL }),
+  const output = JSON.stringify({
+    $schema: SCHEMA_URL,
     linter: { use: true, rules: config, issues: { use: true, max: 20 } },
     assistance: { use: true, autofix: autoFix },
-  }, format);
-  const filename = "serenity." + format;
+  }, null, 2);
+  const filename = "serenity.json";
 
   function toggle(id: number, enabled: boolean) {
     setSelected(prev => enabled ? [...new Set([...prev, id])] : prev.filter(n => n !== id));
   }
 
-  return { format, setFormat, level, setLevel, project, setProject, autoFix, setAutoFix, selected, toggle, filename, output };
+  return { level, setLevel, project, setProject, autoFix, setAutoFix, selected, toggle, filename, output };
 }

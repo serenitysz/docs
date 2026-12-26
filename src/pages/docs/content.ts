@@ -72,7 +72,7 @@ export const pages: Page[] = [
         "Fixed issues are reported with a `[fixed]` label and no longer fail the run. Review the diff, run the check again and test the affected packages.",
         { code: "git diff\nserenity check ./...\ngo test ./..." }),
       step("setup", "Configure your project",
-        "Create a config file so every developer and CI job runs the same rules. `serenity init` writes `serenity.json` with the recommended preset. The wizard also lets you choose YAML or TOML, the strict preset and autofix.",
+        "Create a config file so every developer and CI job runs the same rules. `serenity init` writes `serenity.json` with the recommended preset. The wizard also lets you choose the path, the strict preset and autofix.",
         { code: "serenity init --interactive" },
         "Commit the file next to `go.mod`. Serenity finds it from any subdirectory."),
       section("next-steps", "Next steps",
@@ -90,9 +90,9 @@ export const pages: Page[] = [
     intro: "Choose the checks your team needs and share them across local runs and CI.",
     sections: [
       section("create", "Create a config",
-        "`serenity init` writes `serenity.json` in the current directory with the recommended preset, a limit of 20 issues, caching on and autofix off. It fails if the file already exists.",
+        "`serenity init` writes `serenity.json` in the current directory with the recommended preset, a limit of 20 issues, caching on and autofix off. It fails if the folder already has a config.",
         { code: "serenity init" },
-        "The wizard asks for the format, the file path, the strict preset and autofix. Answer the format prompt with `JSON`, `YAML` or `TOML` in capital letters. If the file exists, the wizard asks before replacing it.",
+        "The wizard asks for the file path, which ends in `.json` or `.jsonc`, the strict preset and autofix. If the file exists, the wizard asks before replacing it.",
         { code: "serenity init --interactive" }),
       section("generator", "Config generator",
         "Choose individual rules, then copy or download the file to your module root. The generator sets `recommended` to `false` and lists every rule, so a rule you leave out stays off.",
@@ -100,12 +100,13 @@ export const pages: Page[] = [
       section("discovery", "File discovery",
         "Serenity picks one config file, in this order:",
         list(
-          "The path given to `--config` (or `-c` on `check`).",
+          "The path given to `--config` (or `-c` on `check`), a `.json` or `.jsonc` file.",
           "The path in the `SERENITY_CONFIG_PATH` environment variable. If that file is missing, the command fails with exit code `2`.",
-          "The first file found walking up from the working directory. In each directory Serenity looks for `serenity.json`, `serenity.yaml`, `serenity.yml` and `serenity.toml`, in that order.",
+          "The first file found walking up from the working directory. In each directory Serenity looks for `serenity.json` or `serenity.jsonc`.",
         ),
+        "A folder with both files is a configuration error (exit code `2`), since Serenity would have to guess which one you mean.",
         "Without a file, Serenity uses the recommended preset. Run `serenity status` to see which file is found. A `--config` path that does not exist is a configuration error (exit code `2`).",
-        { code: "serenity status\nserenity check --config ./ci/serenity.yaml ./..." }),
+        { code: "serenity status\nserenity check --config ./ci/serenity.json ./..." }),
       section("presets", "Presets",
         "With `recommended` set to `true`, Serenity turns on the rules below and keeps any rule you configure yourself. To change a recommended rule's severity, list it in its group. To turn one off, set `recommended` to `false` and list the rules you want.",
         grid(["Rule", "Group", "Recommended severity"], presetRows("recommended")),
@@ -135,34 +136,18 @@ export const pages: Page[] = [
   "assistance": { "use": true, "autofix": false }
 }`, language: "json", filename: "serenity.json" },
         "Use the CLI name (such as `no-dot-imports`) in [suppressions](/docs/suppressions) and the config key (such as `noDotImports`) in this file."),
-      section("formats", "YAML and TOML",
-        "All formats share the same keys. The `$schema` key is only written to JSON files.",
-        { code: `linter:
-  use: true
-  rules:
-    recommended: true
-  issues:
-    use: true
-    max: 20
-assistance:
-  use: true
-  autofix: false
-performance:
-  use: true
-  caching: true`, language: "yaml", filename: "serenity.yaml" },
-        { code: `[linter]
-use = true
-
-[linter.rules]
-recommended = true
-
-[linter.issues]
-use = true
-max = 20
-
-[assistance]
-use = true
-autofix = false`, language: "toml", filename: "serenity.toml" }),
+      section("comments", "Comments",
+        "Both file names accept `//` and `/* */` comments and trailing commas. Editors highlight comments in a `.jsonc` file without any setup.",
+        { code: `{
+  // The team's rules: see CONTRIBUTING.md.
+  "linter": {
+    "use": true,
+    "rules": { "recommended": true },
+    "issues": { "use": true, "max": 20 }, /* 0 means no limit */
+  },
+}`, language: "json", filename: "serenity.jsonc" },
+        "An invalid config stops the run with exit code `2` and names the file, line and column.",
+        "Serenity does not read YAML or TOML. A `serenity.yaml`, `serenity.yml` or `serenity.toml` is a configuration error, so an old file is never ignored in silence: convert it to `serenity.json` with the same keys."),
       section("autofix", "Autofix",
         "`assistance.autofix` applies safe fixes on every `serenity check`, without `--write`. It only takes effect when `assistance.use` is also `true`. Without it, checks never edit files, whatever preset you choose. Unsafe fixes always need `--write --unsafe`."),
       section("fail-on", "Failing the run",
@@ -406,7 +391,7 @@ hint: pass a Go file, a directory or a pattern such as ./...`, language: "text",
     sections: [
       section("commands", "Commands", table(["Command", "Description"], [
         ["serenity check [path...]", "Check packages, directories or files. Without a path, checks the working directory and everything below it."],
-        ["serenity init", "Create `serenity.json` with the recommended preset. Add `-i` or `--interactive` to choose the format, path, strict preset and autofix."],
+        ["serenity init", "Create `serenity.json` with the recommended preset. Add `-i` or `--interactive` to choose the path, strict preset and autofix."],
         ["serenity status", "Print the version, commit, OS, architecture, Go version and the config file in use."],
         ["serenity docs", "Open this documentation in your default browser."],
         ["serenity update", "Replace the binary with the latest GitHub release, if it is newer."],
