@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Github, Menu, X, Twitter } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import serenityLogo from "@/assets/serenity-logo.png";
 
 const Navbar = () => {
@@ -12,15 +12,35 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
 
   const [hidden, setHidden] = useState(false);
+  const [tint, setTint] = useState("transparent");
 
   useEffect(() => {
     let previous = Math.max(0, window.scrollY);
     setScrolled(previous > 24);
     setHidden(false);
 
+    // the landing bar takes the color of the section under it
+    const readTint = () => {
+      const under = [...document.querySelectorAll<HTMLElement>("[data-nav-tint]")].find(section => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top <= 40 && bottom > 40;
+      });
+      const color = under?.dataset.navTint ?? "#fffdf6";
+      setTint(color);
+      return color;
+    };
+    readTint();
+
     const onScroll = () => {
       const y = Math.max(0, window.scrollY);
+      const overHero = readTint() === "transparent";
       setScrolled(y > 24);
+      if (overHero && y > 24) {
+        // no surface to separate the bar from the hero copy, so it waits for the top of the page
+        setHidden(true);
+        previous = y;
+        return;
+      }
       if (y > 88 && Math.abs(y - previous) < 6) return;
       setHidden(y > 88 && y > previous);
       previous = y;
@@ -29,8 +49,6 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, [location.pathname]);
 
-  // on the landing page the bar floats, transparent, over the blue hero
-  const overHero = isHome && !scrolled && !isOpen;
   const linkClass = isHome
     ? "text-[#182f49] hover:text-blue-800"
     : "text-muted-foreground hover:text-foreground";
@@ -38,12 +56,11 @@ const Navbar = () => {
   return (
     <header
       onFocusCapture={() => setHidden(false)}
-      className={`fixed top-0 left-0 right-0 z-50 border-b transition-[transform,background-color] duration-200 motion-reduce:transition-none ${hidden && !isOpen ? "-translate-y-full" : ""} ${
-        overHero
-          ? "flight-nav border-transparent bg-transparent text-[#182f49]"
-          : isHome
-            ? "flight-nav flight-nav-solid"
-            : "border-border/50 bg-background/80 backdrop-blur-lg"
+      style={isHome ? { "--nav-tint": tint } as CSSProperties : undefined}
+      className={`fixed top-0 left-0 right-0 z-50 transition-[transform,background-color] duration-200 motion-reduce:transition-none ${hidden && !isOpen ? "-translate-y-full" : ""} ${
+        isHome
+          ? `flight-nav text-[#182f49] ${scrolled ? "flight-nav-scrolled" : ""} ${hidden ? "flight-nav-hidden" : ""} ${isOpen ? "flight-nav-open" : ""}`
+          : "border-b border-border/50 bg-background/80 backdrop-blur-lg"
       }`}
     >
       <div className="container px-4">

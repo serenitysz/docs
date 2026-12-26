@@ -9,7 +9,7 @@ import "./flight.css";
 
 const Hero = () => {
   return (
-    <section className="flight-hero" aria-labelledby="hero-title">
+    <section className="flight-hero" data-nav-tint="transparent" aria-labelledby="hero-title">
       <div className="flight-scene" aria-hidden="true">
         <div className="pilot pilot-left">
           <svg viewBox="0 0 250 130">
