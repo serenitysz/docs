@@ -17,7 +17,7 @@ function Field({ label, value, onChange, options }: {
 }
 
 export default function ConfigGenerator({ config }: { config: ReturnType<typeof useConfig> }) {
-  const { format, setFormat, level, setLevel, project, setProject, autoFix, setAutoFix, selected, toggle, filename, output } = config;
+  const { level, setLevel, project, setProject, autoFix, setAutoFix, selected, toggle, filename, output } = config;
   return (
     <div className="doc-generator">
       <div className="doc-fields">
@@ -25,8 +25,6 @@ export default function ConfigGenerator({ config }: { config: ReturnType<typeof 
           options={[["application", "Application"], ["library", "Library"], ["api", "API service"]]} />
         <Field label="Strictness" value={level} onChange={setLevel}
           options={[["lenient", "Lenient"], ["standard", "Standard"], ["strict", "Strict"]]} />
-        <Field label="Format" value={format} onChange={setFormat}
-          options={["json", "yaml", "yml", "toml"].map(f => [f, f.toUpperCase()])} />
       </div>
       <details className="doc-picker">
         <summary><ChevronRight aria-hidden />Rules <span>{selected.length} of {rules.length} selected</span></summary>
@@ -48,7 +46,7 @@ export default function ConfigGenerator({ config }: { config: ReturnType<typeof 
         <input type="checkbox" checked={autoFix} onChange={e => setAutoFix(e.target.checked)} />
         <span>Apply safe fixes on every check<small>Sets <code>assistance.autofix</code>, so checks edit files without <code>--write</code>.</small></span>
       </label>
-      <CodeBlock code={output} language={format === "yml" ? "yaml" : format} filename={filename} action={
+      <CodeBlock code={output} language="json" filename={filename} action={
         <a className="doc-download" href={`data:text/plain;charset=utf-8,${encodeURIComponent(output)}`} download={filename}>
           <Download aria-hidden />Download
         </a>

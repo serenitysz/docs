@@ -23,7 +23,7 @@ Every diagnostic has a stable rule name (CLI and suppressions), a numeric ID and
 
 - Readers switch between the terminal, their editor and the docs; many arrive at a single rule from a diagnostic.
 - Agents fetch `/llms.txt`, `/llms-full.txt`, per-page `.md` files, `/SKILL.md` and `/schema.json`, and install the skill with `npx skills add serenitysz/docs`.
-- Config lives in `serenity.json|yaml|yml|toml`; the JSON schema is served at `/schema.json`.
+- Config lives in `serenity.json` or `serenity.jsonc`; the JSON schema is served at `/schema.json`.
 
 ## Capabilities and Constraints
 
