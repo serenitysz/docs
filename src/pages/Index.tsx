@@ -3,6 +3,7 @@ import Hero from "@/components/landing/Hero";
 import Features from "@/components/landing/Features";
 import Configuration from "@/components/landing/Configuration";
 import Comparison from "@/components/landing/Comparison";
+import CISetup from "@/components/landing/CISetup";
 import HowItWorks from "@/components/landing/HowItWorks";
 import TerminalOutput from "@/components/landing/TerminalOutput";
 import FAQ from "@/components/landing/FAQ";
@@ -20,6 +21,7 @@ const Index = () => {
         <Capabilities />
         <TerminalOutput />
         <Configuration />
+        <CISetup />
         <Comparison />
         <HowItWorks />
         <FAQ />

@@ -1,0 +1,43 @@
+.ci .story-pair { grid-template-columns: 0.78fr 1.22fr; }
+.ci-window pre { min-height: 0; font-size: clamp(0.72rem, 0.84vw, 0.8rem); line-height: 1.75; }
+.ci-window .go-line > :first-child { width: 1.6em; }
+.ci-window .removed { background: #ffe0d6; }
+.ci-window .added { background: #e2f5a0; }
+.ci-window .removed > :first-child { color: #a8321c; }
+.ci-window .added > :first-child { color: #3f6212; }
+.ci-window .go-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -0.4rem -0.5rem -0.4rem auto;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.45rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ci-window .go-bar button:hover { background: #fff; }
+
+.ci-finding { margin: 1.75rem 0; text-align: left; }
+.ci-finding pre { padding: 0.9rem 1.1rem; font-size: 0.95rem; tab-size: 4; overflow-x: auto; }
+.ci-finding pre span { color: #5a7085; }
+.ci-finding mark { padding: 0.15em 0.3em; color: inherit; background: var(--gold); border-radius: 0.25rem; }
+.ci-finding figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 1.1rem;
+  background: #dff3fd;
+  border-top: 2px solid var(--ink);
+}
+.story-intro .ci-finding img { flex: none; width: 3.25rem; margin: 0; }
+.ci-finding strong { display: block; font: 600 1.2rem/1.25 var(--display); }
+.ci-finding span { font-size: 0.95rem; }
+.story-intro .ci-note { font-size: 0.98rem; color: #42556a; }
+
+@media (max-width: 900px) {
+  .ci .story-pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 639px) {
+  .ci-window .go-bar button { font-size: 0; gap: 0; }
+  .ci-window .go-line { padding-left: 2rem; text-indent: -1.3rem; }
+}
