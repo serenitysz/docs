@@ -19,6 +19,10 @@ Work from the relevant module root. Use the project's pinned Serenity binary if 
 
 When edits are requested, scope `serenity check --write` to the requested path, such as `./internal/api/...`. Fixes reformat the whole file. Inspect the diff, rerun the check and test affected Go packages with `go build ./...` and `go test`. Leave `--unsafe` off unless the user asks for it: unsafe fixes reorder `context.Context` parameters without updating callers, wrap returned errors (which breaks `==` comparisons such as `err == io.EOF`) and simplify boolean comparisons on values that may not be a plain `bool`. Build and test after them. Suppressed code is never changed. Report remaining findings separately from fixes.
 
+## Manage the cache
+
+Serenity reuses the results of packages that did not change, so there is no need to clean the cache before a check. `serenity cache info -f json` prints its directory and size. `serenity cache clean <dir>` removes the packages at or below a directory, and `serenity cache clean` removes the cache of every project: add `--dry-run` first to see what would go, and clean only what the user asked for.
+
 ## Suppress an exception
 
 Use the rule name, not the config key, at the end of the flagged line or on the line above: `x := 42 // @serenity-ignore no-magic-numbers: reason`. Use `// @serenity-ignore-all <rule>: reason` before the `package` line for a whole file.

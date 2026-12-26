@@ -64,7 +64,7 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
     case "/docs/cache":
       return [
         "Check how Serenity's lint cache is set up for this repository and its CI. Do not change files unless asked.",
-        "Run serenity status and read performance.use, performance.caching and performance.threads in the active config. Note whether SERENITY_CACHE_DIR is set locally or in CI workflows, and whether the CI saves that directory between runs with a key that includes the config and Go files.",
+        "Run serenity status and read performance.use, performance.caching and performance.threads in the active config. Run serenity cache info -f json to see where the cache is and how large it is. Note whether SERENITY_CACHE_DIR is set locally or in CI workflows, and whether the CI saves that directory between runs with a key that includes the config and Go files.",
         "Time two consecutive runs of serenity check -f concise --max-issues 0 ./... to confirm the second one reuses results. Suggest the smallest change that would enable or improve caching in CI.",
         report,
       ].join("\n\n");
