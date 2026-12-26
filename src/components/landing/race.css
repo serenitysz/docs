@@ -1,0 +1,84 @@
+.race {
+  background: linear-gradient(var(--paper), #a5e2ff 9rem, #a5e2ff calc(100% - 9rem), var(--paper));
+  padding-block: clamp(8rem, 12vw, 12rem);
+}
+.landing .race h2 { font-size: clamp(3rem, 7vw, 6rem); line-height: 1; }
+.race-intro p { max-width: 45rem; margin-top: 1.5rem; font-size: clamp(1.15rem, 1.6vw, 1.35rem); text-wrap: pretty; }
+.race-intro strong { font-weight: 850; }
+
+.race-track { margin-top: clamp(4rem, 7vw, 6rem); }
+.race-track li {
+  display: grid;
+  grid-template-columns: 9rem 1fr 6.5rem;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 4rem;
+}
+.race-name { font-size: 1.15rem; font-weight: 850; }
+.race-time { font: 600 1.1rem "JetBrains Mono", monospace; text-align: right; }
+.race-track li:first-child { min-height: 6.5rem; }
+.race-track li:first-child .race-name { font: 600 1.7rem var(--display); }
+.race-track li:first-child .race-time { font-size: 1.7rem; }
+
+.race-lane {
+  position: relative;
+  height: 2px;
+  background: #182f4933;
+  clip-path: inset(-6rem -6rem -6rem 0);
+}
+.race-run { height: 100%; position: relative; background: #41617c; }
+.race-track li:first-child .race-run { height: 6px; top: -2px; border-radius: 3px; background: var(--ink); }
+.race-run img { position: absolute; width: 9rem; max-width: none; right: -1.5rem; bottom: -1.9rem; }
+.race-run i {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #41617c;
+  transform: translateY(-50%);
+}
+@keyframes race { from { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .racing { animation: race linear backwards; }
+}
+
+.race-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  margin-top: 1.5rem;
+  font-size: 0.95rem;
+}
+.race-foot button { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 850; padding-block: 0.4rem; }
+.race-foot svg { width: 1.05rem; height: 1.05rem; stroke-width: 2.5; }
+.race-foot a { text-decoration: underline; text-underline-offset: 4px; }
+.race-foot :is(button, a):hover { color: #0c4a7c; }
+@media (prefers-reduced-motion: reduce) { .race-foot button { display: none; } }
+
+.race-reasons {
+  display: grid;
+  grid-template-columns: 1.15fr 0.9fr 1.1fr;
+  gap: 2rem clamp(2rem, 4.5vw, 4.5rem);
+  margin: clamp(4rem, 7vw, 6.5rem) 0 2.25rem;
+}
+.race-reasons h3 { font: 600 clamp(1.55rem, 2.3vw, 2rem)/1.12 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+.race-reasons p { margin-top: 0.75rem; font-size: 1.06rem; text-wrap: pretty; }
+.race-reasons code { font-size: 0.88em; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .race-reasons { grid-template-columns: 1fr; max-width: 34rem; }
+}
+@media (max-width: 639px) {
+  .race-track li, .race-track li:first-child {
+    grid-template-columns: 1fr auto;
+    gap: 0.6rem;
+    min-height: 0;
+    margin-top: 1.5rem;
+  }
+  .race-lane { grid-row: 2; grid-column: 1 / -1; }
+  .race-track li:first-child .race-lane { margin-top: 3.5rem; }
+  .race-run img { width: 7rem; right: -0.5rem; bottom: -1.4rem; }
+}
