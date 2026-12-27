@@ -378,10 +378,10 @@ hint: every key and its values: ${site}/docs/configuration#reference`, language:
           "**Location:** `file:line:column`, relative to the working directory when possible.",
           "**Frame:** the reported line with one line of context on each side. A caret marks the column. Long lines are cropped around it.",
           "**Hint:** what is wrong, with names from your code such as the function or variable.",
-          "**Summary:** the total, the count per severity, how many issues [comments suppress](/docs/suppressions) and what can be fixed.",
+          "**Summary:** the total, the count per severity, how many issues [comments suppress](/docs/suppressions) and what can be fixed. A second line says when the run stopped at its [limit](/docs/configuration#limits).",
         )),
       section("concise", "Concise",
-        "One `path:line:col: severity rule: message` line per remaining issue. Fixable issues end with `[fixable]` or `[unsafe fix]`. Fixed issues are left out.",
+        "One `path:line:col: severity rule: message` line per remaining issue. Fixable issues end with `[fixable]` or `[unsafe fix]`. Fixed issues are left out. When the run stops at its [limit](/docs/configuration#limits), a line on stderr says so.",
         { code: `orders.go:6:2: warn use-slice-capacity: provide slice capacity when initializing "totals" in function "Totals" [fixable]
 orders.go:14:13: warn no-magic-numbers: extract magic number "500" into a named constant in function "Discount"
 orders.go:15:18: warn no-magic-numbers: extract magic number "10" into a named constant in function "Discount"`, language: "text", filename: "serenity check -f concise ./..." }),
