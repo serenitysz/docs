@@ -10,7 +10,7 @@ Work from the relevant module root. Use the project's pinned Serenity binary if 
 ## Review a module
 
 - Run `serenity status` to find the active config. A check never edits files without `--write`.
-- Run `serenity check -f json --max-issues 0 ./...`. It prints one JSON document on stdout. Use `-f concise` instead to save tokens. Without `--max-issues 0`, runs stop at 20 issues; check `summary.limitReached`.
+- Run `serenity check -f json --max-issues 0 ./...`. It prints one JSON document on stdout. Use `-f concise` instead to save tokens. Without `--max-issues 0`, runs stop at 20 issues: `summary.limitReached` says so in JSON, and a line on stderr with `concise`.
 - Exit codes: `0` no issues at or above `failOn`, `1` issues found, `2` usage or config error, `3` internal error. In JSON, a failed run has an `error` object with `kind`, `message` and `hint`. For an invalid config, `error.problems` lists every problem with `line`, `column`, `key`, `message` and often a `suggestion`.
 - Each diagnostic has `rule`, `severity`, `path`, `line`, `column`, `message`, `fix` (`none`, `safe`, `unsafe` or `fixed`), `docs` and `source`. A `parse-error` diagnostic means the file was not linted.
 - For each finding, cite the rule and file location, explain the consequence in context and suggest the smallest change that addresses it. Read the rule's page (`docs` link, or `/docs/rules/<rule>.md`) for its known limitations.
