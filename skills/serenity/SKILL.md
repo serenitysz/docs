@@ -9,7 +9,7 @@ Work from the relevant module root. Use the project's pinned Serenity binary if 
 
 ## Review a module
 
-- Run `serenity status` to find the active config. If `assistance.autofix` is true, a check edits files: use a temporary config with `"assistance": { "use": true, "autofix": false }` and pass it with `--config`.
+- Run `serenity status` to find the active config. A check never edits files without `--write`.
 - Run `serenity check -f json --max-issues 0 ./...`. It prints one JSON document on stdout. Use `-f concise` instead to save tokens. Without `--max-issues 0`, runs stop at 20 issues; check `summary.limitReached`.
 - Exit codes: `0` no issues at or above `failOn`, `1` issues found, `2` usage or config error, `3` internal error. In JSON, a failed run has an `error` object with `kind`, `message` and `hint`. For an invalid config, `error.problems` lists every problem with `line`, `column`, `key`, `message` and often a `suggestion`.
 - Each diagnostic has `rule`, `severity`, `path`, `line`, `column`, `message`, `fix` (`none`, `safe`, `unsafe` or `fixed`), `docs` and `source`. A `parse-error` diagnostic means the file was not linted.
@@ -21,7 +21,7 @@ Edit `serenity.json` next to `go.mod`, or create it with `serenity init`. A key 
 
 ## Apply fixes
 
-When edits are requested, scope `serenity check --write` to the requested path, such as `./internal/api/...`. Only the code that a fix is about changes, and one run applies every fix it can. Inspect the diff, rerun the check and test affected Go packages with `go build ./...` and `go test`. Leave `--unsafe` off unless the user asks for it: unsafe fixes reorder `context.Context` parameters without updating callers, wrap returned errors (which breaks `==` comparisons such as `err == io.EOF`) and simplify boolean comparisons on values that may not be a plain `bool`. Build and test after them. Suppressed code is never changed. Report remaining findings separately from fixes.
+When edits are requested, scope `serenity check --write` to the requested path, such as `./internal/api/...`. Only the code that a fix is about changes, and one run applies every fix it can. Inspect the diff, rerun the check and test affected Go packages with `go build ./...` and `go test`. Leave `--unsafe` off unless the user asks for it: unsafe fixes reorder `context.Context` parameters without updating callers, wrap returned errors (which breaks `==` comparisons such as `err == io.EOF`) and simplify boolean comparisons on values that may not be a plain `bool`. Build and test after them. Suppressed code is never changed. A rule's `fix` setting decides for the project what applies its fixes: `"errorNotWrapped": { "fix": "safe" }` lets `--write` do it, `"unsafe"` needs `--unsafe` and `"none"` never fixes. The `fix` field of the JSON output already follows it. Change it only when the user asks. Report remaining findings separately from fixes.
 
 ## Manage the cache
 

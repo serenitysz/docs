@@ -21,6 +21,11 @@
                 ["internal/gen/**", "**/*.pb.go"]
             ]
         },
+        "fix": {
+            "type": "string",
+            "enum": ["none", "safe", "unsafe"],
+            "description": "What applies the fixes of the rule. \"safe\": --write. \"unsafe\": only --write --unsafe. \"none\": nothing, so its issues are only reported. Left out, each fix is safe or unsafe as the rule says. It changes nothing in a rule that has no fix."
+        },
         "rule": {
             "anyOf": [
                 {
@@ -34,6 +39,9 @@
                         },
                         "exclude": {
                             "$ref": "#/definitions/exclude"
+                        },
+                        "fix": {
+                            "$ref": "#/definitions/fix"
                         }
                     },
                     "additionalProperties": false
@@ -138,6 +146,9 @@
                                                 "exclude": {
                                                     "$ref": "#/definitions/exclude"
                                                 },
+                                                "fix": {
+                                                    "$ref": "#/definitions/fix"
+                                                },
                                                 "packages": {
                                                     "type": "array",
                                                     "items": {
@@ -192,6 +203,9 @@
                                                 },
                                                 "exclude": {
                                                     "$ref": "#/definitions/exclude"
+                                                },
+                                                "fix": {
+                                                    "$ref": "#/definitions/fix"
                                                 },
                                                 "max": {
                                                     "type": "integer",
@@ -268,6 +282,9 @@
                                                 "exclude": {
                                                     "$ref": "#/definitions/exclude"
                                                 },
+                                                "fix": {
+                                                    "$ref": "#/definitions/fix"
+                                                },
                                                 "maxUnnamedSameType": {
                                                     "type": "integer",
                                                     "minimum": 1,
@@ -306,6 +323,9 @@
                                                 "exclude": {
                                                     "$ref": "#/definitions/exclude"
                                                 },
+                                                "fix": {
+                                                    "$ref": "#/definitions/fix"
+                                                },
                                                 "max": {
                                                     "type": "integer",
                                                     "minimum": 0,
@@ -332,6 +352,9 @@
                                                 },
                                                 "exclude": {
                                                     "$ref": "#/definitions/exclude"
+                                                },
+                                                "fix": {
+                                                    "$ref": "#/definitions/fix"
                                                 },
                                                 "max": {
                                                     "type": "integer",
@@ -388,6 +411,9 @@
                                                 "exclude": {
                                                     "$ref": "#/definitions/exclude"
                                                 },
+                                                "fix": {
+                                                    "$ref": "#/definitions/fix"
+                                                },
                                                 "maxSize": {
                                                     "type": "integer",
                                                     "minimum": 1,
@@ -413,6 +439,9 @@
                                                 },
                                                 "exclude": {
                                                     "$ref": "#/definitions/exclude"
+                                                },
+                                                "fix": {
+                                                    "$ref": "#/definitions/fix"
                                                 },
                                                 "pattern": {
                                                     "type": "string",
@@ -449,6 +478,9 @@
                                                 },
                                                 "exclude": {
                                                     "$ref": "#/definitions/exclude"
+                                                },
+                                                "fix": {
+                                                    "$ref": "#/definitions/fix"
                                                 },
                                                 "pattern": {
                                                     "type": "string",
@@ -523,23 +555,6 @@
             },
             "additionalProperties": false,
             "description": "Performance options."
-        },
-        "assistance": {
-            "type": "object",
-            "properties": {
-                "use": {
-                    "default": true,
-                    "type": "boolean",
-                    "description": "Whether autofix applies."
-                },
-                "autofix": {
-                    "default": false,
-                    "type": "boolean",
-                    "description": "Apply safe fixes on every check, as if --write were given. Requires assistance.use. Presets never turn it on, and unsafe fixes still need --write --unsafe."
-                }
-            },
-            "additionalProperties": false,
-            "description": "Automatic edits."
         }
     },
     "additionalProperties": false

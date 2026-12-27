@@ -9,7 +9,6 @@ const recommended = [3, 6, 7, 8, 9, 10, 11, 12, 13, 20];
 export function useConfig() {
   const [level, setLevel] = useState("standard");
   const [project, setProject] = useState("application");
-  const [autoFix, setAutoFix] = useState(false);
   const [selected, setSelected] = useState(recommended);
   const strict = level === "strict";
   const lenient = level === "lenient";
@@ -28,7 +27,6 @@ export function useConfig() {
   const output = JSON.stringify({
     $schema: SCHEMA_URL,
     linter: { use: true, rules: config, issues: { use: true, max: 20 } },
-    assistance: { use: true, autofix: autoFix },
   }, null, 2);
   const filename = "serenity.json";
 
@@ -36,5 +34,5 @@ export function useConfig() {
     setSelected(prev => enabled ? [...new Set([...prev, id])] : prev.filter(n => n !== id));
   }
 
-  return { level, setLevel, project, setProject, autoFix, setAutoFix, selected, toggle, filename, output };
+  return { level, setLevel, project, setProject, selected, toggle, filename, output };
 }

@@ -73,7 +73,7 @@ export const pages: Page[] = [
         "Fixed issues are reported with a `[fixed]` label and no longer fail the run. Review the diff, run the check again and test the affected packages.",
         { code: "git diff\nserenity check ./...\ngo test ./..." }),
       step("setup", "Configure your project",
-        "Create a config file so every developer and CI job runs the same rules. `serenity init` writes `serenity.json` with the recommended preset. The wizard also lets you choose the path, the strict preset and autofix.",
+        "Create a config file so every developer and CI job runs the same rules. `serenity init` writes `serenity.json` with the recommended preset. The wizard also lets you choose the path and the strict preset.",
         { code: "serenity init --interactive" },
         "Commit the file next to `go.mod`. Serenity finds it from any subdirectory."),
       section("next-steps", "Next steps",
@@ -93,7 +93,7 @@ export const pages: Page[] = [
       section("create", "Create a config",
         "`serenity init` writes `serenity.json` in the current directory with the recommended preset and the address of the [JSON schema](/schema.json), so editors complete and check the keys. Everything else keeps its [default](#reference). It fails if the folder already has a config.",
         { code: "serenity init" },
-        "The wizard asks for the file path, which ends in `.json` or `.jsonc`, the strict preset and autofix. If the file exists, the wizard asks before replacing it.",
+        "The wizard asks for the file path, which ends in `.json` or `.jsonc`, and the strict preset. If the file exists, the wizard asks before replacing it.",
         { code: "serenity init --interactive" }),
       section("generator", "Config generator",
         "Choose individual rules, then copy or download the file to your module root. The generator sets `recommended` to `false` and lists every rule, so a rule you leave out stays off.",
@@ -117,7 +117,7 @@ export const pages: Page[] = [
         grid(["Rule", "Group", "Strict severity"], presetRows("strict")),
         "Strict sets `max-params` to 4, `max-func-lines` to 40, `max-line-length` to 80 and `receiver-name` to 1 character."),
       section("rules", "Rule settings",
-        "Rules live under `linter.rules`, grouped by domain. A rule is its severity, `error`, `warn`, `info` or `off`, or an object with `severity` and options such as `max`, `packages`, `pattern`, `maxSize` or `maxUnnamedSameType`. Each [rule page](/docs/rules) lists them.",
+        "Rules live under `linter.rules`, grouped by domain. A rule is its severity, `error`, `warn`, `info` or `off`, or an object with `severity` and options such as `max`, `packages`, `pattern`, `maxSize` or `maxUnnamedSameType`. Each [rule page](/docs/rules) lists them. Every rule also takes [`exclude`](#exclude) and [`fix`](/docs/fixes#per-rule).",
         { code: `{
   "linter": {
     "rules": {
@@ -152,8 +152,6 @@ export const pages: Page[] = [
   serenity.json:7:15: unknown value "warning" for linter.failOn; did you mean "warn"?
 hint: every key and its values: ${site}/docs/configuration#reference`, language: "text", filename: "stderr" },
         "`serenity status` makes the same check without linting. With `-f json`, `serenity check` returns the problems [as data](/docs/output#errors)."),
-      section("autofix", "Autofix",
-        "`assistance.autofix` applies safe fixes on every `serenity check`, without `--write`. Without it, checks never edit files, whatever preset you choose. Unsafe fixes always need `--write --unsafe`."),
       section("fail-on", "Failing the run",
         "`linter.failOn` sets the lowest severity that makes `serenity check` exit with `1`. Issues below it are still reported. Issues fixed during the run never fail it. `--fail-on` overrides the setting for one run.",
         table(["Value", "Exit code 1 when"], [
@@ -191,11 +189,10 @@ hint: every key and its values: ${site}/docs/configuration#reference`, language:
           ["linter.rules.<group>.<rule>", "—", "The [severity](#rules) of a rule, or an object with `severity` and its options."],
           ["linter.rules.<group>.<rule>.severity", "`warn`", "`error`, `warn`, `info` or `off`. A recommended rule defaults to its severity in the preset."],
           ["linter.rules.<group>.<rule>.exclude", "—", "Globs of files the rule [skips](#exclude), relative to the config folder."],
+          ["linter.rules.<group>.<rule>.fix", "—", "What [applies its fixes](/docs/fixes#per-rule): `safe`, `unsafe` or `none`."],
           ["linter.failOn", "`warn`", "Lowest severity that [fails the run](#fail-on): `error`, `warn`, `info` or `never`."],
           ["linter.issues.use", "`true`", "`false` lifts the issue limit."],
           ["linter.issues.max", "`20`", "Maximum issues per run. `0` means no limit."],
-          ["assistance.use", "`true`", "`false` ignores `autofix`."],
-          ["assistance.autofix", "`false`", "Applies safe fixes without `--write`."],
           ["performance.use", "`true`", "`false` ignores `caching` and `threads`: no cache, and one worker per CPU."],
           ["performance.caching", "`true`", "Reuses results for unchanged packages. See [Cache and performance](/docs/cache)."],
           ["performance.threads", "CPUs", "Number of parallel workers."],
@@ -211,18 +208,18 @@ hint: every key and its values: ${site}/docs/configuration#reference`, language:
     intro: "Learn which changes Serenity can make and how to verify the result.",
     sections: [
       section("modes", "Fix modes",
-        "Serenity only edits files when you ask it to.",
+        "Serenity only edits files when you ask it to. Nothing in the config changes that: without `--write`, a check only reads.",
         grid(["Mode", "Command", "Effect"], [
           ["Report only", "`serenity check ./...`", "Reports issues and marks the ones that can be fixed."],
           ["Safe fixes", "`serenity check --write ./...`", "Applies safe fixes. The rest of each file stays as it is."],
           ["Unsafe fixes", "`serenity check --write --unsafe ./...`", "Also applies fixes that can change behavior or the build."],
         ]),
-        "Setting [`assistance.autofix`](/docs/configuration#autofix) to `true` makes every check behave like `--write`. `--unsafe` without `--write` is a usage error (exit code `2`)."),
+        "`--unsafe` without `--write` is a usage error (exit code `2`)."),
       section("labels", "Read the labels",
         "Each diagnostic header ends with a label that tells you what Serenity can do with it. In `--format json` the same information is in the `fix` field.",
         table(["Label", "JSON fix", "Meaning"], [
-          ["[fixable]", "`safe`", "A safe fix exists. Run with `--write` to apply it."],
-          ["[unsafe fix]", "`unsafe`", "A fix exists but needs `--write --unsafe`."],
+          ["[fixable]", "`safe`", "Run with `--write` to fix it."],
+          ["[unsafe fix]", "`unsafe`", "Run with `--write --unsafe` to fix it."],
           ["[fixed]", "`fixed`", "Serenity changed the file during this run."],
           ["no label", "`none`", "You fix the code yourself."],
         ]),
@@ -248,6 +245,28 @@ hint: every key and its values: ${site}/docs/configuration#reference`, language:
           "[boolean-literal-expressions](/docs/rules/boolean-literal-expressions) simplifies comparisons on values that may not be a plain `bool`.",
         ),
         { code: "serenity check --write --unsafe ./internal/api/...\ngo build ./..." }),
+      section("per-rule", "Change what applies a fix",
+        "Whether a fix is safe also depends on your project. `fix`, in the [settings of a rule](/docs/configuration#rules), decides it for all the fixes of that rule.",
+        table(["Value", "What applies the fixes of the rule"], [
+          ["safe", "`--write`, even those that Serenity marks as unsafe."],
+          ["unsafe", "Only `--write --unsafe`, even those that Serenity marks as safe."],
+          ["none", "Nothing. The rule still reports its issues."],
+        ]),
+        { code: `{
+  "linter": {
+    "rules": {
+      "errors": {
+        "errorStringFormat": { "severity": "warn", "fix": "unsafe" },
+        "errorNotWrapped": { "severity": "warn", "fix": "none" }
+      },
+      "bestPractices": {
+        "useSliceCapacity": { "fix": "safe" }
+      }
+    }
+  }
+}`, language: "json", filename: "serenity.json" },
+        "With this config, `--write` also preallocates slices declared with `var`, error messages change only with `--unsafe`, and Serenity never wraps an error for you. The [labels](#labels), the counts and the JSON output follow the config.",
+        "Without `fix`, each fix is safe or unsafe as [listed above](#catalog). In a rule that has no fix, the setting changes nothing."),
       section("verify", "Verify changes",
         "Fixed issues do not fail the run: a `--write` run exits with `0` when every remaining issue is below [`failOn`](/docs/configuration#fail-on). Inspect the diff, run a fresh check and run your tests.",
         { code: "git diff\nserenity check ./...\ngo test ./..." }),
@@ -297,7 +316,7 @@ orders.go:15:18: warn no-magic-numbers: extract magic number "10" into a named c
           ["diagnostics[].severity", "`error`, `warn` or `info`."],
           ["diagnostics[].line / column", "1-based. Columns count bytes, as in `go vet`."],
           ["diagnostics[].endColumn", "The column after the last one of the problem, when the rule knows it."],
-          ["diagnostics[].fix", "`none`, `safe`, `unsafe` or `fixed`."],
+          ["diagnostics[].fix", "`none`, `safe`, `unsafe` or `fixed`, after the rule's [`fix` setting](/docs/fixes#per-rule)."],
           ["diagnostics[].docs", "Link to the rule's page. The three [special diagnostics](#special) link to that section."],
           ["diagnostics[].source", "The text of the reported line. Left out for fixed issues and for lines over 1 KiB."],
         ]),
@@ -479,7 +498,7 @@ internal/server/server.go
     sections: [
       section("commands", "Commands", table(["Command", "Description"], [
         ["serenity check [path...]", "Check packages, directories or files. Without a path, checks the working directory and everything below it."],
-        ["serenity init", "Create `serenity.json` with the recommended preset. Add `-i` or `--interactive` to choose the path, strict preset and autofix."],
+        ["serenity init", "Create `serenity.json` with the recommended preset. Add `-i` or `--interactive` to choose the path and the strict preset."],
         ["serenity status", "Print the version, commit, OS, architecture, Go version and the config file in use. Exits with `2` if the config is invalid."],
         ["serenity suppressions [path...]", "List the [comments that suppress issues](/docs/suppressions#list), with their scope and reason."],
         ["serenity cache dir", "Print the [cache](/docs/cache) directory."],
@@ -586,10 +605,10 @@ done  replaced /usr/local/bin/serenity`, language: "text", filename: "Output" },
           "Apply `\"fix\": \"safe\"` issues with `serenity check --write`, then edit the rest using `path`, `line` and `source`.",
           "Read `error.problems` when the config is invalid: each one has the line, the key and a suggestion.",
           "Run `serenity suppressions -f json` to review the exceptions in the code and their reasons.",
-          "A config with `assistance.autofix` set to `true` edits files on every check. Run `serenity status` to find the active config first.",
+          "Run `serenity check` as often as you like: it never edits files without `--write`.",
         )),
       section("review", "Request a review", "Start with a read-only task and ask for a structured report.",
-        { code: "Use the Serenity skill to review this Go module without editing source.\nRun serenity status to find the active config. If autofix is on, use a\ntemporary config with autofix disabled. Run serenity check -f json\n--max-issues 0 ./... and report the exit code, then each issue grouped\nby rule with its location and suggested fix.", language: "text", filename: "Review prompt" }),
+        { code: "Use the Serenity skill to review this Go module without editing source.\nRun serenity check -f json --max-issues 0 ./... and report the exit\ncode, then each issue grouped by rule with its location and suggested\nfix.", language: "text", filename: "Review prompt" }),
       section("fix", "Authorize fixes", "Scope edits to the package you want to change. Review the diff before committing.",
         { code: "Apply safe Serenity fixes in ./internal/api only. Leave --unsafe off.\nInspect the diff, rerun serenity check -f json ./internal/api/... and\ntest the affected Go packages. Report changed files and remaining\nissues separately.", language: "text", filename: "Fix prompt" }),
       section("markdown", "Markdown resources",
@@ -607,7 +626,7 @@ done  replaced /usr/local/bin/serenity`, language: "text", filename: "Output" },
     path: "/docs/ci", title: "GitHub Actions", group: "Integrations",
     intro: "Check pull requests with the same configuration your team uses locally, with annotations on the diff.",
     sections: [
-      section("workflow", "Create a workflow", "Commit a [configuration](/docs/configuration#autofix) with autofix disabled. Save this workflow under `.github/workflows/serenity.yml`.",
+      section("workflow", "Create a workflow", "Commit a [configuration](/docs/configuration). Save this workflow under `.github/workflows/serenity.yml`.",
         { code: `name: Serenity
 on: [push, pull_request]
 
@@ -670,7 +689,8 @@ export const rulePages: Page[] = rules.map(rule => ({
     section("example", "Example", { compare: rule }),
     ...rule.rewrite ? [section("fix", rule.fix === "Unsafe fix" ? "Unsafe fix" : "Safe fix",
       rule.rewrite,
-      { code: rule.fix === "Unsafe fix" ? "serenity check --write --unsafe ./..." : "serenity check --write ./...", language: "bash" })] : [],
+      { code: rule.fix === "Unsafe fix" ? "serenity check --write --unsafe ./..." : "serenity check --write ./...", language: "bash" },
+      "To change what applies it, set [`fix`](/docs/fixes#per-rule) in the rule's config.")] : [],
     ...rule.caveats ? [section("limitations", "Limitations", list(...rule.caveats))] : [],
     section("output", "Output",
       { code: `Warn • ${rule.name} (${rule.id})${label(rule)}\nfile.go:12:5\n\nHint:\n  ${rule.message}`, language: "text", filename: "Diagnostic" }),

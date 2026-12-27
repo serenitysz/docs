@@ -42,7 +42,6 @@ export default function Configuration() {
       issues: { use: true, max: limit },
     },
     performance: { use: true, caching },
-    assistance: { use: true, autofix: false },
   };
   const json = JSON.stringify(config, null, 2) + "\n";
 
