@@ -11,7 +11,7 @@ const faqs = [
   },
   {
     question: "How do I lint a Go project without a config file?",
-    answer: <>Run <code>serenity check .</code> to start with the recommended rules. Use <code>serenity init -i</code> to choose a preset, a file path and whether to apply fixes automatically.</>,
+    answer: <>Run <code>serenity check .</code> to start with the recommended rules. To change them, run <code>serenity init</code> and edit the file. <code>serenity explain</code> says what each rule does.</>,
   },
   {
     question: "Which configuration formats does Serenity support?",
@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     question: "Will Serenity change my code?",
-    answer: <>The starter file above turns automatic edits off. Add <code>--write</code> to apply safe fixes. Only the code that a fix is about changes. Rewrites marked unsafe require both <code>--write</code> and <code>--unsafe</code>.</>,
+    answer: <>Not unless you ask. Add <code>--write</code> to apply safe fixes. Only the code that a fix is about changes. Rewrites marked unsafe require both <code>--write</code> and <code>--unsafe</code>.</>,
   },
   {
     question: "Can I ignore a single warning?",

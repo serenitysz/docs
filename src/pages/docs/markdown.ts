@@ -1,5 +1,5 @@
 import { allPages, pages, presetText, rulePages, rulePath, site, type Block, type Page } from "./content";
-import { fixes, groups, summary } from "./rules";
+import { fixes } from "./rules";
 
 export const markdownPath = (page: Page) => page.path + ".md";
 
@@ -18,7 +18,7 @@ function renderBlock(block: Block): string {
       ...rows.map(([key, ...rest]) => row([plain ? absolute(key) : "`" + key + "`", ...rest.map(absolute)]))].join("\n");
   }
   if ("rules" in block) return [row(["ID", "Rule", "Checks", "Fix"]), row(["---", "---", "---", "---"]),
-    ...block.rules.map(r => row([String(r.id), `[${r.name}](${site}${rulePath(r)}.md)`, summary(r), r.fix]))].join("\n");
+    ...block.rules.map(r => row([String(r.id), `[${r.name}](${site}${rulePath(r)}.md)`, r.summary, r.fix]))].join("\n");
   if ("compare" in block) return fence("// Flagged\n" + block.compare.before + "\n\n// " + (block.compare.fix === "Manual" ? "Revised" : block.compare.fix === "Safe fix" ? "After --write" : "After --write --unsafe") + "\n" + block.compare.after, "go");
   if ("generator" in block) return `[Open the interactive generator](${site}/docs/configuration#generator)`;
   return fence(block.code, block.language, block.filename);
@@ -29,8 +29,7 @@ function facts(page: Page) {
   if (!r) return [];
   return [[
     "- ID: " + r.id,
-    "- Group: " + groups[r.group],
-    "- Config key: `linter.rules." + r.group + "." + r.key + "`",
+    "- Group: " + r.group,
     "- Fix: " + r.fix + ". " + fixes[r.fix],
     "- Presets: " + presetText(r),
   ].join("\n")];
@@ -48,11 +47,11 @@ export function resources() {
     "## Documentation", "",
     ...pages.map(page => `- [${page.title}](${site}${markdownPath(page)}): ${page.intro}`),
     "", "## Rules", "",
-    ...rulePages.map(page => `- [${page.title}](${site}${markdownPath(page)}): ${summary(page.rule!)}`),
+    ...rulePages.map(page => `- [${page.title}](${site}${markdownPath(page)}): ${page.rule!.summary}`),
     "", "## Resources", "",
     `- [Full documentation](${site}/llms-full.txt)`,
     `- [Agent skill](${site}/SKILL.md)`,
-    `- [Configuration schema](${site}/schema.json)`, "",
+    `- [Configuration schema](${site}/schema.json), or ${site}/v<version>/schema.json for one version`, "",
   ].join("\n");
   return new Map([
     ["/llms.txt", index],

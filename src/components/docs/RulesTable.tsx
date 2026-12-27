@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Hand, ShieldAlert, Sparkles } from "lucide-react";
 import { rulePath } from "@/pages/docs/content";
-import { fixes, rules, summary, type Rule } from "@/pages/docs/rules";
+import { fixes, rules, type Rule } from "@/pages/docs/rules";
 
 export type RuleFilter = { query: string; fix: Rule["fix"] | "all" };
 
@@ -10,7 +10,7 @@ const icons = { "Safe fix": Sparkles, "Unsafe fix": ShieldAlert, "Manual": Hand 
 export function matches(rule: Rule, { query, fix }: RuleFilter) {
   if (fix !== "all" && rule.fix !== fix) return false;
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const text = [rule.name, rule.key, rule.group, String(rule.id), rule.description].join(" ").toLowerCase();
+  const text = [rule.name, rule.group, String(rule.id), rule.summary].join(" ").toLowerCase();
   return terms.every(term => text.includes(term));
 }
 
@@ -30,7 +30,7 @@ export function RuleFilters({ filter, onChange }: { filter: RuleFilter; onChange
   const options = ["all", "Safe fix", "Unsafe fix", "Manual"] as const;
   return (
     <div className="doc-rule-filters">
-      <input type="search" value={filter.query} aria-label="Filter rules" placeholder="Filter by name, ID or config key"
+      <input type="search" value={filter.query} aria-label="Filter rules" placeholder="Filter by name or ID"
         onChange={e => onChange({ ...filter, query: e.target.value })} />
       <div role="group" aria-label="Fix type" className="doc-segment">
         {options.map(fix => (
@@ -54,7 +54,7 @@ export default function RulesTable({ list, query }: { list: Rule[]; query: strin
           <tr key={rule.id}>
             <td className="doc-num">{rule.id}</td>
             <th scope="row"><Link to={rulePath(rule)}><Mark text={rule.name} query={query} /></Link></th>
-            <td><Mark text={summary(rule)} query={query} /></td>
+            <td><Mark text={rule.summary} query={query} /></td>
             <td><FixLabel fix={rule.fix} /></td>
           </tr>
         ))}

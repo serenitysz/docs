@@ -1,0 +1,486 @@
+[
+  {
+    "id": 1,
+    "name": "use-error-string-format",
+    "group": "Errors",
+    "summary": "Start error messages in lower case and end them without punctuation, to read well inside longer ones.",
+    "presets": {
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-error-string-format"
+  },
+  {
+    "id": 2,
+    "name": "no-unwrapped-errors",
+    "group": "Errors",
+    "summary": "Wrap an error with fmt.Errorf and %w before returning it, so that its message can say where it came from.",
+    "presets": {
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "unsafe"
+    ],
+    "unsafe": "a wrapped error is no longer equal to the original, only errors.Is and errors.As find it",
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-unwrapped-errors"
+  },
+  {
+    "id": 3,
+    "name": "no-dot-imports",
+    "group": "Imports",
+    "summary": "Keep the package name at each call, so that readers can tell where a name comes from.",
+    "presets": {
+      "recommended": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "error"
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-dot-imports"
+  },
+  {
+    "id": 4,
+    "name": "no-restricted-imports",
+    "group": "Imports",
+    "summary": "Block the imports that your team agreed not to use.",
+    "presets": {},
+    "default": {
+      "severity": "warn"
+    },
+    "setting": {
+      "key": "packages",
+      "summary": "The import paths to block, each in full: log does not block log/slog."
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-restricted-imports"
+  },
+  {
+    "id": 5,
+    "name": "no-redundant-import-alias",
+    "group": "Imports",
+    "summary": "Remove an import alias that repeats the name of the package.",
+    "presets": {
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "outside the standard library, a package can have another name than its path",
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-redundant-import-alias"
+  },
+  {
+    "id": 6,
+    "name": "no-defer-in-loop",
+    "group": "Best practices",
+    "summary": "Do not defer inside a loop: the calls only run when the function returns, not after each turn.",
+    "presets": {
+      "recommended": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "error"
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-defer-in-loop"
+  },
+  {
+    "id": 7,
+    "name": "use-context-first",
+    "group": "Best practices",
+    "summary": "Put context.Context first among the parameters, as the standard library does.",
+    "presets": {
+      "recommended": {
+        "severity": "warn"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "unsafe"
+    ],
+    "unsafe": "nothing updates the callers",
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-context-first"
+  },
+  {
+    "id": 8,
+    "name": "no-bare-returns",
+    "group": "Best practices",
+    "summary": "Write the values of each return, even when the results have names.",
+    "presets": {
+      "recommended": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "error"
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-bare-returns"
+  },
+  {
+    "id": 9,
+    "name": "no-magic-numbers",
+    "group": "Best practices",
+    "summary": "Give numbers a name that says what they mean.",
+    "presets": {
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-magic-numbers"
+  },
+  {
+    "id": 10,
+    "name": "use-slice-capacity",
+    "group": "Best practices",
+    "summary": "Create a slice with its final capacity when a loop appends one element per turn.",
+    "presets": {
+      "recommended": {
+        "severity": "warn"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "a slice declared with var is no longer nil when the loop does not run",
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-slice-capacity"
+  },
+  {
+    "id": 11,
+    "name": "max-params",
+    "group": "Best practices",
+    "summary": "Group parameters in a struct when a function takes too many.",
+    "presets": {
+      "recommended": {
+        "severity": "warn",
+        "max": 5
+      },
+      "strict": {
+        "severity": "error",
+        "max": 4
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 5
+    },
+    "setting": {
+      "key": "max",
+      "summary": "The most parameters that a function can have."
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-params"
+  },
+  {
+    "id": 12,
+    "name": "no-empty-structs",
+    "group": "Best practices",
+    "summary": "Question named types that hold no data.",
+    "presets": {
+      "recommended": {
+        "severity": "warn"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-empty-structs"
+  },
+  {
+    "id": 13,
+    "name": "use-const",
+    "group": "Best practices",
+    "summary": "Declare a value as a constant when nothing changes it.",
+    "presets": {
+      "recommended": {
+        "severity": "warn"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-const"
+  },
+  {
+    "id": 14,
+    "name": "use-getter-return",
+    "group": "Best practices",
+    "summary": "Return something other than an error from a function named Get.",
+    "presets": {
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-getter-return"
+  },
+  {
+    "id": 17,
+    "name": "no-empty-blocks",
+    "group": "Correctness",
+    "summary": "Remove empty blocks, or write what they were meant to do.",
+    "presets": {
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-empty-blocks"
+  },
+  {
+    "id": 18,
+    "name": "no-ambiguous-returns",
+    "group": "Correctness",
+    "summary": "Name results that share a type, so that callers can tell them apart.",
+    "presets": {
+      "strict": {
+        "severity": "error",
+        "max": 1
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 1
+    },
+    "setting": {
+      "key": "max",
+      "summary": "The most results of one type that can go without names."
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-ambiguous-returns"
+  },
+  {
+    "id": 19,
+    "name": "no-bool-literal-compare",
+    "group": "Correctness",
+    "summary": "Drop comparisons with true and false.",
+    "presets": {
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "the operand may not be a plain bool",
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-bool-literal-compare"
+  },
+  {
+    "id": 20,
+    "name": "max-func-lines",
+    "group": "Complexity",
+    "summary": "Split long functions into steps with clear names.",
+    "presets": {
+      "strict": {
+        "severity": "error",
+        "max": 40
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 40
+    },
+    "setting": {
+      "key": "max",
+      "summary": "The most lines that a function can have."
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-func-lines"
+  },
+  {
+    "id": 21,
+    "name": "max-line-length",
+    "group": "Complexity",
+    "summary": "Wrap long lines, so that they fit in reviews and split panes.",
+    "presets": {
+      "strict": {
+        "severity": "error",
+        "max": 80
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 80
+    },
+    "setting": {
+      "key": "max",
+      "summary": "The most characters that a line can have."
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-line-length"
+  },
+  {
+    "id": 24,
+    "name": "max-receiver-name-length",
+    "group": "Naming",
+    "summary": "Use short receiver names, as is usual in Go.",
+    "presets": {
+      "strict": {
+        "severity": "error",
+        "max": 1
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 1
+    },
+    "setting": {
+      "key": "max",
+      "summary": "The most characters that a receiver name can have."
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-receiver-name-length"
+  },
+  {
+    "id": 25,
+    "name": "use-exported-name-pattern",
+    "group": "Naming",
+    "summary": "Use exported names that match a pattern.",
+    "presets": {
+      "strict": {
+        "severity": "error",
+        "pattern": "^[A-Z][A-Za-z0-9]*$"
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+    },
+    "setting": {
+      "key": "pattern",
+      "summary": "The regular expression that each name must match."
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-exported-name-pattern"
+  },
+  {
+    "id": 26,
+    "name": "use-import-alias-pattern",
+    "group": "Naming",
+    "summary": "Use import aliases that match a pattern.",
+    "presets": {
+      "strict": {
+        "severity": "error",
+        "pattern": "^[a-z][a-z0-9]*$"
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "pattern": "^[a-z][a-z0-9]*$"
+    },
+    "setting": {
+      "key": "pattern",
+      "summary": "The regular expression that each alias must match."
+    },
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-import-alias-pattern"
+  },
+  {
+    "id": 27,
+    "name": "use-inc-dec",
+    "group": "Style",
+    "summary": "Use ++ and -- to change a value by one.",
+    "presets": {
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-inc-dec"
+  },
+  {
+    "id": 28,
+    "name": "unused-suppression",
+    "group": "Always on",
+    "summary": "Delete a comment that ignores a rule without issues there.",
+    "presets": {},
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/output#special"
+  },
+  {
+    "id": 29,
+    "name": "invalid-suppression",
+    "group": "Always on",
+    "summary": "Fix a comment that Serenity cannot follow: it ignores nothing, or has no reason.",
+    "presets": {},
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/output#special"
+  },
+  {
+    "id": 30,
+    "name": "parse-error",
+    "group": "Always on",
+    "summary": "Fix the syntax of the file: no rule can check it before.",
+    "presets": {},
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/output#special"
+  }
+]

@@ -5,14 +5,13 @@ import { Command } from "cmdk";
 import { CornerDownLeft, Github, Menu as MenuIcon, Moon, Search, Sun, X } from "lucide-react";
 import logo from "@/assets/serenity-logo.png";
 import { allPages, pages, repository, type Page } from "@/pages/docs/content";
-import { summary } from "@/pages/docs/rules";
 import DocsSidebar from "./DocsSidebar";
 
 type Result = { title: string; context: string; url: string; text: string; code?: boolean };
 
 const results: Result[] = allPages.flatMap(page => page.rule
   ? [{ title: page.title, context: "Rule " + page.rule.id, url: page.path, code: true,
-      text: [page.rule.key, page.rule.description, page.rule.fix].join(" ") }]
+      text: [page.rule.summary, page.rule.fix].join(" ") }]
   : [
       { title: page.title, context: page.group, url: page.path, text: page.intro },
       ...page.sections.map(s => ({ title: s.title, context: page.title, url: page.path + "#" + s.id, text: JSON.stringify(s.blocks) })),
@@ -67,7 +66,7 @@ function SearchDocs() {
               {matches.map(r => (
                 <Command.Item key={r.url} value={r.url} onSelect={() => { setOpen(false); navigate(r.url); }}>
                   <span className={r.code ? "is-code" : undefined}>{r.title}</span>
-                  <small>{r.code ? summary(allPages.find(p => p.path === r.url)!.rule!) : r.context}</small>
+                  <small>{r.code ? allPages.find(p => p.path === r.url)!.rule!.summary : r.context}</small>
                   <CornerDownLeft className="doc-enter" aria-hidden />
                 </Command.Item>
               ))}

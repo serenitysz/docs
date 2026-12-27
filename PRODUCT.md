@@ -17,18 +17,18 @@ Serenity is a Go linter with configurable rules, source-level diagnostics and op
 
 ## Positioning
 
-Every diagnostic has a stable rule name (CLI and suppressions), a numeric ID and a camelCase config key, and fixes are classified as safe, unsafe or manual. The docs expose these facts as first-class, addressable reference, for humans and as Markdown for agents.
+Every rule has one stable name (output, config and suppressions) that says what it wants (`no-`, `use-` or `max-`) and a numeric ID, and fixes are classified as safe, unsafe or manual. The docs expose these facts as first-class, addressable reference, for humans and as Markdown for agents.
 
 ## Operating Context
 
 - Readers switch between the terminal, their editor and the docs; many arrive at a single rule from a diagnostic.
 - Agents fetch `/llms.txt`, `/llms-full.txt`, per-page `.md` files, `/SKILL.md` and `/schema.json`, and install the skill with `npx skills add serenitysz/docs`.
-- Config lives in `serenity.json` or `serenity.jsonc`; the JSON schema is served at `/schema.json`.
+- Config lives in `serenity.json` or `serenity.jsonc`; the JSON Schema is served at `/schema.json`, and at `/v<version>/schema.json` for each release.
 
 ## Capabilities and Constraints
 
 - React + Vite SPA with build-time prerendering of every docs route; Markdown resources are generated from the same content source (`src/pages/docs/content.ts`, `rules.ts`). Deployed on Vercel.
-- Rule facts (name, ID, key, fix category, options) must stay in sync with the Go implementation in `../serenity`.
+- Rule facts (name, ID, group, summary, presets, setting, fixes) and the config keys come from the Serenity binary: `npm run sync` writes `src/data/rules.json` and `public/schema.json` again. `rules.ts` only has what the docs add: details, limitations and examples.
 - Decisions (2026-12-19): docs share the landing brand soberly; rules get an index plus one page per rule; agent actions live in one per-page menu; theme follows the system with a saved manual toggle.
 
 ## Brand Commitments

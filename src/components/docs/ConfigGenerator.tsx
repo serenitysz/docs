@@ -1,41 +1,30 @@
 import { ChevronRight, Download } from "lucide-react";
 import { groups, rules } from "@/pages/docs/rules";
 import CodeBlock from "./CodeBlock";
-import type { useConfig } from "./useConfig";
-
-function Field({ label, value, onChange, options }: {
-  label: string; value: string; onChange: (value: string) => void; options: [string, string][];
-}) {
-  return (
-    <label className="doc-field">
-      <span>{label}</span>
-      <select value={value} onChange={e => onChange(e.target.value)}>
-        {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
-      </select>
-    </label>
-  );
-}
+import type { Preset, useConfig } from "./useConfig";
 
 export default function ConfigGenerator({ config }: { config: ReturnType<typeof useConfig> }) {
-  const { level, setLevel, project, setProject, selected, toggle, filename, output } = config;
+  const { preset, choose, selected, toggle, filename, output } = config;
   return (
     <div className="doc-generator">
-      <div className="doc-fields">
-        <Field label="Project" value={project} onChange={value => { setProject(value); toggle(25, value === "library"); }}
-          options={[["application", "Application"], ["library", "Library"], ["api", "API service"]]} />
-        <Field label="Strictness" value={level} onChange={setLevel}
-          options={[["lenient", "Lenient"], ["standard", "Standard"], ["strict", "Strict"]]} />
-      </div>
+      <label className="doc-field">
+        <span>Preset</span>
+        <select value={preset} onChange={e => choose(e.target.value as Preset)}>
+          <option value="recommended">Recommended</option>
+          <option value="strict">Strict</option>
+          <option value="none">None</option>
+        </select>
+      </label>
       <details className="doc-picker">
-        <summary><ChevronRight aria-hidden />Rules <span>{selected.length} of {rules.length} selected</span></summary>
+        <summary><ChevronRight aria-hidden />Rules <span>{selected.length} of {rules.length} on</span></summary>
         <div>
-          {Object.entries(groups).map(([group, name]) => (
+          {groups.map(group => (
             <fieldset key={group}>
-              <legend>{name}</legend>
-              {rules.filter(r => r.group === group).map(r => (
-                <label key={r.id}>
-                  <input type="checkbox" checked={selected.includes(r.id)} onChange={e => toggle(r.id, e.target.checked)} />
-                  <code>{r.name}</code>
+              <legend>{group}</legend>
+              {rules.filter(rule => rule.group === group).map(({ name }) => (
+                <label key={name}>
+                  <input type="checkbox" checked={selected.includes(name)} onChange={e => toggle(name, e.target.checked)} />
+                  <code>{name}</code>
                 </label>
               ))}
             </fieldset>

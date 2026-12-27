@@ -32,7 +32,7 @@ const examples = [
   {
     title: "Error messages",
     file: "config/load.go",
-    rules: "error-string-format",
+    rules: "use-error-string-format",
     firstLine: 14,
     code: `func Load(path string) (*Config, error) {
 	raw, err := os.ReadFile(path)
