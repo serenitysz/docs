@@ -59,10 +59,10 @@ export default function Methodology() {
           <dt>Same rules</dt>
           <dd>Dot imports, context as first parameter, parameter limit, magic numbers, defer in a loop, bare returns and function length. The tools count a few cases differently, so issue counts are close but not equal.</dd>
           <dt>Machine and versions</dt>
-          <dd>GitHub-hosted Linux runner, 4 CPUs of an AMD EPYC 9V74, Go 1.27.4, December 2026. Serenity at 0eb8e51, Revive 1.17.1, golangci-lint 2.16.0.</dd>
+          <dd>GitHub-hosted Linux runner with 4 CPUs, Go 1.27.4, December 27, 2026. Serenity at 764b76a, Revive 1.17.1, golangci-lint 2.16.0.</dd>
         </dl>
         <p>
-          See the <a href="https://github.com/serenitysz/serenity/actions/runs/50525310121">original run</a> or{" "}
+          See the <a href="https://github.com/serenitysz/serenity/actions/runs/52135851023">original run</a> or{" "}
           <a href="https://github.com/serenitysz/serenity/tree/main/bench">reproduce it</a> with <code>python3 bench/compare.py</code>.
           Times change with the processor.
         </p>

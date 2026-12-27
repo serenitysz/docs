@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { ArrowUpRight, Clock3, Cpu, MemoryStick } from "lucide-react";
 import showdown from "@/assets/showdown.webp";
-import { linters } from "./benchmark";
+import { linters, readableTime } from "./benchmark";
 import Methodology from "./Methodology";
 import "./comparison.css";
 
 const metrics = [
-  { key: "time", label: "Run time", unit: "s", icon: Clock3, digits: 2 },
-  { key: "cpu", label: "CPU time", unit: "s", icon: Cpu, digits: 2 },
-  { key: "memory", label: "Peak memory", unit: "MB", icon: MemoryStick, digits: 0 },
+  { key: "time", label: "Run time", icon: Clock3, format: readableTime },
+  { key: "cpu", label: "CPU time", icon: Cpu, format: (seconds: number) => `${seconds.toFixed(2)} s` },
+  { key: "memory", label: "Peak memory", icon: MemoryStick, format: (megabytes: number) => `${megabytes} MB` },
 ] as const;
 
 const runs = [
@@ -80,7 +80,7 @@ export default function Comparison() {
                 </a>
                 <span>
                   <span className="sr-only">{rules.label} rules, {run.label} run, {metric.label}: </span>
-                  {value(tool).toFixed(metric.digits)} {metric.unit}
+                  {metric.format(value(tool))}
                 </span>
               </div>
               <div className="comparison-track" aria-hidden="true">
