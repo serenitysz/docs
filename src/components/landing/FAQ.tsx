@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     question: "Will Serenity change my code?",
-    answer: <>The starter file above turns automatic edits off. Add <code>--write</code> to apply safe fixes and format the changed files. Rewrites marked unsafe require both <code>--write</code> and <code>--unsafe</code>.</>,
+    answer: <>The starter file above turns automatic edits off. Add <code>--write</code> to apply safe fixes. Only the code that a fix is about changes. Rewrites marked unsafe require both <code>--write</code> and <code>--unsafe</code>.</>,
   },
   {
     question: "Can I ignore a single warning?",

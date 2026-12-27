@@ -21,7 +21,7 @@ Edit `serenity.json` next to `go.mod`, or create it with `serenity init`. A key 
 
 ## Apply fixes
 
-When edits are requested, scope `serenity check --write` to the requested path, such as `./internal/api/...`. Fixes reformat the whole file. Inspect the diff, rerun the check and test affected Go packages with `go build ./...` and `go test`. Leave `--unsafe` off unless the user asks for it: unsafe fixes reorder `context.Context` parameters without updating callers, wrap returned errors (which breaks `==` comparisons such as `err == io.EOF`) and simplify boolean comparisons on values that may not be a plain `bool`. Build and test after them. Suppressed code is never changed. Report remaining findings separately from fixes.
+When edits are requested, scope `serenity check --write` to the requested path, such as `./internal/api/...`. Only the code that a fix is about changes, and one run applies every fix it can. Inspect the diff, rerun the check and test affected Go packages with `go build ./...` and `go test`. Leave `--unsafe` off unless the user asks for it: unsafe fixes reorder `context.Context` parameters without updating callers, wrap returned errors (which breaks `==` comparisons such as `err == io.EOF`) and simplify boolean comparisons on values that may not be a plain `bool`. Build and test after them. Suppressed code is never changed. Report remaining findings separately from fixes.
 
 ## Manage the cache
 
