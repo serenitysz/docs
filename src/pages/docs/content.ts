@@ -95,7 +95,7 @@ export const pages: Page[] = [
       step("installation", "Install Serenity",
         "With [Go](https://go.dev/dl/) installed, run this command in your terminal. It places the `serenity` binary in `$(go env GOPATH)/bin`, so make sure that directory is on your `PATH`.",
         { code: installCommand + "\nserenity --version" },
-        "Prefer a binary? [GitHub Releases](https://github.com/serenitysz/serenity/releases) has archives for Linux, macOS and Windows on `amd64` and `arm64`. To build from source, clone the repository and run `go build`.",
+        "Prefer a binary? [GitHub Releases](https://github.com/serenitysz/serenity/releases) has archives for Linux, macOS and Windows on `amd64` and `arm64`, and `gh attestation verify <archive> -R serenitysz/serenity` shows where one was built. To build from source, clone the repository and run `go build`.",
         { code: "git clone https://github.com/serenitysz/serenity.git\ncd serenity\ngo build -o serenity ." },
         "Later, `serenity update` installs the newest version. See [Update Serenity](/docs/cli#update)."),
       step("first-check", "Run your first check",
@@ -263,7 +263,7 @@ export const pages: Page[] = [
         ]),
         { code: '{\n  "issues": { "failOn": "error" }\n}', language: "json", filename: "serenity.json" }),
       section("limits", "Issue limit",
-        "`issues.max` caps how many issues one run reports. `0` means no limit. `--max-issues` overrides it. A limited run reports the first issues by path and then by position, the same ones on every machine and with any number of threads. Runs that apply fixes ignore the limit, so every fix is reported."),
+        "`issues.max` caps how many issues one run reports. `0` means no limit. `--max-issues` overrides it. Without either, a run stops at 20 issues, except in [GitHub Actions](/docs/output#github-actions), where it reports all of them. A limited run reports the first issues by path and then by position, the same ones on every machine and with any number of threads. Runs that apply fixes ignore the limit, so every fix is reported."),
       section("schema", "Editor support",
         "Editors complete the config and check it as you type, with the JSON Schema that `$schema` names. `serenity init` writes it for you.",
         table(["Schema", "What it is for"], [
@@ -361,13 +361,14 @@ hint: every key and its values: ${site}/docs/configuration#reference`, language:
     intro: "Print results for people, editors, scripts, coding agents and GitHub, from a single run.",
     sections: [
       section("formats", "Formats",
-        "Choose a format with `--format` (short `-f`). Without one, Serenity prints the `pretty` format.",
+        "Choose a format with `--format` (short `-f`). Without one, Serenity prints the `pretty` format, and more [in GitHub Actions](#github-actions).",
         table(["Format", "Stream", "Use it for"], [
           ["pretty", "stderr", "People in a terminal: code frame, hint and summary. The default."],
           ["concise", "stdout", "One line per issue, for editors, `grep` and agents on a token budget."],
           ["json", "stdout", "One JSON document with a summary and every diagnostic, for scripts and agents."],
           ["sarif", "stdout", "SARIF 2.1.0 for GitHub code scanning and other SARIF viewers."],
           ["github", "stdout", "GitHub Actions annotations on the pull request diff."],
+          ["markdown", "stdout", "The counts and a table with a row for each issue, for a comment or a page."],
         ]),
         "Every format lists issues sorted by path, line, column and rule, so the output is the same from one run to the next."),
       section("pretty", "Pretty",
@@ -411,6 +412,23 @@ orders.go:15:18: warn no-magic-numbers: extract magic number "10" into a named c
       section("github", "GitHub annotations",
         "One workflow command per remaining issue. GitHub shows it on the changed line of the pull request. `error` becomes an error annotation, `warn` a warning and `info` a notice.",
         { code: `::warning file=orders.go,line=6,col=2,title=serenity%3A use-slice-capacity::provide slice capacity when initializing "totals" in function "Totals" (fix with serenity check --write)`, language: "text", filename: "serenity check -f github ./..." }),
+      section("markdown", "Markdown",
+        "The counts and a table with one row per remaining issue. In GitHub Actions, each location links to its line.",
+        { code: `### Serenity found 1 issue: 1 warning
+
+1 issue is fixable. Use --write to apply automatic fixes.
+
+| Severity | Where | Rule | Problem |
+| --- | --- | --- | --- |
+| warn | orders.go:6 | [use-slice-capacity](${site}/docs/rules/use-slice-capacity) | provide slice capacity when initializing "totals" in function "Totals" |`, language: "text", filename: "serenity check -f markdown ./..." }),
+      section("github-actions", "In GitHub Actions",
+        "In a step of GitHub Actions, without `--format` and `SERENITY_FORMAT`, one check writes what each place needs:",
+        list(
+          "`pretty` to the log.",
+          "`github` for the lines of the pull request, up to the 10 annotations of each severity that GitHub shows for a step.",
+          "`markdown` to the page of the run, with every issue that fits in the 1 MiB that GitHub takes.",
+        ),
+        "It reports every issue, unless [`issues.max`](/docs/configuration#limits) or `--max-issues` sets a limit. With a format of your choice, it writes only that one. An agent that works in a workflow, where `AI_AGENT` is set, gets the output of a terminal. See [GitHub Actions](/docs/ci) for the workflow."),
       section("multiple", "Several outputs at once",
         "Repeat `--format` to write several formats from one lint pass. Add `=file` to send a format to a file instead of its stream. Only one format can write to stdout, and Serenity refuses to write to a `.go` file.",
         { code: "serenity check -f github -f sarif=serenity.sarif ./...\nserenity check -f concise -f json=serenity.json ./..." },
@@ -502,15 +520,11 @@ Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info"
           "Add `-f json` for a JSON document with `bytes`, `packages`, `dryRun` and `notCached`, the paths that had nothing in the cache.",
         )),
       section("ci", "Keep the cache in CI",
-        "Point `SERENITY_CACHE_DIR` at a directory your CI saves between runs. Results are reused when the checkout path stays the same, which is the case on GitHub-hosted runners.",
-        { code: `      - uses: actions/cache@v4
+        "Most repositories are checked in less time than a CI takes to download a cache, so there is usually nothing to do. For a check of more than two seconds, the [GitHub action](/docs/ci#cache) has an input:",
+        { code: `      - uses: serenitysz/action@v0
         with:
-          path: .serenity-cache
-          key: serenity-\${{ hashFiles('serenity.json', '**/*.go') }}
-          restore-keys: serenity-
-      - run: serenity check -f github ./...
-        env:
-          SERENITY_CACHE_DIR: .serenity-cache`, language: "yaml", filename: ".github/workflows/serenity.yml" }),
+          cache: true`, language: "yaml", filename: ".github/workflows/serenity.yml" },
+        "In another CI, point `SERENITY_CACHE_DIR` at a directory that it saves between runs. Results are reused when the checkout path stays the same."),
       section("threads", "Threads",
         "Each thread reads, parses and checks one file at a time, and moves on to the files of other packages when its own has none left. A check uses one for each CPU that Go can use (`GOMAXPROCS`), or fewer when the cache answers and there is little left to do. `--threads` sets a limit, for example on a shared CI machine.",
         { code: "serenity check --threads 4 ./..." },
@@ -598,9 +612,9 @@ internal/server/server.go
       section("check-flags", "Check flags", table(["Flag", "Description"], [
         ["--write, -w", "Apply safe fixes. The rest of each file stays as it is."],
         ["--unsafe, -u", "Also apply unsafe fixes. Requires `--write`."],
-        ["--format, -f <fmt[=file]>", "Output format: `pretty`, `concise`, `json`, `sarif` or `github`. Repeatable. See [Output formats](/docs/output)."],
+        ["--format, -f <fmt[=file]>", "Output format: `pretty`, `concise`, `json`, `sarif`, `github` or `markdown`. Repeatable. See [Output formats](/docs/output)."],
         ["--fail-on <level>", "Lowest severity that exits with `1`: `error`, `warn`, `info` or `never`. Overrides [`issues.failOn`](/docs/configuration#fail-on)."],
-        ["--max-issues <n>", "Report only the first `n` issues, by path and then by position. `0` means no limit. Overrides `issues.max`."],
+        ["--max-issues <n>", "Report only the first `n` issues, by path and then by position. `0` means no limit, which is the default in GitHub Actions. Overrides `issues.max`."],
         ["--max-file-size, -m <bytes>", "Skip files larger than this many bytes. Overrides `files.maxSize`."],
         ["--threads <n>", "Use at most this many [threads](/docs/cache#threads). By default, one for each CPU."],
       ])),
@@ -744,11 +758,14 @@ done  replaced /usr/local/bin/serenity`, language: "text", filename: "Output" },
   },
   {
     path: "/docs/ci", title: "GitHub Actions", group: "Integrations",
-    intro: "Check pull requests with the same configuration your team uses locally, with annotations on the diff.",
+    intro: "Check pull requests with the same rules your team uses locally, and see each issue on its line.",
     sections: [
-      section("workflow", "Create a workflow", "Commit a [configuration](/docs/configuration). Save this workflow under `.github/workflows/serenity.yml`.",
+      section("workflow", "Create a workflow", "Save this workflow as `.github/workflows/serenity.yml`. It follows the [configuration](/docs/configuration) of your project, or the recommended preset if there is none.",
         { code: `name: Serenity
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -757,44 +774,76 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: serenitysz/action@v0`, language: "yaml", filename: ".github/workflows/serenity.yml" },
+        "The [action](https://github.com/serenitysz/action) installs a release of Serenity and runs `serenity check ./...`. It needs neither Go nor a token, and works on Linux, macOS and Windows. You get:",
+        list(
+          "**Annotations** on the lines of the pull request. GitHub shows up to 10 errors, 10 warnings and 10 notices for a step.",
+          "**A table** with every issue in the page of the run, with links to the lines.",
+          "**The report** in the log, the same as in your terminal.",
+        )),
+      section("pin", "Choose the version",
+        "The action uses the version of your project, so a new release never brings new issues by surprise. It takes the first one that it finds here, in the working directory or in a folder above it:",
+        list(
+          "`go.mod`, if Serenity is a tool of your module: `go get -tool github.com/serenitysz/serenity@latest`.",
+          "The [`$schema`](/docs/configuration#schema) of `serenity.json`, which `serenity init` writes.",
+          "The latest release, with a warning.",
+        ),
+        "Set `version` to use another one. The action itself can have a fixed version too: `serenitysz/action@<commit> # v0.1.0`.",
+        { code: `      - uses: serenitysz/action@v0
         with:
-          go-version: stable
-      - run: ${installCommand}
-      - run: serenity check -f github --max-issues 0 ./...`, language: "yaml", filename: ".github/workflows/serenity.yml" },
-        "`-f github` turns each issue into an annotation on the changed line of the pull request. `--max-issues 0` reports every issue instead of stopping at the configured limit."),
+          version: 0.1.0-alpha.1`, language: "yaml", filename: "Pinned step" }),
+      section("inputs", "Inputs", table(["Input", "Description"], [
+        ["version", "The version of Serenity, such as `0.1.0-alpha.1`, or `latest`. See [Choose the version](#pin)."],
+        ["args", "The arguments of `serenity`. The default is `check ./...`. No shell reads them, and quotes keep spaces."],
+        ["working-directory", "The folder to run in, from the root of the repository."],
+        ["install-only", "`true` installs `serenity` for the next steps, and does not run it."],
+        ["cache", "`true` keeps the results for the next runs. See [Cache](#cache)."],
+      ]),
+        "The output `version` is the version that was installed."),
+      section("gate", "Choose what fails the job",
+        "The job fails on `error` and `warn` issues by default. Set [`issues.failOn`](/docs/configuration#fail-on) in the config, or pass `--fail-on`, to change that. While you adopt a new rule, `--fail-on never` shows the issues without blocking merges.",
+        { code: `      - uses: serenitysz/action@v0
+        with:
+          args: check --fail-on error ./...`, language: "yaml", filename: "Step with arguments" }),
       section("code-scanning", "Code scanning",
-        "To also send results to GitHub code scanning, write SARIF in the same run and upload it. The upload step runs even when the check fails.",
+        "To send the issues to GitHub code scanning, write [SARIF](/docs/output#sarif) and upload it. Code scanning then shows them in the pull request and decides whether it passes, so the check itself never fails.",
         { code: `    permissions:
       contents: read
       security-events: write
     steps:
-      # checkout, setup-go and install as above
-      - run: serenity check -f github -f sarif=serenity.sarif --max-issues 0 ./...
-      - if: always()
-        uses: github/codeql-action/upload-sarif@v3
+      - uses: actions/checkout@v7
+      - uses: serenitysz/action@v0
+        with:
+          args: check --fail-on never -f sarif=serenity.sarif ./...
+      - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: serenity.sarif
           category: serenity`, language: "yaml", filename: "Code scanning steps" }),
-      section("gate", "Choose what fails the job",
-        "The job fails on `error` and `warn` issues by default. Set [`issues.failOn`](/docs/configuration#fail-on) in the config, or pass `--fail-on`, to change that. While you adopt a new rule, `--fail-on never` shows annotations without blocking merges.",
-        { code: "serenity check -f github --fail-on error ./..." }),
-      section("pin", "Pin the CLI", "Replace `@latest` with a [release tag](https://github.com/serenitysz/serenity/releases) so every run uses the same rules. Update the tag on purpose, in its own pull request."),
-      section("cache", "Cache results",
-        "Keep the [lint cache](/docs/cache) between runs to skip unchanged packages.",
-        { code: `      - uses: actions/cache@v4
+      section("commands", "Run other commands",
+        "With `install-only`, the next steps have `serenity` in their `PATH`. A `serenity check` of yours writes the same annotations and the same table: they come from Serenity, not from the action.",
+        { code: `      - uses: serenitysz/action@v0
         with:
-          path: .serenity-cache
-          key: serenity-\${{ hashFiles('serenity.json', '**/*.go') }}
-          restore-keys: serenity-
-      - run: serenity check -f github --max-issues 0 ./...
-        env:
-          SERENITY_CACHE_DIR: .serenity-cache`, language: "yaml", filename: "Cache steps" }),
+          install-only: true
+      - run: serenity suppressions ./...
+      - run: serenity check ./...`, language: "yaml", filename: "Steps of yours" }),
       section("monorepo", "Monorepos",
-        "Each module finds its own config by walking up from the working directory. Run one step per module, with `working-directory`, when modules have different configs.",
-        { code: `      - run: serenity check -f github ./...
-        working-directory: services/api`, language: "yaml", filename: "Per-module step" }),
+        "Each module finds its own config by walking up from the working directory. Use one step per module, with `working-directory`, when modules have different configs.",
+        { code: `      - uses: serenitysz/action@v0
+        with:
+          working-directory: services/api`, language: "yaml", filename: "Per-module step" }),
+      section("cache", "Cache",
+        "Leave it off, unless a check takes more than two seconds. Getting the results of the last run from GitHub takes 0.3 to 0.6 seconds, saving the new ones takes as much again, and most repositories are checked in less than that.",
+        { code: `      - uses: serenitysz/action@v0
+        with:
+          cache: true`, language: "yaml", filename: "Step with a cache" }),
+      section("without-the-action", "Without the action",
+        "Install Serenity with Go and run it. In another CI, do the same: the [exit code](/docs/cli#exit-codes) says whether the check passed.",
+        { code: `      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - run: ${installCommand}
+      - run: serenity check ./...`, language: "yaml", filename: "Steps with Go" }),
       section("failures", "Read failures", "Exit code `1` means issues were found: fix them locally and push again. Exit code `2` means the check could not run, for example because the config is invalid, and the log shows a `hint:` line. See [Output formats](/docs/output#errors) and [exit codes](/docs/cli#exit-codes)."),
     ],
   },

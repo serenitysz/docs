@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     question: "How do I run Serenity in CI?",
-    answer: <>Install Serenity in a job with Go available and run <code>serenity check -f github ./...</code> from your module root to get annotations on the pull request. Commit your configuration so the job checks the same rules as your team.</>,
+    answer: <>In GitHub Actions, add <code>uses: serenitysz/action@v0</code> after the checkout. It installs Serenity, checks your code and shows each issue on its line of the pull request. Commit your configuration so the job checks the same rules as your team.</>,
   },
 ];
 

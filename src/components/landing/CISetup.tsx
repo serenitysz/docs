@@ -17,24 +17,25 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version: stable`;
+      - uses: actions/checkout@v7`;
 
-const added = `      - run: go install github.com/serenitysz/serenity@latest
-      - run: serenity check -f github --max-issues 0 ./...`;
+const setup = `      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+`;
+
+const added = "      - uses: serenitysz/action@v0";
 
 const linters = [
   {
     name: "golangci-lint",
-    removed: `      - uses: golangci/golangci-lint-action@v9
+    removed: `${setup}      - uses: golangci/golangci-lint-action@v9
         with:
           version: v2.16`,
   },
   {
     name: "Revive",
-    removed: `      - run: go install github.com/mgechev/revive@latest
+    removed: `${setup}      - run: go install github.com/mgechev/revive@latest
       - run: revive -set_exit_status ./...`,
   },
 ];
@@ -65,8 +66,8 @@ export default function CISetup() {
     <section className="story-section ci" id="ci" aria-labelledby="ci-title">
       <div className="story-width story-pair">
         <div className="story-intro">
-          <h2 id="ci-title">Switch your CI in <em>two lines.</em></h2>
-          <p>Take out the old linter, drop in Serenity. The next pull request gets its findings right on the diff, next to the code that caused them.</p>
+          <h2 id="ci-title">Switch your CI in <em>one line.</em></h2>
+          <p>Take out the old linter and its setup, drop in Serenity. The next pull request gets its findings right on the diff, next to the code that caused them.</p>
           <figure className="panel ci-finding">
             <pre><span>14</span>{"\t"}<mark>defer f.Close()</mark></pre>
             <figcaption>
@@ -77,7 +78,7 @@ export default function CISetup() {
               </div>
             </figcaption>
           </figure>
-          <p className="ci-note">Relying on type-checked linters such as staticcheck? Run both, and add <code>--fail-on never</code> while your team tries Serenity.</p>
+          <p className="ci-note">Relying on type-checked linters such as staticcheck? Run both, and set <code>issues.failOn</code> to <code>never</code> while your team tries Serenity.</p>
           <Link className="story-link" to="/docs/ci">Read the CI guide <ArrowRight /></Link>
         </div>
         <div>

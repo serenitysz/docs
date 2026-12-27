@@ -46,6 +46,10 @@ Edit `serenity.json` next to `go.mod`, or create it with `serenity init --preset
 
 When edits are requested, scope `serenity check --write` to the requested path, such as `./internal/api/...`. Only the code that a fix is about changes, and one run applies every fix it can. Inspect the diff, rerun the check and test affected Go packages with `go build ./...` and `go test`. Leave `--unsafe` off unless the user asks for it: unsafe fixes reorder `context.Context` parameters without updating callers, wrap returned errors (which breaks `==` comparisons such as `err == io.EOF`) and simplify boolean comparisons on values that may not be a plain `bool`. Build and test after them. Suppressed code is never changed. A rule's `fix` setting decides for the project what applies its fixes: `"no-unwrapped-errors": { "fix": "safe" }` lets `--write` do it, `"unsafe"` needs `--unsafe` and `"none"` never fixes. The `fix` field of the JSON output already follows it. Change it only when the user asks. Report remaining findings separately from fixes.
 
+## Set up GitHub Actions
+
+Add `- uses: serenitysz/action@v0` after the checkout. It needs neither Go nor a token, installs the version that `go.mod` or the `$schema` of `serenity.json` names and runs `serenity check ./...`. It already writes annotations on the pull request and a table with every issue, so leave `-f` out. Its inputs are `version`, `args`, `working-directory`, `install-only` and `cache`, which is best left off. For a comment or a report, `-f markdown` prints that table.
+
 ## Manage the cache
 
 Serenity reuses the results of packages that did not change, so there is no need to clean the cache before a check. `serenity cache info -f json` prints its directory and size. `serenity cache clean <dir>` removes the packages at or below a directory, and `serenity cache clean` removes the cache of every project: add `--dry-run` first to see what would go, and clean only what the user asked for.
