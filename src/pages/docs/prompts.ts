@@ -88,9 +88,9 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
       const workflow = page.sections[0].blocks.find(block => typeof block !== "string" && "filename" in block);
       return [
         "Integrate Serenity into this repository's GitHub Actions checks for pushes and pull requests. Inspect existing workflows, module roots and pinned versions. Update an existing lint job if possible and avoid duplicate runs.",
-        "Adapt the example below. Use read-only contents permissions, the correct working directory and the project's Go version. Do not pass --write in CI. Run the lint command locally, validate the YAML and show the diff. Do not push, publish or change Go source.",
+        "Adapt the example below. Use read-only contents permissions and the correct working directory. The action takes the version of Serenity from go.mod or from the $schema of serenity.json: if neither has one, set its version input. Do not pass --write in CI. Run the lint command locally, validate the YAML and show the diff. Do not push, publish or change Go source.",
         report,
-        typeof workflow === "object" && "code" in workflow ? workflow.code : "Run serenity check -f github --max-issues 0 ./...",
+        typeof workflow === "object" && "code" in workflow ? workflow.code : "Add uses: serenitysz/action@v0 after the checkout.",
       ].join("\n\n");
     }
     default:
