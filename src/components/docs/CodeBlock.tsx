@@ -17,7 +17,7 @@ export async function copyText(value: string, done?: string) {
   }
 }
 
-export function CopyButton({ value, label, icon: Icon = Copy, children }: {
+function CopyButton({ value, label, icon: Icon = Copy, children }: {
   value: string; label: string; icon?: LucideIcon; children?: ReactNode;
 }) {
   const [copied, setCopied] = useState(false);

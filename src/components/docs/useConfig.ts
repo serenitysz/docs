@@ -1,38 +1,31 @@
 import { useState } from "react";
 import { SCHEMA_URL } from "@/lib/schema";
-import { rules } from "@/pages/docs/rules";
+import { json, ruleSettings, rules } from "@/pages/docs/rules";
 
-type Settings = { [key: string]: Settings | string | number | boolean | string[] };
+export type Preset = "recommended" | "strict" | "none";
 
-const recommended = [3, 6, 7, 8, 9, 10, 11, 12, 13, 20];
+const inPreset = (preset: Preset) => rules.filter(rule => preset !== "none" && rule.presets[preset]).map(rule => rule.name);
 
 export function useConfig() {
-  const [level, setLevel] = useState("standard");
-  const [project, setProject] = useState("application");
-  const [selected, setSelected] = useState(recommended);
-  const strict = level === "strict";
-  const lenient = level === "lenient";
-  const config: Settings = { recommended: false };
-  for (const rule of rules) {
-    if (!selected.includes(rule.id)) continue;
-    const group = (config[rule.group] ??= { use: true }) as Settings;
-    const severity = strict || (!lenient && [3, 6, 8].includes(rule.id)) ? "error" : lenient ? "info" : "warn";
-    const settings: Settings = { severity, ...rule.options };
-    if (rule.key === "maxParams") settings.max = strict ? 4 : lenient ? 8 : 5;
-    if (rule.key === "maxFuncLines") settings.max = strict ? 15 : lenient ? 100 : project === "api" ? 80 : 20;
-    if (rule.key === "maxLineLength") settings.max = strict ? 80 : lenient ? 140 : 120;
-    group[rule.key] = settings;
-  }
+  const [preset, setPreset] = useState<Preset>("recommended");
+  const [selected, setSelected] = useState(inPreset(preset));
+  const base = inPreset(preset);
+  const changes = rules.filter(rule => selected.includes(rule.name) !== base.includes(rule.name))
+    .map(rule => [rule.name, base.includes(rule.name) ? "off" : ruleSettings(rule)]);
 
-  const output = JSON.stringify({
+  const output = json({
     $schema: SCHEMA_URL,
-    linter: { use: true, rules: config, issues: { use: true, max: 20 } },
-  }, null, 2);
-  const filename = "serenity.json";
+    linter: { preset, ...changes.length && { rules: Object.fromEntries(changes) } },
+  });
 
-  function toggle(id: number, enabled: boolean) {
-    setSelected(prev => enabled ? [...new Set([...prev, id])] : prev.filter(n => n !== id));
+  function choose(preset: Preset) {
+    setPreset(preset);
+    setSelected(inPreset(preset));
   }
 
-  return { level, setLevel, project, setProject, selected, toggle, filename, output };
+  function toggle(name: string, on: boolean) {
+    setSelected(names => on ? [...names, name] : names.filter(other => other !== name));
+  }
+
+  return { preset, choose, selected, toggle, filename: "serenity.json", output };
 }

@@ -1,5 +1,18 @@
 {
+  "rewrites": [
+    {
+      "source": "/v:version(\\d+\\.\\d+\\.\\d+[\\w.-]*)/schema.json",
+      "destination": "https://raw.githubusercontent.com/serenitysz/serenity/v:version/schema.json"
+    }
+  ],
   "headers": [
+    {
+      "source": "/v:version/schema.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "x-vercel-enable-rewrite-caching", "value": "1" }
+      ]
+    },
     {
       "source": "/schema.json",
       "headers": [

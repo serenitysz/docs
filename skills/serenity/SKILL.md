@@ -17,11 +17,34 @@ Work from the relevant module root. Use the project's pinned Serenity binary if 
 
 ## Configure rules
 
-Edit `serenity.json` next to `go.mod`, or create it with `serenity init`. A key that is left out keeps its default. Rules use their config key inside their group, as a severity or an object: `"bestPractices": { "noMagicNumbers": "off", "maxParams": { "severity": "warn", "max": 6 } }`. The recommended preset stays on unless `linter.rules.recommended` is `false`. `go.exclude` skips files for every rule and `exclude` in a rule only for that one. Unknown keys are errors, so run `serenity status` after an edit: it exits with `2` and lists the problems if the config is invalid.
+Run `serenity config` before an edit: it shows every setting and rule that applies, with the line of the config that sets it or the preset that has it. `serenity config <file.go>` does it for one file, or says why the file is not checked. `serenity explain <rule>` says what a rule does, how to set it and how to ignore it, and `serenity explain -f json` has that for every rule.
+
+Edit `serenity.json` next to `go.mod`, or create it with `serenity init --preset recommended` (or `strict`, or `none`). What is left out keeps its default:
+
+```json
+{
+  "linter": {
+    "preset": "recommended",
+    "rules": {
+      "use-const": "off",
+      "max-params": 4,
+      "max-func-lines": { "severity": "error", "max": 60 }
+    },
+    "overrides": [{ "files": ["*_test.go"], "rules": { "max-func-lines": "off" } }]
+  },
+  "files": { "exclude": ["internal/gen"] },
+  "issues": { "max": 50, "failOn": "error" }
+}
+```
+
+- A rule is a severity (`error`, `warn`, `info` or `off`), a number for its limit, or an object with `severity`, `fix` and its setting: `max`, `pattern` or `packages`.
+- What the file has is on. There is no `"use": true`, only `"use": false`, which turns off a block, an override or a rule without deleting it.
+- `linter.overrides` changes the rules of some files. `files.exclude` skips files for every rule.
+- Unknown keys and rules are errors. Run `serenity status` after an edit: it exits with `2` and lists the problems if the config is invalid.
 
 ## Apply fixes
 
-When edits are requested, scope `serenity check --write` to the requested path, such as `./internal/api/...`. Only the code that a fix is about changes, and one run applies every fix it can. Inspect the diff, rerun the check and test affected Go packages with `go build ./...` and `go test`. Leave `--unsafe` off unless the user asks for it: unsafe fixes reorder `context.Context` parameters without updating callers, wrap returned errors (which breaks `==` comparisons such as `err == io.EOF`) and simplify boolean comparisons on values that may not be a plain `bool`. Build and test after them. Suppressed code is never changed. A rule's `fix` setting decides for the project what applies its fixes: `"errorNotWrapped": { "fix": "safe" }` lets `--write` do it, `"unsafe"` needs `--unsafe` and `"none"` never fixes. The `fix` field of the JSON output already follows it. Change it only when the user asks. Report remaining findings separately from fixes.
+When edits are requested, scope `serenity check --write` to the requested path, such as `./internal/api/...`. Only the code that a fix is about changes, and one run applies every fix it can. Inspect the diff, rerun the check and test affected Go packages with `go build ./...` and `go test`. Leave `--unsafe` off unless the user asks for it: unsafe fixes reorder `context.Context` parameters without updating callers, wrap returned errors (which breaks `==` comparisons such as `err == io.EOF`) and simplify boolean comparisons on values that may not be a plain `bool`. Build and test after them. Suppressed code is never changed. A rule's `fix` setting decides for the project what applies its fixes: `"no-unwrapped-errors": { "fix": "safe" }` lets `--write` do it, `"unsafe"` needs `--unsafe` and `"none"` never fixes. The `fix` field of the JSON output already follows it. Change it only when the user asks. Report remaining findings separately from fixes.
 
 ## Manage the cache
 
@@ -29,7 +52,7 @@ Serenity reuses the results of packages that did not change, so there is no need
 
 ## Suppress an exception
 
-Prefer fixing the code. When the exception is right, write `// @serenity-ignore <rule>[, <rule>...]: <reason>` with the rule name, not the config key, and a reason that explains why the code is fine:
+Prefer fixing the code. When the exception is right, write `// @serenity-ignore <rule>[, <rule>...]: <reason>`, with a reason that explains why the code is fine:
 
 - At the end of a line, it covers that line: `x := 42 // @serenity-ignore no-magic-numbers: reason`.
 - On its own line right above code, it covers the whole declaration or statement below.

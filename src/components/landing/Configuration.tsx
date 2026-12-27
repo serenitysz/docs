@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Download } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import mechanic from "@/assets/mechanic.webp";
+import { SCHEMA_URL } from "@/lib/schema";
 
 const severities = { info: "Info", warn: "Warning", error: "Error" };
 const limits = [5, 10, 20, 50, 0].map(n => [String(n), n ? String(n) : "No limit"] as const);
@@ -32,16 +33,13 @@ export default function Configuration() {
   const [severity, setSeverity] = useState("warn");
   const [caching, setCaching] = useState(true);
   const config = {
+    $schema: SCHEMA_URL,
     linter: {
-      use: true,
-      rules: {
-        recommended: true,
-        errors: { use: true, errorNotWrapped: { severity } },
-        bestPractices: { use: true, noDeferInLoop: { severity }, useContextInFirstParam: { severity } },
-      },
-      issues: { use: true, max: limit },
+      preset: "recommended",
+      rules: { "no-defer-in-loop": severity, "use-context-first": severity, "no-unwrapped-errors": severity },
     },
-    performance: { use: true, caching },
+    issues: { max: limit },
+    ...!caching && { cache: { use: false } },
   };
   const json = JSON.stringify(config, null, 2) + "\n";
 

@@ -1,15 +1,15 @@
 import { installCommand, site, skillCommand, type Page } from "./content";
-import type { Rule } from "./rules";
+import { ruleSettings, type Rule } from "./rules";
 
 const review = "Before checking, run serenity status to find the active configuration (it honors SERENITY_CONFIG_PATH and parent directories). Use serenity check -f json --max-issues 0 ./... so you get every issue as one JSON document on stdout; runs otherwise stop at 20 issues. A check edits files only with --write.";
 const report = "Report the commands you ran and their exit codes (0 clean, 1 issues at or above failOn, 2 usage or config error, 3 internal error). Treat parse-error diagnostics as files that were not linted. Include the rule, file and line for each finding.";
-const rulesTask = "Audit the active Serenity lint rules in this Go module. Compare the project's explicit rules with the recommended preset. Run serenity check -f json --max-issues 0 ./... and group findings by rule. Explain the impact and show a minimal Go revision for each group. Separate safe rewrites, manual changes and changes that may break callers. Leave source and configuration unchanged.";
+const rulesTask = "Audit the active Serenity lint rules in this Go module. Run serenity config to see them, with the line of the config that sets each one or the preset that has it, and serenity explain -f json for what each rule does. Run serenity check -f json --max-issues 0 ./... and group findings by rule. Explain the impact and show a minimal Go revision for each group. Separate safe rewrites, manual changes and changes that may break callers. Leave source and configuration unchanged.";
 
 export function rulePrompt(rule: Rule) {
   return [
-    `Review this Go module for Serenity's ${rule.name} diagnostic (ID ${rule.id}). ${rule.description}`,
+    `Review this Go module for Serenity's ${rule.name} diagnostic (ID ${rule.id}). ${rule.summary}`,
     review,
-    `Check linter.rules.${rule.group}.${rule.key}. If it is inactive, enable it in a temporary config only, using ${JSON.stringify({severity: "warn", ...rule.options})} . Run serenity check -f json --max-issues 0 ./... with the appropriate config.`,
+    `Run serenity config to see whether the rule is on. If it is not, turn it on in a temporary config only, with ${JSON.stringify({ [rule.name]: ruleSettings(rule) })} in linter.rules. Run serenity check -f json --max-issues 0 ./... with the appropriate config.`,
     `Focus on this rule. What it checks: ${rule.checks.join(" ")}`,
     ...rule.caveats ? [`Known limitations: ${rule.caveats.join(" ")}`] : [],
     `The fix category is "${rule.fix}".${rule.rewrite ? " Serenity's rewrite: " + rule.rewrite : ""} Show a minimal before/after diff for each affected site, explain any risks and leave the working tree untouched.`,
@@ -35,7 +35,7 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
     case "/docs/configuration":
       return [
         `Configure Serenity for this Go module using the following ${config.filename}. Locate go.mod and inspect any existing Serenity settings before editing.`,
-        "If a config exists, preserve unrelated settings and flag conflicting values before replacing them. Avoid creating competing configs. Save the selected settings, then validate them with serenity status --config <actual-config-path>, which exits with 2 and lists every problem if the config is invalid, and run serenity check with the same --config.",
+        "If a config exists, preserve unrelated settings and flag conflicting values before replacing them. Avoid creating competing configs. Save the selected settings, then validate them with serenity status --config <actual-config-path>, which exits with 2 and lists every problem if the config is invalid. Run serenity config with the same --config to confirm which rules apply, then serenity check.",
         review + " Leave Go source files untouched.",
         "Show the configuration diff and validation result. " + report,
         config.filename + "\n```" + config.filename.split(".").pop() + "\n" + config.output + "\n```",
@@ -64,7 +64,7 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
     case "/docs/cache":
       return [
         "Check how Serenity's lint cache is set up for this repository and its CI. Do not change files unless asked.",
-        "Run serenity status and read performance.use, performance.caching and performance.threads in the active config. Run serenity cache info -f json to see where the cache is and how large it is. Note whether SERENITY_CACHE_DIR is set locally or in CI workflows, and whether the CI saves that directory between runs with a key that includes the config and Go files.",
+        "Run serenity config to see whether the cache is on. Run serenity cache info -f json to see where the cache is and how large it is. Note whether SERENITY_CACHE_DIR is set locally or in CI workflows, and whether the CI saves that directory between runs with a key that includes the config and Go files.",
         "Time two consecutive runs of serenity check -f concise --max-issues 0 ./... to confirm the second one reuses results. Suggest the smallest change that would enable or improve caching in CI.",
         report,
       ].join("\n\n");

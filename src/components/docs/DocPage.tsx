@@ -1,14 +1,13 @@
-import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CircleCheck, CircleX, Info, Link2 } from "lucide-react";
-import CodeBlock, { CopyButton } from "./CodeBlock";
+import CodeBlock from "./CodeBlock";
 import ConfigGenerator from "./ConfigGenerator";
 import AgentMenu from "./AgentMenu";
 import RulesTable, { FixLabel, RuleFilters, type RuleFilter } from "./RulesTable";
 import { useConfig } from "./useConfig";
 import { pagePrompt } from "@/pages/docs/prompts";
 import { pages, presetText, rulePages, type Block, type Page } from "@/pages/docs/content";
-import { fixes, groups, type Rule } from "@/pages/docs/rules";
+import { fixes, groupId, type Rule } from "@/pages/docs/rules";
 
 function Inline({ text }: { text: string }) {
   return <>{text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
@@ -50,7 +49,9 @@ function Content({ block, generator, query }: { block: Block; generator: JSX.Ele
     <table className={block.table.plain ? "doc-table is-plain" : "doc-table"}>
       <thead><tr>{block.table.head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
       <tbody>{block.table.rows.map(([key, ...rest]) => (
-        <tr key={key}><th scope="row">{block.table.plain ? <Inline text={key} /> : <code>{key}</code>}</th>{rest.map((cell, i) => <td key={i}><Inline text={cell} /></td>)}</tr>
+        <tr key={key}><th scope="row">{block.table.plain ? <Inline text={key} /> : <code>{key}</code>}</th>{rest.map((cell, i) => (
+          <td key={i} data-label={rest.length > 1 ? block.table.head[i + 1] : undefined}><Inline text={cell} /></td>
+        ))}</tr>
       ))}</tbody>
     </table>
   );
@@ -59,14 +60,12 @@ function Content({ block, generator, query }: { block: Block; generator: JSX.Ele
 
 function RuleFacts({ page }: { page: Page }) {
   const rule = page.rule!;
-  const key = `linter.rules.${rule.group}.${rule.key}`;
   return (
     <dl className="doc-facts">
       <div><dt>ID</dt><dd className="doc-num">{rule.id}</dd></div>
-      <div><dt>Group</dt><dd><Link to={"/docs/rules#" + rule.group}>{groups[rule.group]}</Link></dd></div>
+      <div><dt>Group</dt><dd><Link to={"/docs/rules#" + groupId(rule.group)}>{rule.group}</Link></dd></div>
       <div><dt>Presets</dt><dd>{presetText(rule)}</dd></div>
       <div className="doc-fact-wide"><dt>Fix</dt><dd><FixLabel fix={rule.fix} /><small><Inline text={fixes[rule.fix]} /></small></dd></div>
-      <div className="doc-fact-key"><dt>Config key</dt><dd><code>{key.split(".").map((part, i) => <Fragment key={i}>{i > 0 && <>.<wbr /></>}{part}</Fragment>)}</code><CopyButton value={key} label="Copy config key" /></dd></div>
     </dl>
   );
 }

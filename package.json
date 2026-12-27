@@ -10,6 +10,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
+    "sync": "node scripts/sync.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },
