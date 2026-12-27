@@ -539,13 +539,12 @@ hint: pass a Go file, a directory or a pattern such as ./...`, language: "text",
         "`--staged` never writes, because a fix goes to the files and not to what git has staged. To fix what the hook reports:",
         { code: "serenity check --write --since HEAD\ngit add -u" }),
       section("ci", "In CI",
-        "`actions/checkout` gets only the last commit, and the comparison needs the one where the branch started. Get them all with `fetch-depth: 0`:",
+        "In GitHub Actions, set `only-new` in the [action](/docs/ci). It knows what each pull request, push and merge queue is compared with:",
         { code: `      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: serenitysz/action@v0
         with:
-          args: check --changed ./...`, language: "yaml", filename: "Steps for a pull request" }),
+          only-new: true`, language: "yaml", filename: "Steps" },
+        "In another CI, run `serenity check --changed`. It needs the commit where the branch started, and many CI systems get only the last one, so ask yours for the whole history."),
       section("agents", "For scripts and agents",
         "In the [JSON](/docs/output#json), `diagnostics` has only the new issues, and `summary.changes` says what was compared:",
         { code: `"changes": {
@@ -884,20 +883,35 @@ jobs:
           "The [`$schema`](/docs/configuration#schema) of `serenity.json`, which `serenity init` writes.",
           "The latest release, with a warning.",
         ),
-        "Set `version` to use another one. The action itself can have a fixed version too: `serenitysz/action@<commit> # v0.1.0`.",
+        "Set `version` to use another one. The action itself can have a fixed version too: `serenitysz/action@<commit> # v0.2.0`.",
         { code: `      - uses: serenitysz/action@v0
         with:
-          version: 0.1.0-alpha.1`, language: "yaml", filename: "Pinned step" }),
+          version: 0.1.0-alpha.2`, language: "yaml", filename: "Pinned step" }),
+      section("only-new", "Only new issues",
+        "In a project that already has issues, start with the ones that a change adds. With `only-new`, only they are in the report, and only they fail the job:",
+        { code: `      - uses: actions/checkout@v7
+      - uses: serenitysz/action@v0
+        with:
+          only-new: true`, language: "yaml", filename: "Steps" },
+        "An issue is new when the code before the change [did not have it](/docs/changes#new). What that code is depends on the event:",
+        table(["Event", "The code before the change"], [
+          ["pull_request", "The branch that the pull request goes into."],
+          ["merge_group", "What the merge queue has before it."],
+          ["push", "The commit before the push, in the default branch or in a protected one. In another branch, the default branch or [`git.base`](/docs/configuration#git)."],
+          ["schedule and others", "Nothing. The report has all the issues."],
+        ]),
+        "The action gets the history that it needs, so `actions/checkout` stays as it is. Only a private repository with `persist-credentials: false` also needs `fetch-depth: 0`."),
       section("inputs", "Inputs", table(["Input", "Description"], [
-        ["version", "The version of Serenity, such as `0.1.0-alpha.1`, or `latest`. See [Choose the version](#pin)."],
+        ["version", "The version of Serenity, such as `0.1.0-alpha.2`, or `latest`. See [Choose the version](#pin)."],
         ["args", "The arguments of `serenity`. The default is `check ./...`. No shell reads them, and quotes keep spaces."],
+        ["only-new", "`true` reports only the issues that a change adds. See [Only new issues](#only-new)."],
         ["working-directory", "The folder to run in, from the root of the repository."],
         ["install-only", "`true` installs `serenity` for the next steps, and does not run it."],
         ["cache", "`true` keeps the results for the next runs. See [Cache](#cache)."],
       ]),
         "The output `version` is the version that was installed."),
       section("gate", "Choose what fails the job",
-        "The job fails on `error` and `warn` issues by default. Set [`issues.failOn`](/docs/configuration#fail-on) in the config, or pass `--fail-on`, to change that. While you adopt a new rule, `--fail-on never` shows the issues without blocking merges. To fail only on the issues that a pull request adds, see [Only new issues](/docs/changes#ci).",
+        "The job fails on `error` and `warn` issues by default. Set [`issues.failOn`](/docs/configuration#fail-on) in the config, or pass `--fail-on`, to change that. While you adopt a new rule, `--fail-on never` shows the issues without blocking merges.",
         { code: `      - uses: serenitysz/action@v0
         with:
           args: check --fail-on error ./...`, language: "yaml", filename: "Step with arguments" }),

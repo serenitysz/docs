@@ -53,7 +53,7 @@ Run `serenity check --staged` in it, without the names of the files. It checks w
 
 ## Set up GitHub Actions
 
-Add `- uses: serenitysz/action@v0` after the checkout. It needs neither Go nor a token, installs the version that `go.mod` or the `$schema` of `serenity.json` names and runs `serenity check ./...`. It already writes annotations on the pull request and a table with every issue, so leave `-f` out. Its inputs are `version`, `args`, `working-directory`, `install-only` and `cache`, which is best left off. For a comment or a report, `-f markdown` prints that table.
+Add `- uses: serenitysz/action@v0` after the checkout. It needs neither Go nor a token, installs the version that `go.mod` or the `$schema` of `serenity.json` names and runs `serenity check ./...`. It already writes annotations on the pull request and a table with every issue, so leave `-f` out. In a project that already has issues, set `only-new: true`: only the issues that a pull request or a push adds are reported, and `actions/checkout` needs no `fetch-depth`. The other inputs are `version`, `args`, `working-directory`, `install-only` and `cache`, which is best left off. For a comment or a report, `-f markdown` prints that table.
 
 ## Manage the cache
 
