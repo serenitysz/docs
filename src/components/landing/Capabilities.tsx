@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import runner from "@/assets/scarf.webp";
-import { linters } from "./benchmark";
+import { linters, readableTime } from "./benchmark";
 import "./race.css";
 
 // The race replays the measured "same rules, first run" times, slowed down so you can see it.
-const slowdown = 5;
+const slowdown = 8;
 
 const reasons = [
   {
@@ -42,7 +42,7 @@ export default function Capabilities() {
       <div className="story-width" data-nav-tint="#a5e2ff">
         <div className="race-intro">
           <h2 id="race-title">Faster than a <em>blink.</em></h2>
-          <p>122,000 lines of Go, checked in <strong>0.05 seconds</strong>. That is over 10× faster than golangci-lint running the same rules, so you can lint on every save, commit and push.</p>
+          <p>122,000 lines of Go, checked in <strong>0.03 seconds</strong>. That is about 20× faster than golangci-lint running the same rules, so you can lint on every save, commit and push.</p>
         </div>
 
         <ol className="race-track" ref={track}>
@@ -58,7 +58,7 @@ export default function Capabilities() {
                   {i === 0 ? <img src={runner} alt="" width="960" height="686" /> : <i />}
                 </div>
               </div>
-              <span className="race-time">{same.first.time.toFixed(2)} s</span>
+              <span className="race-time">{readableTime(same.first.time)}</span>
             </li>
           ))}
         </ol>
