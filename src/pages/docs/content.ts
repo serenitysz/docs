@@ -43,6 +43,20 @@ Hint:
 ──────────────────
 1 issue found (1 warning), 1 issue is fixable. Use --write to apply automatic fixes.`;
 
+const changedOutput = `Warn • use-slice-capacity (10) [fixable]
+orders.go:32:2
+
+  31 │ func Totals(orders []Order) []int {
+> 32 │     totals := []int{}
+     │     ^
+  33 │     for _, o := range orders {
+
+Hint:
+  provide slice capacity when initializing "totals" in function "Totals"
+
+──────────────────
+1 new issue found since origin/main (1 warning), 1 issue is fixable. Use --write to apply automatic fixes.`;
+
 const presetCell = (set?: Settings) => set ? code(set.severity) + (set.max ? ", max " + set.max : "") : "—";
 const presetRows = () => rules.map(rule => [ruleLink(rule), presetCell(rule.presets.recommended), presetCell(rule.presets.strict)]);
 
@@ -59,6 +73,7 @@ type Key = {
 const keySections: Record<string, string> = {
   $schema: "schema", "linter.preset": "presets", "linter.rules": "rules", "linter.overrides": "overrides",
   "files.exclude": "exclude", "files.generated": "generated", "issues.max": "limits", "issues.failOn": "fail-on",
+  "git.base": "git",
 };
 
 // Every key of the config, from its JSON Schema.
@@ -118,6 +133,7 @@ export const pages: Page[] = [
         list(
           "Browse the [lint rules](/docs/rules) and choose the ones your team needs.",
           "Get results as JSON, SARIF or pull request annotations with [output formats](/docs/output).",
+          "Check [only what your branch adds](/docs/changes) in a project that already has issues.",
           "Learn how the [cache](/docs/cache) keeps repeated checks fast.",
           "Give your [coding agent](/docs/agents) the Serenity skill.",
           "Check every pull request with [GitHub Actions](/docs/ci).",
@@ -264,6 +280,9 @@ export const pages: Page[] = [
         { code: '{\n  "issues": { "failOn": "error" }\n}', language: "json", filename: "serenity.json" }),
       section("limits", "Issue limit",
         "`issues.max` caps how many issues one run reports. `0` means no limit. `--max-issues` overrides it. Without either, a run stops at 20 issues, except in [GitHub Actions](/docs/output#github-actions), where it reports all of them. A limited run reports the first issues by path and then by position, the same ones on every machine and with any number of threads. Runs that apply fixes ignore the limit, so every fix is reported."),
+      section("git", "Base branch",
+        "`git.base` is what [`--changed`](/docs/changes) compares your branch with. Without it, that is the default branch of `origin`.",
+        { code: '{\n  "git": { "base": "origin/develop" }\n}', language: "json", filename: "serenity.json" }),
       section("schema", "Editor support",
         "Editors complete the config and check it as you type, with the JSON Schema that `$schema` names. `serenity init` writes it for you.",
         table(["Schema", "What it is for"], [
@@ -387,16 +406,17 @@ orders.go:14:13: warn no-magic-numbers: extract magic number "500" into a named 
 orders.go:15:18: warn no-magic-numbers: extract magic number "10" into a named constant in function "Discount"`, language: "text", filename: "serenity check -f concise ./..." }),
       section("json", "JSON",
         "One document per run. It is the most complete format: fixed issues stay in it with `\"fix\": \"fixed\"`.",
-        { code: `{"version":1,"serenity":"1.0.0","summary":{"total":1,"errors":0,"warnings":1,"infos":0,"fixable":1,"unsafeFixable":0,"fixed":0,"suppressed":0,"failOn":"warn","failed":true,"limitReached":false},"diagnostics":[
+        { code: `{"version":1,"serenity":"1.0.0","diagnostics":[
 {"rule":"use-slice-capacity","id":10,"severity":"warn","path":"orders.go","line":6,"column":2,"message":"provide slice capacity when initializing \\"totals\\" in function \\"Totals\\"","fix":"safe","docs":"${site}/docs/rules/use-slice-capacity","source":"\\ttotals := []int{}"}
-]}`, language: "json", filename: "serenity check -f json ./..." },
+],"summary":{"total":1,"errors":0,"warnings":1,"infos":0,"fixable":1,"unsafeFixable":0,"fixed":0,"suppressed":0,"failOn":"warn","failed":true,"limitReached":false}}`, language: "json", filename: "serenity check -f json ./..." },
         table(["Field", "Description"], [
           ["version", "Document version. It changes only when a field changes meaning or is removed."],
           ["summary.failed", "Whether the run fails under `summary.failOn`. Same as exit code `1`."],
           ["summary.limitReached", "The issue limit may have cut the list. Rerun with `--max-issues 0`."],
           ["summary.fixable / unsafeFixable / fixed", "Counts by fix state."],
           ["summary.fixPasses", "How many [passes](/docs/fixes#write) the fixes took. Only there when something was fixed."],
-          ["summary.suppressed", "Issues that [comments suppress](/docs/suppressions). Left out when the run reached its limit."],
+          ["summary.suppressed", "Issues that [comments suppress](/docs/suppressions). Left out when the run reached its limit, and with `--changed`, `--since` or `--staged`."],
+          ["summary.changes", "What the code was [compared with](/docs/changes#agents): `since`, `commit` and how many `files` changed. `staged` is there with `--staged`."],
           ["diagnostics[].rule / id", "Rule name, as used in [suppressions](/docs/suppressions), and its numeric ID."],
           ["diagnostics[].severity", "`error`, `warn` or `info`."],
           ["diagnostics[].line / column", "1-based. Columns count bytes, as in `go vet`."],
@@ -468,6 +488,76 @@ hint: pass a Go file, a directory or a pattern such as ./...`, language: "text",
           ["invalid-suppression", "`29`", "`warn`", "A `@serenity-ignore` comment has [a mistake](/docs/suppressions#mistakes), such as an unknown rule or no reason."],
           ["parse-error", "`30`", "`error`", "The file has a syntax error and was not linted."],
         ])),
+    ],
+  },
+  {
+    path: "/docs/changes", title: "Only new issues", group: "Guides",
+    intro: "Adopt Serenity in a project that already has issues: check what a branch or a commit adds, and leave the rest for later.",
+    sections: [
+      section("branch", "Check a branch",
+        "`--changed` reports only the issues that your branch adds, and only they make the command fail. It looks at the files as they are now, with the work that is not committed yet and the files that git does not track.",
+        { code: "serenity check --changed" },
+        { code: changedOutput, language: "text", filename: "Output" },
+        "The last line always names what the code was compared with. Without new issues, that line is all there is:",
+        { code: "No new issues in 5 changed files since origin/main", language: "text", filename: "Output" },
+        "Only the packages with changes are checked, so it stays fast in a large repository."),
+      section("base", "Choose what to compare with",
+        "Your branch is compared with the commit where it left the default branch of `origin`, so what others added there since then does not count. `--since` takes another branch, tag or commit:",
+        { code: "serenity check --since origin/develop\nserenity check --since v1.4.0\nserenity check --since HEAD     # only the work that is not committed yet" },
+        "If your team always branches off another one, set `git.base` and `--changed` uses it:",
+        { code: '{\n  "git": { "base": "origin/develop" }\n}', language: "json", filename: "serenity.json" }),
+      section("new", "What counts as new",
+        "Serenity checks the old version of each package too, and an issue is new when that version did not have it. This is not the same as looking at the lines of the diff:",
+        list(
+          "A function that you make too long is a new issue, even if the line that Serenity reports did not change.",
+          "A function that was already too long is not, even if you edit its first line.",
+          "Code that moves to another place or file of its package, or that gets another indentation, brings nothing new.",
+          "A change can bring an issue to a file that you did not touch, such as a variable that nothing sets any more. It counts.",
+          "While you merge a branch, the issues that it already has are not new.",
+        ),
+        "Issues that comments [suppress](/docs/suppressions) are never reported, new or not."),
+      section("fix", "Fix only the new ones",
+        "With `--write`, the new issues are fixed and the old ones stay as they are, so the diff has nothing that is not yours.",
+        { code: "serenity check --changed --write" }),
+      section("hooks", "Before a commit",
+        "`--staged` checks the code that the next commit has: what git has staged, even when the files on the disk have changed again. It reports the issues that the commit adds. Save this as `.git/hooks/pre-commit`, and make it executable:",
+        { code: "#!/bin/sh\nexec serenity check --staged", language: "sh", filename: ".git/hooks/pre-commit" },
+        "With a tool that shares hooks with your team, the command is the same. Let it run once, without the names of the files: Serenity finds the staged ones, and checks each together with the rest of its package.",
+        { code: "serenity check --staged", language: "sh", filename: "husky: .husky/pre-commit" },
+        { code: `pre-commit:
+  jobs:
+    - name: serenity
+      glob: "*.go"
+      run: serenity check --staged`, language: "yaml", filename: "lefthook: lefthook.yml" },
+        "For [pre-commit](https://pre-commit.com), the repository of Serenity has the hook. It builds Serenity by itself:",
+        { code: `repos:
+  - repo: https://github.com/serenitysz/serenity
+    rev: v0.1.0-alpha.2
+    hooks:
+      - id: serenity`, language: "yaml", filename: ".pre-commit-config.yaml" },
+        "This is a hook for commits. In CI, `pre-commit run --all-files` has nothing staged and the hook always passes, so check pull requests with the [action](/docs/ci).",
+        "`--staged` never writes, because a fix goes to the files and not to what git has staged. To fix what the hook reports:",
+        { code: "serenity check --write --since HEAD\ngit add -u" }),
+      section("ci", "In CI",
+        "In GitHub Actions, set `only-new` in the [action](/docs/ci). It knows what each pull request, push and merge queue is compared with:",
+        { code: `      - uses: actions/checkout@v7
+      - uses: serenitysz/action@v0
+        with:
+          only-new: true`, language: "yaml", filename: "Steps" },
+        "In another CI, run `serenity check --changed`. It needs the commit where the branch started, and many CI systems get only the last one, so ask yours for the whole history."),
+      section("agents", "For scripts and agents",
+        "In the [JSON](/docs/output#json), `diagnostics` has only the new issues, and `summary.changes` says what was compared:",
+        { code: `"changes": {
+  "since": "origin/main",
+  "commit": "06c591b30e1d995ada8c469f20d0cfe2dde240f5",
+  "files": 5
+}`, language: "json", filename: "serenity check --changed -f json" },
+        "An [agent](/docs/agents) that runs `--changed` gets the issues of its own work, and does not start to fix those of the whole project."),
+      section("errors", "When git cannot tell",
+        "A comparison that is not possible is an error, with exit code `2`. Serenity never reports everything, or nothing, without a word.",
+        { code: `failed: origin/main and HEAD have no commit in common
+hint: a shallow clone may lack it: run git fetch --unshallow, or set fetch-depth: 0 in actions/checkout`, language: "text", filename: "stderr" },
+        "It is the same outside a git repository, without git, and with a branch that does not exist. The hint says what to do in each case."),
     ],
   },
   {
@@ -610,6 +700,9 @@ internal/server/server.go
         ["serenity --version", "Print the installed version. Short form: `-v`."],
       ])),
       section("check-flags", "Check flags", table(["Flag", "Description"], [
+        ["--changed", "Report only the issues that your branch adds. See [Only new issues](/docs/changes)."],
+        ["--since <ref>", "Same as `--changed`, compared with [another branch or commit](/docs/changes#base)."],
+        ["--staged", "Report only the issues that the next commit adds, for a [hook](/docs/changes#hooks)."],
         ["--write, -w", "Apply safe fixes. The rest of each file stays as it is."],
         ["--unsafe, -u", "Also apply unsafe fixes. Requires `--write`."],
         ["--format, -f <fmt[=file]>", "Output format: `pretty`, `concise`, `json`, `sarif`, `github` or `markdown`. Repeatable. See [Output formats](/docs/output)."],
@@ -733,6 +826,7 @@ done  replaced /usr/local/bin/serenity`, language: "text", filename: "Output" },
         { code: "serenity check -f json --max-issues 0 ./...\nserenity check -f concise --max-issues 0 ./..." },
         list(
           "Read `summary.failed` or the exit code: `0` clean, `1` issues, `2` usage or config error, `3` internal error.",
+          "Add `--changed` to get only the issues of the work at hand, and not those that the project [already had](/docs/changes).",
           "Check `summary.limitReached`. Runs stop at 20 issues by default.",
           "Apply `\"fix\": \"safe\"` issues with `serenity check --write`, then edit the rest using `path`, `line` and `source`.",
           "Run `serenity explain -f json <rule>` before you change code for a rule you don't know. It says what the rule wants and why a fix is unsafe.",
@@ -789,13 +883,28 @@ jobs:
           "The [`$schema`](/docs/configuration#schema) of `serenity.json`, which `serenity init` writes.",
           "The latest release, with a warning.",
         ),
-        "Set `version` to use another one. The action itself can have a fixed version too: `serenitysz/action@<commit> # v0.1.0`.",
+        "Set `version` to use another one. The action itself can have a fixed version too: `serenitysz/action@<commit> # v0.2.0`.",
         { code: `      - uses: serenitysz/action@v0
         with:
-          version: 0.1.0-alpha.1`, language: "yaml", filename: "Pinned step" }),
+          version: 0.1.0-alpha.2`, language: "yaml", filename: "Pinned step" }),
+      section("only-new", "Only new issues",
+        "In a project that already has issues, start with the ones that a change adds. With `only-new`, only they are in the report, and only they fail the job:",
+        { code: `      - uses: actions/checkout@v7
+      - uses: serenitysz/action@v0
+        with:
+          only-new: true`, language: "yaml", filename: "Steps" },
+        "An issue is new when the code before the change [did not have it](/docs/changes#new). What that code is depends on the event:",
+        table(["Event", "The code before the change"], [
+          ["pull_request", "The branch that the pull request goes into."],
+          ["merge_group", "What the merge queue has before it."],
+          ["push", "The commit before the push, in the default branch or in a protected one. In another branch, the default branch or [`git.base`](/docs/configuration#git)."],
+          ["schedule and others", "Nothing. The report has all the issues."],
+        ]),
+        "The action gets the history that it needs, so `actions/checkout` stays as it is. Only a private repository with `persist-credentials: false` also needs `fetch-depth: 0`."),
       section("inputs", "Inputs", table(["Input", "Description"], [
-        ["version", "The version of Serenity, such as `0.1.0-alpha.1`, or `latest`. See [Choose the version](#pin)."],
+        ["version", "The version of Serenity, such as `0.1.0-alpha.2`, or `latest`. See [Choose the version](#pin)."],
         ["args", "The arguments of `serenity`. The default is `check ./...`. No shell reads them, and quotes keep spaces."],
+        ["only-new", "`true` reports only the issues that a change adds. See [Only new issues](#only-new)."],
         ["working-directory", "The folder to run in, from the root of the repository."],
         ["install-only", "`true` installs `serenity` for the next steps, and does not run it."],
         ["cache", "`true` keeps the results for the next runs. See [Cache](#cache)."],
