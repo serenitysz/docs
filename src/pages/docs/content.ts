@@ -26,7 +26,7 @@ const list = (...items: string[]): Block => ({ list: items });
 
 export const rulePath = (rule: Rule) => "/docs/rules/" + rule.name;
 export const ruleConfig = (rule: Rule) => JSON.stringify({
-  linter: { use: true, rules: { recommended: false, [rule.group]: { use: true, [rule.key]: { severity: "warn", ...rule.options } } } },
+  linter: { rules: { recommended: false, [rule.group]: { [rule.key]: rule.options ? { severity: "warn", ...rule.options } : "warn" } } },
 }, null, 2);
 
 const sampleOutput = `Warn • use-slice-capacity (10) [fixable]
@@ -90,7 +90,7 @@ export const pages: Page[] = [
     intro: "Choose the checks your team needs and share them across local runs and CI.",
     sections: [
       section("create", "Create a config",
-        "`serenity init` writes `serenity.json` in the current directory with the recommended preset, a limit of 20 issues, caching on and autofix off. It fails if the folder already has a config.",
+        "`serenity init` writes `serenity.json` in the current directory with the recommended preset and the address of the [JSON schema](/schema.json), so editors complete and check the keys. Everything else keeps its [default](#reference). It fails if the folder already has a config.",
         { code: "serenity init" },
         "The wizard asks for the file path, which ends in `.json` or `.jsonc`, the strict preset and autofix. If the file exists, the wizard asks before replacing it.",
         { code: "serenity init --interactive" }),
@@ -105,51 +105,54 @@ export const pages: Page[] = [
           "The first file found walking up from the working directory. In each directory Serenity looks for `serenity.json` or `serenity.jsonc`.",
         ),
         "A folder with both files is a configuration error (exit code `2`), since Serenity would have to guess which one you mean.",
-        "Without a file, Serenity uses the recommended preset. Run `serenity status` to see which file is found. A `--config` path that does not exist is a configuration error (exit code `2`).",
+        "Without a file, Serenity uses the recommended preset. Run `serenity status` to see which file is found and whether it is valid. A `--config` path that does not exist is a configuration error (exit code `2`).",
         { code: "serenity status\nserenity check --config ./ci/serenity.json ./..." }),
       section("presets", "Presets",
-        "With `recommended` set to `true`, Serenity turns on the rules below and keeps any rule you configure yourself. To change a recommended rule's severity, list it in its group. To turn one off, set `recommended` to `false` and list the rules you want.",
+        "With `recommended` set to `true`, Serenity turns on the rules below and keeps any rule you configure yourself. To change a recommended rule, list it in its group. To turn one off, set it to `\"off\"`. To run only the rules you list, set `recommended` to `false`.",
+        { code: '{\n  "linter": {\n    "rules": {\n      "bestPractices": {\n        "noMagicNumbers": "off",\n        "maxParams": { "max": 8 }\n      }\n    }\n  }\n}', language: "json", filename: "serenity.json" },
         grid(["Rule", "Group", "Recommended severity"], presetRows("recommended")),
         "The recommended preset also sets [max-params](/docs/rules/max-params) to 5 and [max-func-lines](/docs/rules/max-func-lines) to 20 when you don't give a `max`.",
         "The strict preset is only available through `serenity init --interactive`. It writes an explicit config with `recommended` set to `false`, every listed rule at `error` and a limit of 10 issues.",
         grid(["Rule", "Group", "Strict severity"], presetRows("strict")),
-        "Strict sets `max-params` to 4, `max-func-lines` to 40, `max-line-length` to 80 and `receiver-name` to 1 character. It also writes keys for rules this release does not run yet (`noErrorShadowing`, `unusedReceiver`, `unusedParams`, `maxNestingDepth` and `cyclomaticComplexity`). They have no effect."),
+        "Strict sets `max-params` to 4, `max-func-lines` to 40, `max-line-length` to 80 and `receiver-name` to 1 character."),
       section("rules", "Rule settings",
-        "Rules live under `linter.rules`, grouped by domain. A group runs only when its `use` is `true`. Each rule takes a `severity` of `error`, `warn` or `info`. Some rules accept extra options such as `max`, `packages`, `pattern`, `maxSize` or `maxUnnamedSameType`; each [rule page](/docs/rules) lists them.",
+        "Rules live under `linter.rules`, grouped by domain. A rule is its severity, `error`, `warn`, `info` or `off`, or an object with `severity` and options such as `max`, `packages`, `pattern`, `maxSize` or `maxUnnamedSameType`. Each [rule page](/docs/rules) lists them.",
         { code: `{
   "linter": {
-    "use": true,
     "rules": {
       "recommended": false,
       "imports": {
-        "use": true,
-        "noDotImports": { "severity": "error" },
+        "noDotImports": "error",
         "disallowedPackages": { "severity": "warn", "packages": ["log"] }
       },
       "complexity": {
-        "use": true,
         "maxLineLength": { "severity": "warn", "max": 100 }
       }
     },
-    "issues": { "use": true, "max": 50 }
-  },
-  "assistance": { "use": true, "autofix": false }
+    "issues": { "max": 50 }
+  }
 }`, language: "json", filename: "serenity.json" },
+        "Set `use` to `false` in a group to turn all its rules off without removing them.",
         "Use the CLI name (such as `no-dot-imports`) in [suppressions](/docs/suppressions) and the config key (such as `noDotImports`) in this file."),
       section("comments", "Comments",
         "Both file names accept `//` and `/* */` comments and trailing commas. Editors highlight comments in a `.jsonc` file without any setup.",
         { code: `{
   // The team's rules: see CONTRIBUTING.md.
   "linter": {
-    "use": true,
     "rules": { "recommended": true },
-    "issues": { "use": true, "max": 20 }, /* 0 means no limit */
+    "issues": { "max": 50 }, /* 0 means no limit */
   },
 }`, language: "json", filename: "serenity.jsonc" },
-        "An invalid config stops the run with exit code `2` and names the file, line and column.",
         "Serenity does not read YAML or TOML. A `serenity.yaml`, `serenity.yml` or `serenity.toml` is a configuration error, so an old file is never ignored in silence: convert it to `serenity.json` with the same keys."),
+      section("mistakes", "Mistakes",
+        "A config that Serenity does not understand stops the run with exit code `2`: a key that does not exist, the wrong type of value, a malformed pattern, or a rule without the option it needs. Every problem is listed at once, with its line and column and the closest valid name.",
+        { code: `config error: 2 problems in the config file
+  serenity.json:4:23: unknown key "maxFuncLine"; did you mean "maxFuncLines"?
+  serenity.json:7:15: unknown value "warning" for linter.failOn; did you mean "warn"?
+hint: every key and its values: ${site}/docs/configuration#reference`, language: "text", filename: "stderr" },
+        "`serenity status` makes the same check without linting. With `-f json`, `serenity check` returns the problems [as data](/docs/output#errors)."),
       section("autofix", "Autofix",
-        "`assistance.autofix` applies safe fixes on every `serenity check`, without `--write`. It only takes effect when `assistance.use` is also `true`. Without it, checks never edit files, whatever preset you choose. Unsafe fixes always need `--write --unsafe`."),
+        "`assistance.autofix` applies safe fixes on every `serenity check`, without `--write`. Without it, checks never edit files, whatever preset you choose. Unsafe fixes always need `--write --unsafe`."),
       section("fail-on", "Failing the run",
         "`linter.failOn` sets the lowest severity that makes `serenity check` exit with `1`. Issues below it are still reported. Issues fixed during the run never fail it. `--fail-on` overrides the setting for one run.",
         table(["Value", "Exit code 1 when"], [
@@ -158,45 +161,48 @@ export const pages: Page[] = [
           ["info", "Any issue remains."],
           ["never", "Never. Useful while you adopt a new rule."],
         ]),
-        { code: '{\n  "linter": {\n    "use": true,\n    "failOn": "error",\n    "rules": { "recommended": true }\n  }\n}', language: "json", filename: "serenity.json" }),
-      section("exclude", "Skipping files for one rule",
-        "Each rule takes an `exclude` list of globs: files that match are not checked by that rule, and every other rule still checks them. Patterns are relative to the folder that holds the config file and always use `/`, on Windows too.",
+        { code: '{\n  "linter": {\n    "failOn": "error"\n  }\n}', language: "json", filename: "serenity.json" }),
+      section("exclude", "Skipping files",
+        "`go.exclude` is a list of globs of files that no rule checks. Folders that match are not even read, and a file you name on the command line is skipped too. Each rule also takes an `exclude` list: that rule skips the files, and every other rule still checks them. Patterns are relative to the folder that holds the config file and always use `/`, on Windows too.",
         list(
           "Patterns read as in `.gitignore`. One without a `/` matches a file or folder name at any depth: `*_test.go`, `mocks`.",
           "One with a `/` at its start or in its middle matches from the config folder: `internal/gen/*.go`, `/main.go`. A leading `./` means the same.",
           "A pattern that matches a folder covers everything in it: `internal/gen` and `internal/gen/` skip the whole folder. A trailing `/` matches folders only.",
           "`**` matches any number of folders, none included: `**/*.pb.go`, `internal/gen/**`.",
-          "A malformed pattern, or one that can match nothing, such as `../shared/**`, is a configuration error (exit code `2`) that names the rule.",
+          "A malformed pattern, or one that can match nothing, such as `../shared/**`, is a configuration error (exit code `2`).",
         ),
-        { code: '{\n  "linter": {\n    "rules": {\n      "bestPractices": {\n        "use": true,\n        "noMagicNumbers": { "severity": "warn", "exclude": ["*_test.go"] }\n      },\n      "complexity": {\n        "use": true,\n        "maxLineLength": { "severity": "warn", "max": 120, "exclude": ["*_test.go", "internal/gen/**"] }\n      }\n    }\n  }\n}', language: "json", filename: "serenity.json" },
+        { code: '{\n  "go": { "exclude": ["internal/gen", "*_mock.go"] },\n  "linter": {\n    "rules": {\n      "bestPractices": {\n        "noMagicNumbers": { "exclude": ["*_test.go"] }\n      },\n      "complexity": {\n        "maxLineLength": { "severity": "warn", "max": 120, "exclude": ["*_test.go"] }\n      }\n    }\n  }\n}', language: "json", filename: "serenity.json" },
+        "`go.maxFileSize` skips files larger than a number of bytes. `--max-file-size` overrides it.",
         "To silence one place rather than a whole file, use a [suppression comment](/docs/suppressions)."),
       section("generated", "Generated files",
         "Serenity skips files with the standard marker of generated Go code: a line that matches `// Code generated … DO NOT EDIT.` before the `package` clause. Set `go.generated` to `lint` to check them too. Their issues are then reported without a fix, since the generator would overwrite it.",
         { code: '{\n  "go": { "generated": "lint" }\n}', language: "json", filename: "serenity.json" }),
       section("limits", "Issue limit",
-        "`linter.issues.max` caps how many issues one run reports. `0` means no limit. `--max-issues` on the command line overrides it. A limited run reports the first issues by path and then by position, the same ones on every machine and with any number of workers. Runs that apply fixes ignore the limit, so every fix is reported."),
+        "`linter.issues.max` caps how many issues one run reports. `0` means no limit, as does setting `linter.issues.use` to `false`. `--max-issues` on the command line overrides both. A limited run reports the first issues by path and then by position, the same ones on every machine and with any number of workers. Runs that apply fixes ignore the limit, so every fix is reported."),
       section("performance", "Performance",
-        "`performance.caching` reuses results for unchanged packages and `performance.threads` sets the number of workers. Both need `performance.use`. See [Cache and performance](/docs/cache) for how the cache works and how to keep it in CI."),
+        "`performance.caching` reuses results for unchanged packages and `performance.threads` sets the number of workers. See [Cache and performance](/docs/cache) for how the cache works and how to keep it in CI."),
       section("reference", "All keys",
         table(["Key", "Default", "Description"], [
           ["$schema", "—", "Schema URL for editor validation. You can use [this site's schema](/schema.json)."],
-          ["linter.use", "`true`", "Written by `init`. This release does not read it."],
+          ["linter.use", "`true`", "`false` checks nothing, with a warning."],
           ["linter.rules.recommended", "`true`", "Turns on the [recommended preset](#presets)."],
-          ["linter.rules.<group>.use", "`false`", "Runs the rules listed in the group."],
-          ["linter.rules.<group>.<rule>", "—", "Turns a rule on. Takes `severity` and the rule's options."],
+          ["linter.rules.<group>.use", "`true`", "`false` turns off every rule of the group, those of the preset too."],
+          ["linter.rules.<group>.<rule>", "—", "The [severity](#rules) of a rule, or an object with `severity` and its options."],
+          ["linter.rules.<group>.<rule>.severity", "`warn`", "`error`, `warn`, `info` or `off`. A recommended rule defaults to its severity in the preset."],
           ["linter.rules.<group>.<rule>.exclude", "—", "Globs of files the rule [skips](#exclude), relative to the config folder."],
           ["linter.failOn", "`warn`", "Lowest severity that [fails the run](#fail-on): `error`, `warn`, `info` or `never`."],
+          ["linter.issues.use", "`true`", "`false` lifts the issue limit."],
           ["linter.issues.max", "`20`", "Maximum issues per run. `0` means no limit."],
-          ["assistance.use", "`true`", "Required for `autofix` to apply."],
+          ["assistance.use", "`true`", "`false` ignores `autofix`."],
           ["assistance.autofix", "`false`", "Applies safe fixes without `--write`."],
-          ["performance.use", "`true`", "Required for `caching` and `threads` to apply."],
+          ["performance.use", "`true`", "`false` ignores `caching` and `threads`: no cache, and one worker per CPU."],
           ["performance.caching", "`true`", "Reuses results for unchanged packages. See [Cache and performance](/docs/cache)."],
           ["performance.threads", "CPUs", "Number of parallel workers."],
           ["go.generated", "`skip`", "What to do with [generated files](#generated): `skip` or `lint`."],
-          ["go.exclude", "—", "Written by `init`. This release does not read it. To skip files for a rule, use its [`exclude`](#exclude)."],
-          ["go.maxFileSize", "—", "Written by `init`. This release does not read it. Use `--max-file-size`."],
+          ["go.exclude", "—", "Globs of files that [no rule checks](#exclude), relative to the config folder."],
+          ["go.maxFileSize", "`0`", "Skips files larger than this many bytes. `0` means no limit."],
         ]),
-        "The defaults are the values Serenity uses when no config file is found."),
+        "A key you leave out has its default, so `{}` is the same as no config file."),
     ],
   },
   {
@@ -260,7 +266,7 @@ export const pages: Page[] = [
           "**Location:** `file:line:column`, relative to the working directory when possible.",
           "**Frame:** the reported line with one line of context on each side. A caret marks the column. Long lines are cropped around it.",
           "**Hint:** what is wrong, with names from your code such as the function or variable.",
-          "**Summary:** the total, the count per severity and what can be fixed.",
+          "**Summary:** the total, the count per severity, how many issues [comments suppress](/docs/suppressions) and what can be fixed.",
         )),
       section("concise", "Concise",
         "One `path:line:col: severity rule: message` line per remaining issue. Fixable issues end with `[fixable]` or `[unsafe fix]`. Fixed issues are left out.",
@@ -269,7 +275,7 @@ orders.go:14:13: warn no-magic-numbers: extract magic number "500" into a named 
 orders.go:15:18: warn no-magic-numbers: extract magic number "10" into a named constant in function "Discount"`, language: "text", filename: "serenity check -f concise ./..." }),
       section("json", "JSON",
         "One document per run. It is the most complete format: fixed issues stay in it with `\"fix\": \"fixed\"`.",
-        { code: `{"version":1,"serenity":"1.0.0","summary":{"total":1,"errors":0,"warnings":1,"infos":0,"fixable":1,"unsafeFixable":0,"fixed":0,"failOn":"warn","failed":true,"limitReached":false},"diagnostics":[
+        { code: `{"version":1,"serenity":"1.0.0","summary":{"total":1,"errors":0,"warnings":1,"infos":0,"fixable":1,"unsafeFixable":0,"fixed":0,"suppressed":0,"failOn":"warn","failed":true,"limitReached":false},"diagnostics":[
 {"rule":"use-slice-capacity","id":10,"severity":"warn","path":"orders.go","line":6,"column":2,"message":"provide slice capacity when initializing \\"totals\\" in function \\"Totals\\"","fix":"safe","docs":"${site}/docs/rules/use-slice-capacity","source":"\\ttotals := []int{}"}
 ]}`, language: "json", filename: "serenity check -f json ./..." },
         table(["Field", "Description"], [
@@ -277,6 +283,7 @@ orders.go:15:18: warn no-magic-numbers: extract magic number "10" into a named c
           ["summary.failed", "Whether the run fails under `summary.failOn`. Same as exit code `1`."],
           ["summary.limitReached", "The issue limit may have cut the list. Rerun with `--max-issues 0`."],
           ["summary.fixable / unsafeFixable / fixed", "Counts by fix state."],
+          ["summary.suppressed", "Issues that [comments suppress](/docs/suppressions). Left out when the run reached its limit."],
           ["diagnostics[].rule / id", "Rule name, as used in [suppressions](/docs/suppressions), and its numeric ID."],
           ["diagnostics[].severity", "`error`, `warn` or `info`."],
           ["diagnostics[].line / column", "1-based. Columns count bytes, as in `go vet`."],
@@ -312,7 +319,7 @@ orders.go:15:18: warn no-magic-numbers: extract magic number "10" into a named c
         "`SERENITY_HYPERLINKS=1` turns them on anyway, for example to read the output in a pager, and `SERENITY_HYPERLINKS=0` turns them off. Output files and machine formats never have links.",
         { code: "SERENITY_HYPERLINKS=1 serenity check -f concise ./... | less -R" }),
       section("errors", "When the run fails",
-        "If Serenity cannot finish, for example because of an unknown flag, a missing path or an invalid config, it prints one line with a prefix and a hint to stderr and exits with `2` or `3`.",
+        "If Serenity cannot finish, for example because of an unknown flag, a missing path or an invalid config, it prints a message with a prefix and a hint to stderr and exits with `2` or `3`.",
         { code: `failed: path "nope/" does not exist
 hint: pass a Go file, a directory or a pattern such as ./...`, language: "text", filename: "stderr" },
         table(["Prefix", "JSON kind", "Exit code"], [
@@ -321,12 +328,14 @@ hint: pass a Go file, a directory or a pattern such as ./...`, language: "text",
           ["internal error:", "`internal`", "`3`"],
         ]),
         "The `json` and `sarif` outputs still contain one valid document, so a reader that expects JSON always gets JSON.",
-        { code: `{"version":1,"serenity":"1.0.0","error":{"kind":"config","message":"config file \\"nope.json\\" does not exist","hint":"run serenity init to create one, or drop --config to use the recommended preset"}}`, language: "json", filename: "serenity check -f json --config nope.json ./..." }),
+        { code: `{"version":1,"serenity":"1.0.0","error":{"kind":"config","message":"config file \\"nope.json\\" does not exist","hint":"run serenity init to create one, or drop --config to use the recommended preset"}}`, language: "json", filename: "serenity check -f json --config nope.json ./..." },
+        "For an invalid config, `error.problems` lists every problem with its `path`, `line`, `column`, `key` and `message`, and a `suggestion` when there is a close valid name.",
+        { code: `{"version":1,"serenity":"1.0.0","error":{"kind":"config","message":"serenity.json:4:23: unknown key \\"maxFuncLine\\"; did you mean \\"maxFuncLines\\"?","hint":"every key and its values: ${site}/docs/configuration#reference","problems":[{"path":"serenity.json","line":4,"column":23,"key":"linter.rules.complexity.maxFuncLine","message":"unknown key \\"maxFuncLine\\"; did you mean \\"maxFuncLines\\"?","suggestion":"maxFuncLines"}]}}`, language: "json", filename: "serenity check -f json ./..." }),
       section("special", "Special diagnostics",
         "Three diagnostics do not come from lint rules and cannot be configured.",
         table(["Name", "ID", "Severity", "Meaning"], [
-          ["unused-suppression", "`28`", "`warn`", "A `@serenity-ignore` comment did not match any issue."],
-          ["misplaced-file-wide-ignore", "`29`", "`warn`", "A `@serenity-ignore-all` comment appears after the `package` line."],
+          ["unused-suppression", "`28`", "`warn`", "A `@serenity-ignore` comment covers no issue of its rule."],
+          ["invalid-suppression", "`29`", "`warn`", "A `@serenity-ignore` comment has [a mistake](/docs/suppressions#mistakes), such as an unknown rule or no reason."],
           ["parse-error", "`30`", "`error`", "The file has a syntax error and was not linted."],
         ])),
     ],
@@ -344,9 +353,9 @@ hint: pass a Go file, a directory or a pattern such as ./...`, language: "text",
           "All packages of a project live in one index file per config, read once when a run starts.",
         )),
       section("enable", "Turn it on or off",
-        "The cache is on when `performance.use` and `performance.caching` are both `true`. That is the default without a config file and in the file `serenity init` writes.",
-        { code: '{\n  "performance": { "use": true, "caching": true }\n}', language: "json", filename: "serenity.json" },
-        "Set `caching` to `false` to always analyze every package. Runs with `--unsafe` never read or write the cache."),
+        "The cache is on when `performance.use` and `performance.caching` are both `true`. That is the default.",
+        { code: '{\n  "performance": { "caching": false }\n}', language: "json", filename: "serenity.json" },
+        "With `caching` set to `false`, Serenity always analyzes every package. Runs with `--unsafe` never read or write the cache."),
       section("fixes", "Cache and fixes",
         "Runs that can change files, with `--write` or autofix, reuse a stored package only if it had no fixable issues. Packages with fixable issues are always analyzed again so the fix is applied. Serenity then parses again and rewrites only the files that have something to fix."),
       section("location", "Where it lives",
@@ -393,13 +402,13 @@ Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info"
           SERENITY_CACHE_DIR: .serenity-cache`, language: "yaml", filename: ".github/workflows/serenity.yml" }),
       section("workers", "Parallel workers",
         "Serenity checks several packages at the same time. The number of workers defaults to the number of CPUs Go can use (`GOMAXPROCS`); a run that the cache answers uses fewer, since there is little left to do. Set `performance.threads` to change it, for example on a shared CI machine.",
-        { code: '{\n  "performance": { "use": true, "caching": true, "threads": 4 }\n}', language: "json", filename: "serenity.json" },
+        { code: '{\n  "performance": { "threads": 4 }\n}', language: "json", filename: "serenity.json" },
         "A package of 1 MiB or more is split further: its files are parsed and analyzed in parallel, largest first, and the results are merged in file order.",
         "The number of workers never changes the result. A run with an issue limit uses every worker too, and stops reading packages that can no longer reach the output. Output is written in order while the check runs."),
       section("memory", "Memory",
         "A check is a short job that allocates a lot and keeps little, so `serenity check` runs Go's garbage collector less often than usual (`GOGC=400`), with a soft memory limit at half the memory available. In containers and CI that is the cgroup limit. Set `GOGC` or `GOMEMLIMIT` yourself to use your own values instead."),
       section("large-files", "Large files",
-        "[Generated files](/docs/configuration#generated) are skipped by default. Skip other large files with `--max-file-size`, in bytes, or leave them out of a rule with its [`exclude`](/docs/configuration#exclude).",
+        "[Generated files](/docs/configuration#generated) are skipped by default. Skip other large files with `--max-file-size` or `go.maxFileSize`, in bytes, or by name with [`go.exclude`](/docs/configuration#exclude).",
         { code: "serenity check --max-file-size 1048576 ./..." }),
     ],
   },
@@ -407,22 +416,52 @@ Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info"
     path: "/docs/suppressions", title: "Suppressions", group: "Guides",
     intro: "Document an exception while keeping the rule active elsewhere.",
     sections: [
-      section("inline", "Ignore one line",
-        "Write `@serenity-ignore`, the rule's CLI name and, after a colon, the reason. The comment covers its own line and the next one, so put it at the end of the flagged line or on the line above. `--write` leaves suppressed code untouched.",
-        { code: "listen(8080) // @serenity-ignore no-magic-numbers: fixed wire protocol port\n\n// @serenity-ignore no-magic-numbers: retry budget agreed with the API team\nretry(5)", language: "go" }),
+      section("inline", "Ignore a line",
+        "Write `@serenity-ignore`, the rule's name and, after a colon, the reason. At the end of a line, the comment covers that line.",
+        { code: "listen(8080) // @serenity-ignore no-magic-numbers: fixed wire protocol port", language: "go" }),
+      section("block", "Ignore a block",
+        "On a line of its own, the comment covers the whole declaration, statement or element below it: a function with its body, an `if` with its `else`, a `case`, a field of a struct.",
+        { code: "// @serenity-ignore max-func-lines, no-magic-numbers: one case per opcode\nfunc decode(op byte) int {\n\t// ...\n}\n\nfunc retry() {\n\t// @serenity-ignore no-magic-numbers: retry budget agreed with the API team\n\tfor i := 0; i < 5; i++ {\n\t\ttime.Sleep(200 * time.Millisecond)\n\t}\n}", language: "go" },
+        "The comment can be among the lines of a function's documentation. A blank line below it separates it from the code, so it covers nothing and Serenity says so."),
+      section("range", "Ignore a range",
+        "`@serenity-ignore-start` covers everything up to `@serenity-ignore-end`. Use it for neighbors that are not one block, such as a list of declarations.",
+        { code: "// @serenity-ignore-start no-magic-numbers: tables from RFC 1951\nvar lengths = []int{3, 4, 5, 6, 7, 8, 9, 10}\nvar extra = []int{0, 0, 0, 0, 1, 1, 2, 2}\n// @serenity-ignore-end", language: "go" },
+        "An end closes the last start that is still open. To close one rule of several, name it: `// @serenity-ignore-end no-magic-numbers`."),
       section("whole-file", "Ignore a file",
-        "`@serenity-ignore-all` covers every line in the file. It must appear before the `package` declaration.",
-        { code: '// @serenity-ignore-all no-dot-imports: test DSL\npackage example_test\n\nimport . "example.org/testdsl"', language: "go" }),
+        "`@serenity-ignore-file` covers every line in the file. Put it before the `package` declaration.",
+        { code: '// @serenity-ignore-file no-dot-imports: test DSL\npackage example_test\n\nimport . "example.org/testdsl"', language: "go" },
+        "There is no comment that turns every rule off. To leave a file out, list it in [`go.exclude`](/docs/configuration#exclude)."),
       section("syntax", "Syntax",
+        { code: "// @serenity-ignore <rule>[, <rule>...]: <reason>", language: "text", filename: "Comment" },
         list(
           "Use the rule name from the diagnostic, such as `no-magic-numbers`, not the config key `noMagicNumbers`.",
-          "Each comment names one rule. To ignore two rules on a line, write two comments.",
-          "The reason is optional, but it tells reviewers why the exception exists.",
-          "Block comments (`/* ... */`) work as well as line comments.",
+          "Separate several rules with commas. Serenity checks each one on its own.",
+          "The reason tells reviewers why the exception exists. A comment without one still works, but Serenity asks for it.",
+          "Comments can be stacked, one per line, and block comments (`/* ... */`) work too.",
+          "`--write` leaves suppressed code untouched.",
         )),
-      section("cleanup", "Find stale exceptions",
-        "Serenity reports a suppression that no longer matches an issue as `unused-suppression`, and a file-wide comment after `package` as `misplaced-file-wide-ignore`. Both are warnings, so remove or move the comment.",
-        { code: `store.go:12:1: warn unused-suppression: suppression for rule "no-magic-numbers" does not match any issue`, language: "text", filename: "serenity check -f concise ./..." }),
+      section("mistakes", "Mistakes and stale comments",
+        "Serenity also checks the comments. Two warnings, which cannot be turned off, tell you when one does not do what it says:",
+        table(["Diagnostic", "Reported when"], [
+          ["unused-suppression", "The comment covers no issue of its rule. The code was fixed, or the comment is in the wrong place: remove or move it."],
+          ["invalid-suppression", "The rule does not exist, the reason is missing, there is no code under the comment, a range has no start or no end, or `@serenity-ignore-file` comes after `package`."],
+        ]),
+        { code: `store.go:12:1: warn unused-suppression: suppression for rule "no-magic-numbers" does not match any issue
+store.go:20:4: warn invalid-suppression: unknown rule "no-magic-number"; did you mean "no-magic-numbers"?
+store.go:31:14: warn invalid-suppression: suppression has no reason; write one after a colon: "@serenity-ignore max-params: <reason>"`, language: "text", filename: "serenity check -f concise ./..." }),
+      section("list", "List them all",
+        "`serenity suppressions` lists every suppression in the files that `serenity check` would read. It runs no rule, so it is fast even in a large repository.",
+        { code: `internal/codec/decode.go
+  14:4   max-func-lines    block  one case per opcode
+  14:4   no-magic-numbers  block  one case per opcode
+internal/server/server.go
+  9:15   no-magic-numbers  line   fixed wire protocol port
+  42:16  no-magic-numbers  line   (no reason)
+
+4 suppressions in 2 files, 1 without a reason`, language: "text", filename: "serenity suppressions" },
+        { code: "serenity suppressions ./internal/...\nserenity suppressions --rule no-magic-numbers\nserenity suppressions -f json | jq '.suppressions[] | select(.reason == \"\")'" },
+        "In JSON, each suppression has `path`, `line`, `column`, `rule`, `scope` (`line`, `block`, `range` or `file`), `startLine`, `endLine` and `reason`, and `summary` has `total`, `files` and `withoutReason`.",
+        "The summary of `serenity check` counts the issues that comments hide, as in `3 issues found (3 warnings; 8 suppressed)`."),
     ],
   },
   {
@@ -432,7 +471,8 @@ Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info"
       section("commands", "Commands", table(["Command", "Description"], [
         ["serenity check [path...]", "Check packages, directories or files. Without a path, checks the working directory and everything below it."],
         ["serenity init", "Create `serenity.json` with the recommended preset. Add `-i` or `--interactive` to choose the path, strict preset and autofix."],
-        ["serenity status", "Print the version, commit, OS, architecture, Go version and the config file in use."],
+        ["serenity status", "Print the version, commit, OS, architecture, Go version and the config file in use. Exits with `2` if the config is invalid."],
+        ["serenity suppressions [path...]", "List the [comments that suppress issues](/docs/suppressions#list), with their scope and reason."],
         ["serenity cache dir", "Print the [cache](/docs/cache) directory."],
         ["serenity cache info", "Print the size of the cache and what it holds. `-f json` prints a JSON document."],
         ["serenity cache clean [path...]", "Remove the whole cache, or only the packages at or below some directories. See [Clean it](/docs/cache#clean)."],
@@ -447,8 +487,11 @@ Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info"
         ["--format, -f <fmt[=file]>", "Output format: `pretty`, `concise`, `json`, `sarif` or `github`. Repeatable. See [Output formats](/docs/output)."],
         ["--fail-on <level>", "Lowest severity that exits with `1`: `error`, `warn`, `info` or `never`. Overrides [`linter.failOn`](/docs/configuration#fail-on)."],
         ["--max-issues <n>", "Report only the first `n` issues, by path and then by position. `0` means no limit. Overrides `linter.issues.max`."],
-        ["--max-file-size, -m <bytes>", "Skip files larger than this many bytes."],
-        ["--config, -c <path>", "Use this config file instead of searching for one. The file must exist."],
+        ["--max-file-size, -m <bytes>", "Skip files larger than this many bytes. Overrides `go.maxFileSize`."],
+      ])),
+      section("suppressions-flags", "Suppressions flags", table(["Flag", "Description"], [
+        ["--rule <name>", "Show only this rule. Repeatable."],
+        ["--format, -f <fmt>", "Output format: `pretty` or `json`. `SERENITY_FORMAT` has no effect here."],
       ])),
       section("cache-clean-flags", "Cache clean flags", table(["Flag", "Description"], [
         ["--project <dir>", "Remove the packages at or below this directory, like a path argument. Repeatable."],
@@ -457,7 +500,7 @@ Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info"
       ])),
       section("global-flags", "Global flags", table(["Flag", "Description"], [
         ["--no-color", "Print without ANSI colors."],
-        ["--config <path>", "Accepted by every command, but only `check` reads it. `status` always reports the discovered file."],
+        ["--config, -c <path>", "Use this config file instead of searching for one. The file must exist. `check`, `status` and `suppressions` read it."],
         ["--verbose", "Accepted, but has no effect in this release."],
         ["--help, -h", "Show help for any command."],
       ])),
@@ -466,8 +509,8 @@ Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info"
         list(
           "`./...` and `dir/...` mean the directory and everything below it, as with the `go` command.",
           "Targets that overlap are checked once. `serenity check ./... ./internal` checks each file a single time.",
-          "Inside a directory being walked, Serenity skips what the `go` command skips for `./...`: `vendor` and `testdata` directories, files and directories whose name starts with `.` or `_`, and directories with their own `go.mod`, which are other modules. A directory or file you name directly is always checked.",
-          "[Generated files](/docs/configuration#generated) are skipped unless the config says otherwise.",
+          "Inside a directory being walked, Serenity skips what the `go` command skips for `./...`: `vendor` and `testdata` directories, files and directories whose name starts with `.` or `_`, and directories with their own `go.mod`, which are other modules. A directory or file you name directly is checked anyway.",
+          "[Generated files](/docs/configuration#generated) are skipped unless the config says otherwise, and so are the files in [`go.exclude`](/docs/configuration#exclude).",
           "A path that does not exist, or a file that is not a `.go` file, is a usage error (exit code `2`).",
           "With `--max-issues`, the limit is shared across all paths.",
         ),
@@ -484,7 +527,7 @@ Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info"
       section("exit-codes", "Exit codes", table(["Code", "Meaning"], [
         ["0", "No remaining issue at or above `--fail-on`. Issues fixed during the run do not count."],
         ["1", "At least one remaining issue at or above `--fail-on` (default `warn`), including `parse-error`."],
-        ["2", "Usage or configuration error: unknown flag or format, missing path, missing or invalid config file."],
+        ["2", "Usage or configuration error: unknown command, flag or format, missing path, missing or invalid config file."],
         ["3", "Internal error inside Serenity, such as a file it could not write."],
       ])),
     ],
@@ -508,6 +551,8 @@ Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info"
           "Read `summary.failed` or the exit code: `0` clean, `1` issues, `2` usage or config error, `3` internal error.",
           "Check `summary.limitReached`. Runs stop at 20 issues by default.",
           "Apply `\"fix\": \"safe\"` issues with `serenity check --write`, then edit the rest using `path`, `line` and `source`.",
+          "Read `error.problems` when the config is invalid: each one has the line, the key and a suggestion.",
+          "Run `serenity suppressions -f json` to review the exceptions in the code and their reasons.",
           "A config with `assistance.autofix` set to `true` edits files on every check. Run `serenity status` to find the active config first.",
         )),
       section("review", "Request a review", "Start with a read-only task and ask for a structured report.",
@@ -599,12 +644,12 @@ export const rulePages: Page[] = rules.map(rule => ({
     ...rule.optionDocs ? [section("options", "Options",
       table(["Option", "Type", "Default", "Description"], rule.optionDocs.map(o => [o.name, "`" + o.type + "`", "`" + o.default + "`", o.description])))] : [],
     section("configure", "Configure",
-      `Add the rule under \`linter.rules.${rule.group}\` and set the group's \`use\` to \`true\`. Choose \`info\`, \`warn\` or \`error\` as the severity.` +
-        (rule.presets?.recommended ? ` The rule is part of the [recommended preset](/docs/configuration#presets) at \`${rule.presets.recommended}\`; list it only to change its settings.` : ""),
+      `Add the rule under \`linter.rules.${rule.group}\`. Choose \`info\`, \`warn\` or \`error\` as the severity.` +
+        (rule.presets?.recommended ? ` The rule is part of the [recommended preset](/docs/configuration#presets) at \`${rule.presets.recommended}\`; list it only to change its settings, or set it to \`"off"\`.` : ""),
       { code: ruleConfig(rule), language: "json", filename: "serenity.json" }),
     section("suppress", "Suppress",
-      "Keep the rule on and document one exception with the rule name. Put the comment at the end of the flagged line or on the line above, or ignore the whole file before the `package` line. `--write` never changes suppressed code. See [Suppressions](/docs/suppressions).",
-      { code: `value := compute() // @serenity-ignore ${rule.name}: explain why\n\n// @serenity-ignore-all ${rule.name}: explain why\npackage store`, language: "go" }),
+      "Keep the rule on and document one exception with the rule name. At the end of a line the comment covers that line, and above a declaration or statement it covers all of it. `@serenity-ignore-file` covers the file. `--write` never changes suppressed code. See [Suppressions](/docs/suppressions).",
+      { code: `value := compute() // @serenity-ignore ${rule.name}: explain why\n\n// @serenity-ignore-file ${rule.name}: explain why\npackage store`, language: "go" }),
   ],
 }));
 
