@@ -1,7 +1,7 @@
 import { installCommand, site, skillCommand, type Page } from "./content";
 import type { Rule } from "./rules";
 
-const review = "Before checking, run serenity status to find the active configuration (it honors SERENITY_CONFIG_PATH and parent directories). If assistance.autofix is true, a check edits files: use a temporary copy with assistance.autofix set to false via --config. Use serenity check -f json --max-issues 0 ./... so you get every issue as one JSON document on stdout; runs otherwise stop at 20 issues.";
+const review = "Before checking, run serenity status to find the active configuration (it honors SERENITY_CONFIG_PATH and parent directories). Use serenity check -f json --max-issues 0 ./... so you get every issue as one JSON document on stdout; runs otherwise stop at 20 issues. A check edits files only with --write.";
 const report = "Report the commands you ran and their exit codes (0 clean, 1 issues at or above failOn, 2 usage or config error, 3 internal error). Treat parse-error diagnostics as files that were not linted. Include the rule, file and line for each finding.";
 const rulesTask = "Audit the active Serenity lint rules in this Go module. Compare the project's explicit rules with the recommended preset. Run serenity check -f json --max-issues 0 ./... and group findings by rule. Explain the impact and show a minimal Go revision for each group. Separate safe rewrites, manual changes and changes that may break callers. Leave source and configuration unchanged.";
 
@@ -36,7 +36,7 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
       return [
         `Configure Serenity for this Go module using the following ${config.filename}. Locate go.mod and inspect any existing Serenity settings before editing.`,
         "If a config exists, preserve unrelated settings and flag conflicting values before replacing them. Avoid creating competing configs. Save the selected settings, then validate them with serenity status --config <actual-config-path>, which exits with 2 and lists every problem if the config is invalid, and run serenity check with the same --config.",
-        review + " Leave Go source files untouched, even if the requested final config enables automatic edits.",
+        review + " Leave Go source files untouched.",
         "Show the configuration diff and validation result. " + report,
         config.filename + "\n```" + config.filename.split(".").pop() + "\n" + config.output + "\n```",
       ].join("\n\n");
@@ -88,7 +88,7 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
       const workflow = page.sections[0].blocks.find(block => typeof block !== "string" && "filename" in block);
       return [
         "Integrate Serenity into this repository's GitHub Actions checks for pushes and pull requests. Inspect existing workflows, module roots and pinned versions. Update an existing lint job if possible and avoid duplicate runs.",
-        "Adapt the example below. Use read-only contents permissions, the correct working directory and the project's Go version. Disable automatic edits in CI. Run the lint command locally, validate the YAML and show the diff. Do not push, publish or change Go source.",
+        "Adapt the example below. Use read-only contents permissions, the correct working directory and the project's Go version. Do not pass --write in CI. Run the lint command locally, validate the YAML and show the diff. Do not push, publish or change Go source.",
         report,
         typeof workflow === "object" && "code" in workflow ? workflow.code : "Run serenity check -f github --max-issues 0 ./...",
       ].join("\n\n");

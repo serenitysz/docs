@@ -17,7 +17,7 @@ function Field({ label, value, onChange, options }: {
 }
 
 export default function ConfigGenerator({ config }: { config: ReturnType<typeof useConfig> }) {
-  const { level, setLevel, project, setProject, autoFix, setAutoFix, selected, toggle, filename, output } = config;
+  const { level, setLevel, project, setProject, selected, toggle, filename, output } = config;
   return (
     <div className="doc-generator">
       <div className="doc-fields">
@@ -42,10 +42,6 @@ export default function ConfigGenerator({ config }: { config: ReturnType<typeof 
           ))}
         </div>
       </details>
-      <label className="doc-check">
-        <input type="checkbox" checked={autoFix} onChange={e => setAutoFix(e.target.checked)} />
-        <span>Apply safe fixes on every check<small>Sets <code>assistance.autofix</code>, so checks edit files without <code>--write</code>.</small></span>
-      </label>
       <CodeBlock code={output} language="json" filename={filename} action={
         <a className="doc-download" href={`data:text/plain;charset=utf-8,${encodeURIComponent(output)}`} download={filename}>
           <Download aria-hidden />Download
