@@ -530,6 +530,15 @@ internal/server/server.go
       section("update", "Update Serenity",
         "`serenity update` downloads the latest release and compares it with the SHA-256 checksum that the release publishes. Only then does it replace the binary, in one step: if anything fails, the old one stays.",
         { code: "serenity update          # the latest version\nserenity update v0.3.1   # that version, newer or older\nserenity update --check  # only tell whether there is a newer one" },
+        { code: `Serenity 0.1.0 → 0.2.0
+
+  release  v0.2.0 • 2026-12-26
+  commit   0566c06
+  changes  v0.1.0...v0.2.0
+
+done  the archive has the checksum of the release
+done  replaced /usr/local/bin/serenity`, language: "text", filename: "Output" },
+        "The release, its commit and the changes since your version are [links](/docs/output#hyperlinks). Terminals without links get the URLs.",
         "A binary that something else installed is not replaced. `serenity update` exits with `2` and prints the command to run:",
         grid(["Installed with", "Command"], [
           ["Homebrew", "`brew upgrade serenity`"],
