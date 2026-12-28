@@ -28,7 +28,7 @@ Every rule has one stable name (output, config and suppressions) that says what 
 ## Capabilities and Constraints
 
 - React + Vite SPA with build-time prerendering of every docs route; Markdown resources are generated from the same content source (`src/pages/docs/content.ts`, `rules.ts`). Deployed on Vercel.
-- Rule facts (name, ID, group, summary, presets, setting, fixes) and the config keys come from the Serenity binary: `npm run sync` writes `src/data/rules.json` and `public/schema.json` again. `rules.ts` only has what the docs add: details, limitations and examples.
+- Rule facts (name, ID, group, summary, presets, setting, fixes, and what does the same in Revive and golangci-lint) and the config keys come from the Serenity binary: `npm run sync` writes `src/data/rules.json` and `public/schema.json` again. `rules.ts` only has what the docs add: details, limitations and examples.
 - Decisions (2026-12-19): docs share the landing brand soberly; rules get an index plus one page per rule; agent actions live in one per-page menu; theme follows the system with a saved manual toggle.
 
 ## Brand Commitments

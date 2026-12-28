@@ -38,10 +38,16 @@ Edit `serenity.json` next to `go.mod`, or create it with `serenity init --preset
 }
 ```
 
-- A rule is a severity (`error`, `warn`, `info` or `off`), a number for its limit, or an object with `severity`, `fix` and its setting: `max`, `pattern` or `packages`.
+- A rule is a severity (`error`, `warn`, `info` or `off`), a number for its limit, or an object with `severity`, `fix` and its setting: `max`, `pattern`, `packages` or `allow`.
 - What the file has is on. There is no `"use": true`, only `"use": false`, which turns off a block, an override or a rule without deleting it.
 - `linter.overrides` changes the rules of some files. `files.exclude` skips files for every rule.
 - Unknown keys and rules are errors. Run `serenity status` after an edit: it exits with `2` and lists the problems if the config is invalid.
+
+## Migrate from Revive or golangci-lint
+
+Run `serenity migrate --dry-run -f json` first. `rules` has what does the same here, `differences` what is not the same, `unmatched` what Serenity has no rule for and `similar` what `--similar` would add. `serenity migrate` then creates `serenity.json` with only the rules that were on, and leaves the other config as it is. Keep the other linter for what is in `unmatched`.
+
+`serenity migrate --comments` also replaces the `//nolint` and `//revive:disable` comments, right away or later on. It edits Go files, so run it only when the user wants that, and review the diff. In the JSON, `comments.left` has those that stay as they are. `serenity explain <name>` finds the rule for one of the other linter, such as `funlen` or `argument-limit`.
 
 ## Apply fixes
 

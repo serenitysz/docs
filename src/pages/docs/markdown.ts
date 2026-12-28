@@ -1,4 +1,4 @@
-import { allPages, pages, presetText, rulePages, rulePath, site, type Block, type Page } from "./content";
+import { allPages, equivalents, pages, presetText, rulePages, rulePath, site, type Block, type Page } from "./content";
 import { fixes } from "./rules";
 
 export const markdownPath = (page: Page) => page.path + ".md";
@@ -32,6 +32,7 @@ function facts(page: Page) {
     "- Group: " + r.group,
     "- Fix: " + r.fix + ". " + fixes[r.fix],
     "- Presets: " + presetText(r),
+    ...equivalents(r).map(([title, names]) => `- ${title}: ${names}`),
   ].join("\n")];
 }
 

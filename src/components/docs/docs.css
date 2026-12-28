@@ -200,11 +200,11 @@ body:has(.doc-shell) { background: #fdfcf9; }
   background: var(--ink); color: var(--paper); font: 600 13px/1 var(--font-mono);
 }
 .doc-body p { max-width: 70ch; text-wrap: pretty; }
-.doc-body p a, .doc-body td a, .doc-note a, .doc-facts dd a {
+.doc-body p a, .doc-body li a, .doc-body td a, .doc-note a, .doc-facts dd a {
   color: var(--link); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px;
   text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--link) 35%, transparent);
 }
-.doc-body p a:hover, .doc-body td a:hover, .doc-note a:hover, .doc-facts dd a:hover { text-decoration-color: currentColor; }
+.doc-body p a:hover, .doc-body li a:hover, .doc-body td a:hover, .doc-note a:hover, .doc-facts dd a:hover { text-decoration-color: currentColor; }
 .doc-out { display: inline; width: .8em !important; height: .8em !important; margin-left: 2px; vertical-align: -.02em; }
 .doc-ui :not(pre) > code { padding: .12em .36em; border-radius: 4px; background: var(--code-inline); color: var(--ink); font-size: .86em; overflow-wrap: break-word; }
 .doc-ui code.nb { white-space: nowrap; }

@@ -6,7 +6,7 @@ import AgentMenu from "./AgentMenu";
 import RulesTable, { FixLabel, RuleFilters, type RuleFilter } from "./RulesTable";
 import { useConfig } from "./useConfig";
 import { pagePrompt } from "@/pages/docs/prompts";
-import { pages, presetText, rulePages, type Block, type Page } from "@/pages/docs/content";
+import { equivalents, pages, presetText, rulePages, type Block, type Page } from "@/pages/docs/content";
 import { fixes, groupId, type Rule } from "@/pages/docs/rules";
 
 function Inline({ text }: { text: string }) {
@@ -66,6 +66,7 @@ function RuleFacts({ page }: { page: Page }) {
       <div><dt>Group</dt><dd><Link to={"/docs/rules#" + groupId(rule.group)}>{rule.group}</Link></dd></div>
       <div><dt>Presets</dt><dd>{presetText(rule)}</dd></div>
       <div className="doc-fact-wide"><dt>Fix</dt><dd><FixLabel fix={rule.fix} /><small><Inline text={fixes[rule.fix]} /></small></dd></div>
+      {equivalents(rule).map(([title, names]) => <div key={title} className="doc-fact-wide"><dt>{title}</dt><dd><Inline text={names} /></dd></div>)}
     </dl>
   );
 }

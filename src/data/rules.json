@@ -15,6 +15,10 @@
     "fixes": [
       "safe"
     ],
+    "sameAs": [
+      "revive error-strings",
+      "staticcheck ST1005"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-error-string-format"
   },
   {
@@ -34,6 +38,9 @@
       "unsafe"
     ],
     "unsafe": "a wrapped error is no longer equal to the original, only errors.Is and errors.As find it",
+    "similarTo": [
+      "wrapcheck"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-unwrapped-errors"
   },
   {
@@ -53,6 +60,10 @@
       "severity": "error"
     },
     "fixes": [],
+    "sameAs": [
+      "revive dot-imports",
+      "staticcheck ST1001"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-dot-imports"
   },
   {
@@ -66,9 +77,15 @@
     },
     "setting": {
       "key": "packages",
-      "summary": "The import paths to block, each in full: log does not block log/slog."
+      "summary": "The import paths to block: a list, or an object that says what to use instead of each. log is only that package, and log/... also has those below it."
     },
     "fixes": [],
+    "sameAs": [
+      "revive imports-blocklist",
+      "depguard",
+      "gomodguard",
+      "gomodguard_v2"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-restricted-imports"
   },
   {
@@ -89,6 +106,9 @@
       "unsafe"
     ],
     "unsafe": "outside the standard library, a package can have another name than its path",
+    "sameAs": [
+      "revive redundant-import-alias"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-redundant-import-alias"
   },
   {
@@ -108,6 +128,10 @@
       "severity": "error"
     },
     "fixes": [],
+    "sameAs": [
+      "revive defer",
+      "gocritic deferInLoop"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-defer-in-loop"
   },
   {
@@ -130,6 +154,9 @@
       "unsafe"
     ],
     "unsafe": "nothing updates the callers",
+    "sameAs": [
+      "revive context-as-argument"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-context-first"
   },
   {
@@ -148,7 +175,15 @@
     "default": {
       "severity": "error"
     },
+    "setting": {
+      "key": "max",
+      "summary": "The most lines of a function that can have bare returns. Without it, none can."
+    },
     "fixes": [],
+    "sameAs": [
+      "revive bare-return",
+      "nakedret"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-bare-returns"
   },
   {
@@ -164,7 +199,15 @@
     "default": {
       "severity": "warn"
     },
+    "setting": {
+      "key": "allow",
+      "summary": "The numbers that need no name, besides 0 and 1."
+    },
     "fixes": [],
+    "sameAs": [
+      "revive add-constant",
+      "mnd"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-magic-numbers"
   },
   {
@@ -188,6 +231,9 @@
       "unsafe"
     ],
     "unsafe": "a slice declared with var is no longer nil when the loop does not run",
+    "similarTo": [
+      "prealloc"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-slice-capacity"
   },
   {
@@ -214,6 +260,9 @@
       "summary": "The most parameters that a function can have."
     },
     "fixes": [],
+    "sameAs": [
+      "revive argument-limit"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-params"
   },
   {
@@ -268,6 +317,9 @@
       "severity": "warn"
     },
     "fixes": [],
+    "sameAs": [
+      "revive get-return"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-getter-return"
   },
   {
@@ -284,6 +336,9 @@
       "severity": "warn"
     },
     "fixes": [],
+    "sameAs": [
+      "revive empty-block"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-empty-blocks"
   },
   {
@@ -306,6 +361,12 @@
       "summary": "The most results of one type that can go without names."
     },
     "fixes": [],
+    "sameAs": [
+      "revive confusing-results"
+    ],
+    "similarTo": [
+      "gocritic unnamedResult"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-ambiguous-returns"
   },
   {
@@ -326,6 +387,10 @@
       "unsafe"
     ],
     "unsafe": "the operand may not be a plain bool",
+    "sameAs": [
+      "revive bool-literal-in-expr",
+      "staticcheck S1002"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-bool-literal-compare"
   },
   {
@@ -348,6 +413,10 @@
       "summary": "The most lines that a function can have."
     },
     "fixes": [],
+    "sameAs": [
+      "revive function-length",
+      "funlen"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-func-lines"
   },
   {
@@ -370,6 +439,10 @@
       "summary": "The most characters that a line can have."
     },
     "fixes": [],
+    "sameAs": [
+      "revive line-length-limit",
+      "lll"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-line-length"
   },
   {
@@ -392,6 +465,9 @@
       "summary": "The most characters that a receiver name can have."
     },
     "fixes": [],
+    "sameAs": [
+      "revive receiver-naming"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-receiver-name-length"
   },
   {
@@ -436,6 +512,9 @@
       "summary": "The regular expression that each alias must match."
     },
     "fixes": [],
+    "sameAs": [
+      "revive import-alias-naming"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-import-alias-pattern"
   },
   {
@@ -453,6 +532,9 @@
     },
     "fixes": [
       "safe"
+    ],
+    "sameAs": [
+      "revive increment-decrement"
     ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-inc-dec"
   },
