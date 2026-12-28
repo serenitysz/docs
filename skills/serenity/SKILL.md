@@ -18,9 +18,9 @@ Work from the relevant module root. Use the project's pinned Serenity binary if 
 
 ## Configure rules
 
-Run `serenity config` before an edit: it shows every setting and rule that applies, with the line of the config that sets it or the preset that has it. `serenity config <file.go>` does it for one file, or says why the file is not checked. `serenity explain <rule>` says what a rule does, how to set it and how to ignore it, and `serenity explain -f json` has that for every rule.
+Run `serenity config` before an edit: it shows every setting and rule that applies, with the line of the config that sets it or the preset that has it. `serenity config <file.go>` does it for one file, or says why the file is not checked. `serenity explain <rule>` says what a rule does, with wrong and right code, how to set it and how to ignore it. `serenity explain -f json <rule>` has the same for a program: `examples`, `settings`, `presets` and `fixes`. Without a rule it has all of them, which is long: name the ones that you need.
 
-Edit `serenity.json` next to `go.mod`, or create it with `serenity init --preset recommended` (or `strict`, or `none`). What is left out keeps its default:
+Edit `serenity.json` next to `go.mod`, or create it with `serenity init --preset recommended` (or `strict`, `all` or `none`). What is left out keeps its default:
 
 ```json
 {
@@ -38,7 +38,7 @@ Edit `serenity.json` next to `go.mod`, or create it with `serenity init --preset
 }
 ```
 
-- A rule is a severity (`error`, `warn`, `info` or `off`), a number for its limit, or an object with `severity`, `fix` and its setting: `max`, `pattern`, `packages` or `allow`.
+- A rule is a severity (`error`, `warn`, `info` or `off`), a number for its limit, or an object with `severity`, `fix` and its own settings, such as `max`, `allow` or `pattern`. `serenity explain <rule>` names them.
 - What the file has is on. There is no `"use": true`, only `"use": false`, which turns off a block, an override or a rule without deleting it.
 - `linter.overrides` changes the rules of some files. `files.exclude` skips files for every rule.
 - Unknown keys and rules are errors. Run `serenity status` after an edit: it exits with `2` and lists the problems if the config is invalid.

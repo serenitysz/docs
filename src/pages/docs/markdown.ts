@@ -1,5 +1,5 @@
 import { allPages, equivalents, pages, presetText, rulePages, rulePath, site, type Block, type Page } from "./content";
-import { fixes } from "./rules";
+import { fixes, revised } from "./rules";
 
 export const markdownPath = (page: Page) => page.path + ".md";
 
@@ -19,7 +19,7 @@ function renderBlock(block: Block): string {
   }
   if ("rules" in block) return [row(["ID", "Rule", "Checks", "Fix"]), row(["---", "---", "---", "---"]),
     ...block.rules.map(r => row([String(r.id), `[${r.name}](${site}${rulePath(r)}.md)`, r.summary, r.fix]))].join("\n");
-  if ("compare" in block) return fence("// Flagged\n" + block.compare.before + "\n\n// " + (block.compare.fix === "Manual" ? "Revised" : block.compare.fix === "Safe fix" ? "After --write" : "After --write --unsafe") + "\n" + block.compare.after, "go");
+  if ("compare" in block) return fence(`// Flagged\n${block.compare.examples.wrong}\n\n// ${revised(block.compare)}\n${block.compare.examples.right}`, "go");
   if ("generator" in block) return `[Open the interactive generator](${site}/docs/configuration#generator)`;
   return fence(block.code, block.language, block.filename);
 }

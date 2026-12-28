@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { SCHEMA_URL } from "@/lib/schema";
-import { json, ruleSettings, rules } from "@/pages/docs/rules";
+import { json, ruleSettings, rules, type Preset } from "@/pages/docs/rules";
 
-export type Preset = "recommended" | "strict" | "none";
+export type Start = Preset | "none";
 
-const inPreset = (preset: Preset) => rules.filter(rule => preset !== "none" && rule.presets[preset]).map(rule => rule.name);
+const inPreset = (preset: Start) => rules.filter(rule => preset !== "none" && rule.presets[preset]).map(rule => rule.name);
 
 export function useConfig() {
-  const [preset, setPreset] = useState<Preset>("recommended");
+  const [preset, setPreset] = useState<Start>("recommended");
   const [selected, setSelected] = useState(inPreset(preset));
   const base = inPreset(preset);
   const changes = rules.filter(rule => selected.includes(rule.name) !== base.includes(rule.name))
@@ -18,7 +18,7 @@ export function useConfig() {
     linter: { preset, ...changes.length && { rules: Object.fromEntries(changes) } },
   });
 
-  function choose(preset: Preset) {
+  function choose(preset: Start) {
     setPreset(preset);
     setSelected(inPreset(preset));
   }

@@ -1,5 +1,5 @@
 import { definitions, properties } from "../../../public/schema.json";
-import { fixes, groupId, groups, json, ruleSettings, rules, type Rule, type Settings } from "./rules";
+import { exampleSettings, fixes, groupId, groups, json, presetOf, presets, ruleSettings, rules, title, type Rule, type Settings } from "./rules";
 
 export const repository = "https://github.com/serenitysz/serenity";
 export const skillCommand = "npx skills add serenitysz/docs --all";
@@ -85,8 +85,9 @@ const names = (all: string[] = [], inRevive: boolean) =>
 const sameRows = () => rules.filter(rule => rule.sameAs).map(rule => [ruleLink(rule), names(rule.sameAs, true), names(rule.sameAs, false)]);
 const similarRows = () => rules.filter(rule => rule.similarTo).map(rule => [ruleLink(rule), rule.similarTo!.map(code).join(", ")]);
 
-const presetCell = (set?: Settings) => set ? code(set.severity) + (set.max ? ", max " + set.max : "") : "—";
-const presetRows = () => rules.map(rule => [ruleLink(rule), presetCell(rule.presets.recommended), presetCell(rule.presets.strict)]);
+const limits = (set: Settings) => ["max", "min"].filter(key => key in set).map(key => `, ${key} ${set[key]}`).join("");
+const presetRows = () => rules.map(rule =>
+  [ruleLink(rule), ...presets.map(preset => { const set = rule.presets[preset]; return set ? code(set.severity) + limits(set) : "—"; })]);
 
 const fixRows = () => rules.filter(rule => rule.fix !== "Manual").map(rule => [ruleLink(rule), rule.fix, rule.rewrite ?? ""]);
 const unsafeRows = () => rules.filter(rule => rule.unsafe)
@@ -121,15 +122,12 @@ const keyRows = (keys: Record<string, Key>, path = ""): string[][] => Object.ent
 
 const ruleKeyRows = () => {
   const [, { properties: shared }] = definitions.rule.anyOf;
-  const having = (key: string) => rules.filter(rule => rule.setting?.key === key).map(ruleLink).join(", ");
-  return [
-    ...keyRows(shared as Record<string, Key>, "linter.rules.<rule>."),
-    ["`linter.rules.<rule>.max`", "integer", "by rule", `The limit of ${having("max")}.`],
-    ["`linter.rules.<rule>.pattern`", "string", "by rule", `The regular expression of ${having("pattern")}.`],
-    ["`linter.rules.<rule>.packages`", "array, object", "—", `The import paths that ${having("packages")} blocks, or an object that says what to use instead of each.`],
-    ["`linter.rules.<rule>.allow`", "array", "—", `The numbers that ${having("allow")} does not report, besides \`0\` and \`1\`.`],
-  ];
+  return keyRows(shared as Record<string, Key>, "linter.rules.<rule>.");
 };
+
+// The settings that only some rules have, and which rules these are.
+const settingRows = () => [...new Set(rules.flatMap(rule => (rule.settings ?? []).map(({ key }) => key)))].sort().map(key =>
+  [key, rules.filter(rule => rule.settings?.some(setting => setting.key === key)).map(ruleLink).join(", ")]);
 
 export const pages: Page[] = [
   {
@@ -154,7 +152,7 @@ export const pages: Page[] = [
         "Fixed issues are reported with a `[fixed]` label and no longer fail the run. Review the diff, run the check again and test the affected packages.",
         { code: "git diff\nserenity check ./...\ngo test ./..." }),
       step("setup", "Configure your project",
-        "Create a config file so every developer and CI job runs the same rules. `serenity init` writes `serenity.json` with the recommended preset. Add `--preset strict` to start with every rule.",
+        "Create a config file so every developer and CI job runs the same rules. `serenity init` writes `serenity.json` with the recommended preset. Add `--preset strict` to start with more of them.",
         { code: "serenity init" },
         "In a project with Revive or golangci-lint, `serenity migrate` creates the file [from their config](/docs/migrate) instead.",
         "Commit the file next to `go.mod`. Serenity finds it from any subdirectory. To know what a rule wants, how to set it and how to ignore it, ask Serenity:",
@@ -176,7 +174,7 @@ export const pages: Page[] = [
     sections: [
       section("create", "Create a config",
         "`serenity init` writes `serenity.json` in the current directory. The file names a [preset](#presets), and everything else keeps its default.",
-        { code: "serenity init                   # the recommended preset\nserenity init --preset strict   # every rule, as an error\nserenity init --preset none     # no rule, to turn on one by one" },
+        { code: "serenity init                   # the recommended preset\nserenity init --preset strict   # also those about bugs, simpler code and names\nserenity init --preset all      # every rule\nserenity init --preset none     # no rule, to turn on one by one" },
         "`-o services/api/serenity.jsonc` writes another file, `--force` overwrites one that exists, and `-i` asks for the file and the preset.",
         "`serenity migrate` creates the file from the config of Revive or golangci-lint. See [Migrate to Serenity](/docs/migrate)."),
       section("format", "Format",
@@ -247,16 +245,17 @@ export const pages: Page[] = [
         "`linter.preset` names the rules to start from. Those of [`linter.rules`](#rules) go on top.",
         table(["Preset", "What it has"], [
           ["recommended", "The rules that most projects want. It is the default."],
-          ["strict", "Every rule as `error`, but [no-restricted-imports](/docs/rules/no-restricted-imports), which needs a list of packages."],
+          ["strict", "Also the other rules that find bugs, simplify code and keep names as Go has them. Each is an `error`."],
+          ["all", "Also the rules about comments, sizes and style. The only ones left out need a choice of yours, such as the packages of [no-restricted-imports](/docs/rules/no-restricted-imports)."],
           ["none", "No rule. Only those of `linter.rules` run."],
         ]),
-        grid(["Rule", "Recommended", "Strict"], presetRows())),
+        grid(["Rule", "Recommended", "Strict", "All"], presetRows())),
       section("rules", "Rules",
         "List a rule in `linter.rules` by its name. Write as much as you need:",
         grid(["Value", "What it does"], [
           ["`\"warn\"`", "Sets the severity: `error`, `warn`, `info` or `off`."],
           ["`4`", "Sets the limit of a rule with a `max`, and keeps the severity."],
-          ["`{ \"severity\": \"error\", \"max\": 60 }`", "Sets any of `severity`, [`fix`](/docs/fixes#per-rule) and the setting of the rule: `max`, `pattern`, `packages` or `allow`."],
+          ["`{ \"severity\": \"error\", \"max\": 60 }`", "Sets any of `severity`, [`fix`](/docs/fixes#per-rule) and the [settings that the rule has](#rule-settings)."],
         ]),
         { code: `{
   "linter": {
@@ -270,7 +269,10 @@ export const pages: Page[] = [
   }
 }`, language: "json", filename: "serenity.json" },
         "What you leave out comes from the preset. When the preset does not have the rule, it comes from the default of the rule, which its [page](/docs/rules) and `serenity explain <rule>` tell.",
-        "The names are the same in the config, in the output and in [suppressions](/docs/suppressions). They say what the rule wants: `no-` forbids something, `use-` asks for it and `max-` limits it."),
+        "The names are the same in the config, in the output and in [suppressions](/docs/suppressions). They say what the rule wants: `no-` forbids something, `use-` asks for it, and `max-` and `min-` limit it."),
+      section("rule-settings", "Settings of the rules",
+        "Some rules have settings of their own. The page of the rule says what each one does, and `serenity explain <rule>` too.",
+        table(["Setting", "Rules"], settingRows())),
       section("overrides", "Rules for some files",
         "`linter.overrides` changes the rules of the files that one of its [patterns](#exclude) matches.",
         { code: `{
@@ -449,17 +451,32 @@ hint: every key and its values: ${site}/docs/configuration#reference`, language:
       section("rules", "The same rules",
         "`serenity explain` knows these names too: `serenity explain funlen` is about `max-func-lines`. golangci-lint has the rules of Revive in its linter `revive`.",
         grid(["Serenity", "Revive", "golangci-lint"], sameRows())),
+      section("missing", "Rules that stay out",
+        "Eight rules of Revive have none here, on purpose. The report names those that your config has.",
+        grid(["Revive", "Why", "What finds the same"], [
+          ["`unhandled-error`", "It needs the types of the code, which Serenity does not look at.", "`errcheck`"],
+          ["`unclosed-http-body`", "It needs the types.", "`bodyclose`"],
+          ["`time-equal`", "It needs the types.", "`QF1009` of staticcheck"],
+          ["`string-of-int`", "It needs the types.", "`go vet`"],
+          ["`inefficient-map-lookup`, `redundant-var-decl`", "They need the types.", "—"],
+          ["`range-val-address`, `range-val-in-closure`", "Since Go 1.22 each turn of a loop has its own variables, so they find nothing.", "—"],
+        ])),
       section("similar", "Similar rules",
         "These find other issues than the ones that they are close to, so only `--similar` turns them on:",
         grid(["Serenity", "golangci-lint"], similarRows())),
       section("differences", "Differences",
         "The report has those that matter for your config. These are the ones to know:",
         grid(["Here", "There"], [
-          ["In [max-func-lines](/docs/rules/max-func-lines), comments count.", "`funlen` leaves them out by default. It and `function-length` also have a limit of statements."],
-          ["In [max-line-length](/docs/rules/max-line-length), a tab is one character.", "It is 4 in `line-length-limit`, and what `tab-width` says in `lll`."],
+          ["[max-cognitive-complexity](/docs/rules/max-cognitive-complexity) has the numbers of `gocognit`.", "`cognitive-complexity` of Revive often has lower ones."],
+          ["In [max-cyclomatic-complexity](/docs/rules/max-cyclomatic-complexity), a `default` does not count.", "It counts in `cyclomatic` and `cyclop`."],
+          ["[min-comment-density](/docs/rules/min-comment-density) compares comments with lines.", "`comments-density` compares them with statements."],
           ["[no-magic-numbers](/docs/rules/no-magic-numbers) looks everywhere but in constants.", "`mnd` looks at some places, and never in tests."],
           ["In [no-empty-blocks](/docs/rules/no-empty-blocks), a comment in the block is enough.", "`empty-block` still reports it."],
           ["In [no-defer-in-loop](/docs/rules/no-defer-in-loop), a `defer` is fine if the loop always ends after it.", "`defer` still reports it."],
+          ["[no-flag-params](/docs/rules/no-flag-params) only reports a parameter that chooses between two bodies.", "`flag-parameter` reports any condition on it."],
+          ["[no-param-reassign](/docs/rules/no-param-reassign) only reports a value that drops what the caller passed.", "`modifies-parameter` reports any new value, with a `confidence` of 0.5 or less."],
+          ["[no-confusing-names](/docs/rules/no-confusing-names) accepts pairs such as `Close` and `close`.", "`confusing-naming` reports them."],
+          ["[use-comment-spacing](/docs/rules/use-comment-spacing) accepts code that is commented out.", "`comment-spacings` and `commentFormatting` report it."],
           ["[use-error-string-format](/docs/rules/use-error-string-format) also reports a capital letter.", "`error-strings` only does with a low `confidence`."],
           ["Files that a build tag leaves out, such as `lock_windows.go`, are checked too.", "Only those of the build that it runs with."],
         ])),
@@ -809,7 +826,7 @@ warn  4 suppressions in 2 files, 1 without a reason`, language: "text", filename
         ["--threads <n>", "Use at most this many [threads](/docs/cache#threads). By default, one for each CPU."],
       ])),
       section("init-flags", "Init flags", table(["Flag", "Description"], [
-        ["--preset <name>", "Rules to start from: `recommended` (the default), `strict` or `none`."],
+        ["--preset <name>", "Rules to start from: `recommended` (the default), `strict`, `all` or `none`."],
         ["--output, -o <file>", "File to create instead of `serenity.json`. It ends in `.json` or `.jsonc`."],
         ["--force", "Overwrite the file if there is one."],
         ["--interactive, -i", "Ask for the file and the preset."],
@@ -817,7 +834,7 @@ warn  4 suppressions in 2 files, 1 without a reason`, language: "text", filename
       section("migrate-flags", "Migrate flags", table(["Flag", "Description"], [
         ["--path <file>", "Config to read. Without it, that is the one in the current folder, or in the closest one above it of the repository."],
         ["--output, -o <file>", "File to create instead of the `serenity.json` next to the other config. `-` prints it."],
-        ["--preset <name>", "Rules to add the migrated ones to: `none` (the default), `recommended` or `strict`. What the other config turns off by its name stays off."],
+        ["--preset <name>", "Rules to add the migrated ones to: `none` (the default), `recommended`, `strict` or `all`. What the other config turns off by its name stays off."],
         ["--similar", "Also turn on the rules that are [only similar](/docs/migrate#similar)."],
         ["--comments", "Also replace the [comments that hide issues](/docs/migrate#comments), in the current folder and below. If there is a `serenity.json` already, only they change."],
         ["--dry-run", "Only say what it would do."],
@@ -857,7 +874,7 @@ warn  4 suppressions in 2 files, 1 without a reason`, language: "text", filename
         ),
         { code: "serenity check ./...\nserenity check ./cmd/... ./internal/api\nserenity check main.go" }),
       section("explain", "Explain a rule",
-        "`serenity explain` says what a rule does without leaving the terminal: the presets that have it, what applies its fixes, and what to write to set it or to ignore it.",
+        "`serenity explain` says what a rule does without leaving the terminal: the presets that have it, what applies its fixes, wrong and right code, and what to write to set it or to ignore it.",
         { code: `Serenity max-params
 
   Group parameters in a struct when a function takes too
@@ -866,10 +883,21 @@ warn  4 suppressions in 2 files, 1 without a reason`, language: "text", filename
   group    Best practices
   preset   recommended • warn • max 5
            strict • error • max 4
+           all • error • max 4
   fix      none
   max      The most parameters that a function can have.
   same as  revive argument-limit
   docs     docs/rules/max-params
+
+wrong
+
+  func Draw(x, y, w, h int, color string, fill bool)
+
+right
+
+  type Rect struct{ X, Y, W, H int }
+
+  func Draw(r Rect, color string, fill bool)
 
 To set it, in linter.rules of serenity.json:
 
@@ -938,7 +966,7 @@ done  replaced /usr/local/bin/serenity`, language: "text", filename: "Output" },
           "Add `--changed` to get only the issues of the work at hand, and not those that the project [already had](/docs/changes).",
           "Check `summary.limitReached`. Runs stop at 20 issues by default.",
           "Apply `\"fix\": \"safe\"` issues with `serenity check --write`, then edit the rest using `path`, `line` and `source`.",
-          "Run `serenity explain -f json <rule>` before you change code for a rule you don't know. It says what the rule wants and why a fix is unsafe.",
+          "Run `serenity explain -f json <rule>` before you change code for a rule you don't know. It says what the rule wants, with wrong and right code, and why a fix is unsafe.",
           "Run `serenity config -f json <file>` to know which rules apply to a file. The answer is a `serenity.json`.",
           "Read `error.problems` when the config is invalid: each one has the line, the key and a suggestion.",
           "Run `serenity suppressions -f json` to review the exceptions in the code and their reasons.",
@@ -1067,13 +1095,14 @@ jobs:
   },
 ];
 
-const label = (rule: Rule) => rule.fix === "Safe fix" ? " [fixable]" : rule.fix === "Unsafe fix" ? " [unsafe fix]" : "";
+const labels = { none: "", safe: " [fixable]", unsafe: " [unsafe fix]" };
+const value = (value: unknown) => code(typeof value === "string" ? value : JSON.stringify(value));
 
 export const rulePages: Page[] = rules.map(rule => ({
   path: rulePath(rule), title: rule.name, group: "Lint rules", intro: rule.summary, rule,
   sections: [
     section("checks", "What it checks", list(...rule.checks)),
-    section("example", "Example", { compare: rule }),
+    section("example", "Example", ...exampleSettings(rule) ? [`With ${code(exampleSettings(rule)!)}:`] : [], { compare: rule }),
     ...rule.rewrite ? [section("fix", rule.fix === "Unsafe fix" ? "Unsafe fix" : "Safe fix",
       rule.rewrite,
       { code: rule.fix === "Unsafe fix" ? "serenity check --write --unsafe ./..." : "serenity check --write ./...", language: "bash" },
@@ -1081,27 +1110,27 @@ export const rulePages: Page[] = rules.map(rule => ({
       "To change what applies it, set [`fix`](/docs/fixes#per-rule) in the rule's config.")] : [],
     ...rule.caveats ? [section("limitations", "Limitations", list(...rule.caveats))] : [],
     section("output", "Output",
-      { code: `Warn • ${rule.name} (${rule.id})${label(rule)}\nfile.go:12:5\n\nHint:\n  ${rule.message}`, language: "text", filename: "Diagnostic" }),
+      { code: `Warn • ${rule.name} (${rule.id})${labels[rule.examples.fix ?? "none"]}\nfile.go:12:5\n\nHint:\n  ${rule.examples.message}`, language: "text", filename: "Diagnostic" }),
     section("configure", "Configure",
       rule.presets.recommended
         ? `The rule is on in the [recommended preset](/docs/configuration#presets), as ${code(rule.presets.recommended.severity)}. List it in \`linter.rules\` to change that, or set it to \`"off"\`.`
         : "Add the rule to `linter.rules`, with `info`, `warn` or `error` as its severity."
-          + (rule.presets.strict ? " The [strict preset](/docs/configuration#presets) has it." : ""),
+          + (presetOf(rule) ? ` The [${presetOf(rule)} preset](/docs/configuration#presets) has it.` : ""),
       { code: json({ linter: { rules: { [rule.name]: ruleSettings(rule, rule.presets.recommended?.severity === "warn" ? "error" : "warn", true) } } }),
         language: "json", filename: "serenity.json" },
-      ...rule.setting ? [table(["Setting", "Default", "Description"],
-        [[rule.setting.key, rule.setting.key === "packages" ? "Required" : rule.default[rule.setting.key] ? code(rule.default[rule.setting.key]) : "—",
-          rule.setting.summary]])] : [],
-      ...rule.setting?.key === "max" ? [`A number on its own sets \`max\`: \`"${rule.name}": ${rule.default.max ?? 30}\`.`] : []),
+      ...rule.settings ? [table(["Setting", "Default", "Description"], rule.settings.map(({ key, summary, required }) =>
+        [key, required ? "Required" : key in rule.default ? value(rule.default[key]) : "—", summary]))] : [],
+      ...rule.settings?.some(({ key }) => key === "max") ? [`A number on its own sets \`max\`: \`"${rule.name}": ${rule.default.max ?? 30}\`.`] : []),
     section("suppress", "Suppress",
       "Keep the rule on and document one exception with the rule name. At the end of a line the comment covers that line, and above a declaration or statement it covers all of it. `@serenity-ignore-file` covers the file. `--write` never changes suppressed code. See [Suppressions](/docs/suppressions).",
       { code: `value := compute() // @serenity-ignore ${rule.name}: explain why\n\n// @serenity-ignore-file ${rule.name}: explain why\npackage store`, language: "go" }),
   ],
 }));
 
-const presetFact = (name: string, set?: Settings) => set && `${name} (${set.severity}${set.max ? ", max " + set.max : ""})`;
-export const presetText = ({ presets }: Rule) =>
-  [presetFact("Recommended", presets.recommended), presetFact("Strict", presets.strict)].filter(Boolean).join(", ") || "None";
+export const presetText = (rule: Rule) => presets.flatMap(preset => {
+  const set = rule.presets[preset];
+  return set ? [`${title(preset)} (${set.severity}${limits(set)})`] : [];
+}).join(", ") || "None";
 
 /** What does the same as a rule in the other linters, and what is close to it. */
 export const equivalents = ({ sameAs, similarTo }: Rule) =>

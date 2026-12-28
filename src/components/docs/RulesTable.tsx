@@ -1,18 +1,10 @@
 import { Link } from "react-router-dom";
 import { Hand, ShieldAlert, Sparkles } from "lucide-react";
 import { rulePath } from "@/pages/docs/content";
-import { fixes, rules, type Rule } from "@/pages/docs/rules";
-
-export type RuleFilter = { query: string; fix: Rule["fix"] | "all" };
+import { fixes, presetOf, presets, rules, title, type Rule } from "@/pages/docs/rules";
+import type { RuleFilter } from "./ruleFilter";
 
 const icons = { "Safe fix": Sparkles, "Unsafe fix": ShieldAlert, "Manual": Hand };
-
-export function matches(rule: Rule, { query, fix }: RuleFilter) {
-  if (fix !== "all" && rule.fix !== fix) return false;
-  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const text = [rule.name, rule.group, String(rule.id), rule.summary, rule.sameAs, rule.similarTo].join(" ").toLowerCase();
-  return terms.every(term => text.includes(term));
-}
 
 export function Mark({ text, query }: { text: string; query: string }) {
   const terms = query.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -32,6 +24,10 @@ export function RuleFilters({ filter, onChange }: { filter: RuleFilter; onChange
     <div className="doc-rule-filters">
       <input type="search" value={filter.query} aria-label="Filter rules" placeholder="Filter by name or ID"
         onChange={e => onChange({ ...filter, query: e.target.value })} />
+      <select value={filter.preset} aria-label="Preset" onChange={e => onChange({ ...filter, preset: e.target.value as RuleFilter["preset"] })}>
+        <option value="any">Any preset</option>
+        {presets.map(preset => <option key={preset} value={preset}>{title(preset)} ({rules.filter(r => r.presets[preset]).length})</option>)}
+      </select>
       <div role="group" aria-label="Fix type" className="doc-segment">
         {options.map(fix => (
           <button key={fix} type="button" aria-pressed={filter.fix === fix} onClick={() => onChange({ ...filter, fix })}>
@@ -44,17 +40,19 @@ export function RuleFilters({ filter, onChange }: { filter: RuleFilter; onChange
   );
 }
 
+const presetTitle = (rule: Rule) => presetOf(rule) ? "The smallest preset that has it" : "No preset has it: it needs a choice of yours";
+
 export default function RulesTable({ list, query }: { list: Rule[]; query: string }) {
   return (
     <table className="doc-table doc-rules">
-      <colgroup><col className="c-id" /><col className="c-name" /><col /><col className="c-fix" /></colgroup>
-      <thead><tr><th scope="col">ID</th><th scope="col">Rule</th><th scope="col">Checks</th><th scope="col">Fix</th></tr></thead>
+      <colgroup><col className="c-name" /><col /><col className="c-preset" /><col className="c-fix" /></colgroup>
+      <thead><tr><th scope="col">Rule</th><th scope="col">Checks</th><th scope="col">Preset</th><th scope="col">Fix</th></tr></thead>
       <tbody>
         {list.map(rule => (
           <tr key={rule.id}>
-            <td className="doc-num">{rule.id}</td>
             <th scope="row"><Link to={rulePath(rule)}><Mark text={rule.name} query={query} /></Link></th>
             <td><Mark text={rule.summary} query={query} /></td>
+            <td title={presetTitle(rule)}>{presetOf(rule) ?? "—"}</td>
             <td><FixLabel fix={rule.fix} /></td>
           </tr>
         ))}

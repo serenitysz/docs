@@ -5,6 +5,9 @@
     "group": "Errors",
     "summary": "Start error messages in lower case and end them without punctuation, to read well inside longer ones.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
@@ -12,9 +15,25 @@
     "default": {
       "severity": "warn"
     },
+    "settings": [
+      {
+        "key": "functions",
+        "summary": "Other functions that take the message of an error, as the code calls them. Those of errors, fmt and github.com/pkg/errors always count.",
+        "example": [
+          "status.Error"
+        ]
+      }
+    ],
     "fixes": [
       "safe"
     ],
+    "examples": {
+      "wrong": "func parse(token string) error {\n\treturn errors.New(\"Invalid token.\")\n}",
+      "right": "func parse(token string) error {\n\treturn errors.New(\"invalid token\")\n}",
+      "message": "error message \"Invalid token.\" in function \"parse\" should start with a lowercase letter and should not end with punctuation or a newline",
+      "fix": "safe",
+      "fixed": true
+    },
     "sameAs": [
       "revive error-strings",
       "staticcheck ST1005"
@@ -27,6 +46,9 @@
     "group": "Errors",
     "summary": "Wrap an error with fmt.Errorf and %w before returning it, so that its message can say where it came from.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
@@ -38,10 +60,145 @@
       "unsafe"
     ],
     "unsafe": "a wrapped error is no longer equal to the original, only errors.Is and errors.As find it",
+    "examples": {
+      "wrong": "func save(user User) error {\n\tif err := db.Insert(user); err != nil {\n\t\treturn err\n\t}\n\n\treturn nil\n}",
+      "right": "func save(user User) error {\n\tif err := db.Insert(user); err != nil {\n\t\treturn fmt.Errorf(\"save user: %w\", err)\n\t}\n\n\treturn nil\n}",
+      "message": "error value \"err\" in function \"save\" should be wrapped before it is returned",
+      "fix": "unsafe",
+      "fixed": false
+    },
     "similarTo": [
       "wrapcheck"
     ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-unwrapped-errors"
+  },
+  {
+    "id": 31,
+    "name": "use-error-last",
+    "group": "Errors",
+    "summary": "Return an error after the other results, where callers look for it.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func Open(path string) (error, *File)",
+      "right": "func Open(path string) (*File, error)",
+      "message": "function \"Open\" should return its error last"
+    },
+    "sameAs": [
+      "revive error-return",
+      "staticcheck ST1008"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-error-last"
+  },
+  {
+    "id": 32,
+    "name": "use-errorf",
+    "group": "Errors",
+    "summary": "Use fmt.Errorf, or the Errorf of a test, instead of formatting the message first.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func missing(id int) error {\n\treturn errors.New(fmt.Sprintf(\"no user %d\", id))\n}",
+      "right": "func missing(id int) error {\n\treturn fmt.Errorf(\"no user %d\", id)\n}",
+      "message": "use fmt.Errorf(...) instead of errors.New(fmt.Sprintf(...))",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive errorf",
+      "staticcheck S1028"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-errorf"
+  },
+  {
+    "id": 83,
+    "name": "no-redundant-if-return",
+    "group": "Errors",
+    "summary": "Return the error of the last call as it is, instead of looking whether there is one.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "a call that returns a pointer would give an error that is not nil, even when the pointer is",
+    "examples": {
+      "wrong": "func flush(w *Writer) error {\n\tif err := w.Flush(); err != nil {\n\t\treturn err\n\t}\n\n\treturn nil\n}",
+      "right": "func flush(w *Writer) error {\n\treturn w.Flush()\n}",
+      "message": "the error of w.Flush is nil when nothing went wrong, so return it without this if",
+      "fix": "unsafe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive if-return"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-redundant-if-return"
+  },
+  {
+    "id": 93,
+    "name": "use-errors-new",
+    "group": "Errors",
+    "summary": "Use errors.New for a message that has nothing to format.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func check(name string) error {\n\tif name == \"\" {\n\t\treturn fmt.Errorf(\"a user needs a name\")\n\t}\n\n\treturn nil\n}",
+      "right": "func check(name string) error {\n\tif name == \"\" {\n\t\treturn errors.New(\"a user needs a name\")\n\t}\n\n\treturn nil\n}",
+      "message": "use errors.New instead of fmt.Errorf: the message has nothing to format",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive use-errors-new",
+      "revive unnecessary-format"
+    ],
+    "similarTo": [
+      "perfsprint"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-errors-new"
   },
   {
     "id": 3,
@@ -49,6 +206,9 @@
     "group": "Imports",
     "summary": "Keep the package name at each call, so that readers can tell where a name comes from.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "recommended": {
         "severity": "error"
       },
@@ -59,7 +219,21 @@
     "default": {
       "severity": "error"
     },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "The import paths of the packages that can have one.",
+        "example": [
+          "github.com/onsi/gomega"
+        ]
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "wrong": "import . \"strings\"\n\nfunc shout(name string) string {\n\treturn ToUpper(name)\n}",
+      "right": "import \"strings\"\n\nfunc shout(name string) string {\n\treturn strings.ToUpper(name)\n}",
+      "message": "dot import of package \"strings\" is not allowed"
+    },
     "sameAs": [
       "revive dot-imports",
       "staticcheck ST1001"
@@ -75,11 +249,34 @@
     "default": {
       "severity": "warn"
     },
-    "setting": {
-      "key": "packages",
-      "summary": "The import paths to block: a list, or an object that says what to use instead of each. log is only that package, and log/... also has those below it."
-    },
+    "settings": [
+      {
+        "key": "packages",
+        "summary": "The import paths to block: a list, or an object that says what to use instead of each. log is only that package, log/... also has those below it, and ... has all.",
+        "example": {
+          "log/...": "use log/slog"
+        },
+        "required": true
+      },
+      {
+        "key": "allow",
+        "summary": "The import paths that can stay, such as log/slog when log/... is blocked: the longest path that fits a package decides. \"std\" is the standard library.",
+        "example": [
+          "log/slog"
+        ]
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "with": {
+        "packages": {
+          "log": "use log/slog"
+        }
+      },
+      "wrong": "import \"log\"\n\nfunc greet(id int) {\n\tlog.Printf(\"user %d\", id)\n}",
+      "right": "import \"log/slog\"\n\nfunc greet(id int) {\n\tslog.Info(\"user\", \"id\", id)\n}",
+      "message": "package \"log\" is not allowed: use log/slog"
+    },
     "sameAs": [
       "revive imports-blocklist",
       "depguard",
@@ -94,6 +291,9 @@
     "group": "Imports",
     "summary": "Remove an import alias that repeats the name of the package.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
@@ -106,10 +306,73 @@
       "unsafe"
     ],
     "unsafe": "outside the standard library, a package can have another name than its path",
+    "examples": {
+      "wrong": "import http \"net/http\"",
+      "right": "import \"net/http\"",
+      "message": "import alias \"http\" is redundant for package \"net/http\"",
+      "fix": "safe",
+      "fixed": false
+    },
     "sameAs": [
       "revive redundant-import-alias"
     ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-redundant-import-alias"
+  },
+  {
+    "id": 119,
+    "name": "no-duplicate-imports",
+    "group": "Imports",
+    "summary": "Import a package once, under one name.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "import (\n\t\"net/http\"\n\n\tweb \"net/http\"\n)",
+      "right": "import \"net/http\"",
+      "message": "package \"net/http\" is imported already; use that import and drop this one"
+    },
+    "sameAs": [
+      "revive duplicated-imports",
+      "staticcheck ST1019",
+      "gocritic dupImport"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-duplicate-imports"
+  },
+  {
+    "id": 33,
+    "name": "no-blank-imports",
+    "group": "Imports",
+    "summary": "Import a package only for its effects in package main or in a test, or say why in a comment.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "import _ \"github.com/lib/pq\"",
+      "right": "import _ \"github.com/lib/pq\" // the driver of our database",
+      "message": "blank import of \"github.com/lib/pq\" should be in package main or a test, or have a comment that says why"
+    },
+    "sameAs": [
+      "revive blank-imports"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-blank-imports"
   },
   {
     "id": 6,
@@ -117,6 +380,9 @@
     "group": "Best practices",
     "summary": "Do not defer inside a loop: the calls only run when the function returns, not after each turn.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "recommended": {
         "severity": "error"
       },
@@ -128,6 +394,11 @@
       "severity": "error"
     },
     "fixes": [],
+    "examples": {
+      "wrong": "func scanAll(paths []string) error {\n\tfor _, path := range paths {\n\t\tf, err := os.Open(path)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tdefer f.Close()\n\n\t\tscan(f)\n\t}\n\n\treturn nil\n}",
+      "right": "func scanAll(paths []string) error {\n\tfor _, path := range paths {\n\t\tif err := scanFile(path); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n\n\treturn nil\n}\n\nfunc scanFile(path string) error {\n\tf, err := os.Open(path)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer f.Close()\n\n\treturn scan(f)\n}",
+      "message": "avoid defer inside loops in function \"scanAll\""
+    },
     "sameAs": [
       "revive defer",
       "gocritic deferInLoop"
@@ -140,6 +411,9 @@
     "group": "Best practices",
     "summary": "Put context.Context first among the parameters, as the standard library does.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "recommended": {
         "severity": "warn"
       },
@@ -150,10 +424,26 @@
     "default": {
       "severity": "warn"
     },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "The types that can come before it, as the code writes them. Those of testing always can.",
+        "example": [
+          "*sql.DB"
+        ]
+      }
+    ],
     "fixes": [
       "unsafe"
     ],
     "unsafe": "nothing updates the callers",
+    "examples": {
+      "wrong": "func Load(id int, ctx context.Context) error",
+      "right": "func Load(ctx context.Context, id int) error",
+      "message": "parameter \"ctx\" in function \"Load\" has type context.Context and must be the first parameter",
+      "fix": "unsafe",
+      "fixed": true
+    },
     "sameAs": [
       "revive context-as-argument"
     ],
@@ -165,6 +455,9 @@
     "group": "Best practices",
     "summary": "Write the values of each return, even when the results have names.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "recommended": {
         "severity": "error"
       },
@@ -175,11 +468,19 @@
     "default": {
       "severity": "error"
     },
-    "setting": {
-      "key": "max",
-      "summary": "The most lines of a function that can have bare returns. Without it, none can."
-    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most lines of a function that can have bare returns. Without it, none can.",
+        "example": 30
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "wrong": "func split(n int) (a, b int) {\n\ta = n / 2\n\tb = n - a\n\n\treturn\n}",
+      "right": "func split(n int) (a, b int) {\n\ta = n / 2\n\tb = n - a\n\n\treturn a, b\n}",
+      "message": "avoid bare returns in function \"split\""
+    },
     "sameAs": [
       "revive bare-return",
       "nakedret"
@@ -192,18 +493,37 @@
     "group": "Best practices",
     "summary": "Give numbers a name that says what they mean.",
     "presets": {
-      "strict": {
+      "all": {
         "severity": "error"
       }
     },
     "default": {
       "severity": "warn"
     },
-    "setting": {
-      "key": "allow",
-      "summary": "The numbers that need no name, besides 0 and 1."
-    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "The numbers that need no name, besides 0 and 1.",
+        "example": [
+          10,
+          100
+        ]
+      },
+      {
+        "key": "allowIn",
+        "summary": "Regular expressions for the functions whose arguments need no name, such as time.Sleep.",
+        "example": [
+          "^slog\\.",
+          "^time\\.Sleep$"
+        ]
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "wrong": "func connect() error {\n\treturn retry(5)\n}",
+      "right": "const maxAttempts = 5\n\nfunc connect() error {\n\treturn retry(maxAttempts)\n}",
+      "message": "extract magic number \"5\" into a named constant in function \"connect\""
+    },
     "sameAs": [
       "revive add-constant",
       "mnd"
@@ -211,11 +531,63 @@
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-magic-numbers"
   },
   {
+    "id": 81,
+    "name": "no-repeated-strings",
+    "group": "Best practices",
+    "summary": "Make constants of the strings that a file repeats.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "max": 2
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 2
+    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "How many times the functions of a file can have a string. Tests, formats, separators, map keys, what a logger gets and strings shorter than 3 characters do not count."
+      },
+      {
+        "key": "allow",
+        "summary": "The strings that a file can repeat.",
+        "example": [
+          "application/json"
+        ]
+      },
+      {
+        "key": "allowIn",
+        "summary": "Regular expressions for the functions whose arguments do not count, such as os.Getenv.",
+        "example": [
+          "^os\\.Getenv$"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "func start(job *Job) {\n\tif job.State == \"running\" {\n\t\treturn\n\t}\n\n\tjob.State = \"running\"\n\tnotify(job, \"running\")\n}",
+      "right": "const running = \"running\"\n\nfunc start(job *Job) {\n\tif job.State == running {\n\t\treturn\n\t}\n\n\tjob.State = running\n\tnotify(job, running)\n}",
+      "message": "string \"running\" is in this file 3 times; limit is 2, so make it a constant"
+    },
+    "sameAs": [
+      "revive add-constant"
+    ],
+    "similarTo": [
+      "goconst"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-repeated-strings"
+  },
+  {
     "id": 10,
     "name": "use-slice-capacity",
     "group": "Best practices",
     "summary": "Create a slice with its final capacity when a loop appends one element per turn.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "recommended": {
         "severity": "warn"
       },
@@ -231,6 +603,13 @@
       "unsafe"
     ],
     "unsafe": "a slice declared with var is no longer nil when the loop does not run",
+    "examples": {
+      "wrong": "func names(users []User) []string {\n\tall := []string{}\n\tfor _, user := range users {\n\t\tall = append(all, user.Name)\n\t}\n\n\treturn all\n}",
+      "right": "func names(users []User) []string {\n\tall := make([]string, 0, len(users))\n\tfor _, user := range users {\n\t\tall = append(all, user.Name)\n\t}\n\n\treturn all\n}",
+      "message": "provide slice capacity when initializing \"all\" in function \"names\"",
+      "fix": "safe",
+      "fixed": true
+    },
     "similarTo": [
       "prealloc"
     ],
@@ -242,6 +621,10 @@
     "group": "Best practices",
     "summary": "Group parameters in a struct when a function takes too many.",
     "presets": {
+      "all": {
+        "severity": "error",
+        "max": 4
+      },
       "recommended": {
         "severity": "warn",
         "max": 5
@@ -255,11 +638,18 @@
       "severity": "warn",
       "max": 5
     },
-    "setting": {
-      "key": "max",
-      "summary": "The most parameters that a function can have."
-    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most parameters that a function can have."
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "wrong": "func Draw(x, y, w, h int, color string, fill bool)",
+      "right": "type Rect struct{ X, Y, W, H int }\n\nfunc Draw(r Rect, color string, fill bool)",
+      "message": "function \"Draw\" has 6 parameters; limit is 5"
+    },
     "sameAs": [
       "revive argument-limit"
     ],
@@ -271,6 +661,9 @@
     "group": "Best practices",
     "summary": "Question named types that hold no data.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "recommended": {
         "severity": "warn"
       },
@@ -282,6 +675,11 @@
       "severity": "warn"
     },
     "fixes": [],
+    "examples": {
+      "wrong": "type Config struct{}",
+      "right": "type Config struct {\n\tTimeout time.Duration\n}",
+      "message": "struct \"Config\" is empty; add fields or use an explicit marker type"
+    },
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-empty-structs"
   },
   {
@@ -290,6 +688,9 @@
     "group": "Best practices",
     "summary": "Declare a value as a constant when nothing changes it.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "recommended": {
         "severity": "warn"
       },
@@ -301,14 +702,22 @@
       "severity": "warn"
     },
     "fixes": [],
+    "examples": {
+      "wrong": "var region = \"eu-west-1\"",
+      "right": "const region = \"eu-west-1\"",
+      "message": "replace variable \"region\" with a constant"
+    },
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-const"
   },
   {
     "id": 14,
     "name": "use-getter-return",
     "group": "Best practices",
-    "summary": "Return something other than an error from a function named Get.",
+    "summary": "Return something other than an error from a function whose name starts with Get.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
@@ -317,10 +726,455 @@
       "severity": "warn"
     },
     "fixes": [],
+    "examples": {
+      "wrong": "func GetUser(id int) error",
+      "right": "func GetUser(id int) (*User, error)",
+      "message": "function \"GetUser\" is named like a getter and should return at least one non-error value"
+    },
     "sameAs": [
       "revive get-return"
     ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-getter-return"
+  },
+  {
+    "id": 34,
+    "name": "no-unexported-returns",
+    "group": "Best practices",
+    "summary": "Return types that callers can name from exported functions.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "type client struct{ url string }\n\nfunc NewClient(url string) *client {\n\treturn &client{url: url}\n}",
+      "right": "type Client struct{ url string }\n\nfunc NewClient(url string) *Client {\n\treturn &Client{url: url}\n}",
+      "message": "\"NewClient\" is exported, but returns \"client\", a type that its callers cannot name"
+    },
+    "sameAs": [
+      "revive unexported-return"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-unexported-returns"
+  },
+  {
+    "id": 35,
+    "name": "no-unused-params",
+    "group": "Best practices",
+    "summary": "Remove the parameters that a function does not use, or call them _ when its type asks for them.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "Regular expressions for the names that a parameter without a use can have, besides _.",
+        "example": [
+          "^_"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "func area(width, height int) int {\n\treturn width * width\n}",
+      "right": "func area(width, height int) int {\n\treturn width * height\n}",
+      "message": "parameter \"height\" is not used; remove it, or call it _"
+    },
+    "sameAs": [
+      "revive unused-parameter"
+    ],
+    "similarTo": [
+      "unparam"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-unused-params"
+  },
+  {
+    "id": 113,
+    "name": "no-unused-receivers",
+    "group": "Best practices",
+    "summary": "Leave out the name of a receiver that the method does not use.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "Regular expressions for the names that a receiver without a use can have, besides _.",
+        "example": [
+          "^_"
+        ]
+      }
+    ],
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func (c *Client) Timeout() time.Duration {\n\treturn 5 * time.Second\n}",
+      "right": "func (*Client) Timeout() time.Duration {\n\treturn 5 * time.Second\n}",
+      "message": "receiver \"c\" is not used; leave out its name",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive unused-receiver"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-unused-receivers"
+  },
+  {
+    "id": 114,
+    "name": "no-flag-params",
+    "group": "Best practices",
+    "summary": "Write two functions instead of one whose bool parameter chooses between two bodies.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func show(users []User, short bool) {\n\tif short {\n\t\tfor _, user := range users {\n\t\t\tfmt.Println(user.Name)\n\t\t}\n\t} else {\n\t\tfor _, user := range users {\n\t\t\tfmt.Println(user.ID, user.Name, user.Email)\n\t\t}\n\t}\n}",
+      "right": "func show(users []User) {\n\tfor _, user := range users {\n\t\tfmt.Println(user.ID, user.Name, user.Email)\n\t}\n}\n\nfunc showNames(users []User) {\n\tfor _, user := range users {\n\t\tfmt.Println(user.Name)\n\t}\n}",
+      "message": "parameter \"short\" chooses between two bodies of \"show\"; write a function for each"
+    },
+    "sameAs": [
+      "revive flag-parameter"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-flag-params"
+  },
+  {
+    "id": 115,
+    "name": "no-param-reassign",
+    "group": "Best practices",
+    "summary": "Keep the value that the caller passes: put another one in a new variable, and not in the parameter.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func handle(ctx context.Context, id int) error {\n\tctx = context.Background()\n\n\treturn load(ctx, id)\n}",
+      "right": "func handle(ctx context.Context, id int) error {\n\treturn load(ctx, id)\n}",
+      "message": "this drops the value that the caller passes as \"ctx\", and nothing has read it yet; read it first, or use a new variable"
+    },
+    "sameAs": [
+      "revive modifies-parameter",
+      "staticcheck SA4009"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-param-reassign"
+  },
+  {
+    "id": 67,
+    "name": "no-deep-exit",
+    "group": "Best practices",
+    "summary": "End the program in main or init only, and return an error everywhere else.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "Regular expressions for the names of other functions that can end the program.",
+        "example": [
+          "^fatal",
+          "^usage$"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "func load(path string) []byte {\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\n\treturn data\n}",
+      "right": "func load(path string) ([]byte, error) {\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"load the config: %w\", err)\n\t}\n\n\treturn data, nil\n}",
+      "message": "only main and init should call log.Fatal, which can end the program; return an error"
+    },
+    "sameAs": [
+      "revive deep-exit"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-deep-exit"
+  },
+  {
+    "id": 68,
+    "name": "no-deferred-call-chains",
+    "group": "Best practices",
+    "summary": "Do not defer what a call returns in the same line: the first call is not deferred.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func load() {\n\tdefer timed(\"load\")()\n}",
+      "right": "func load() {\n\tstop := timed(\"load\")\n\tdefer stop()\n}",
+      "message": "only the last call of this chain is deferred, and timed runs at once; give the first one a line of its own"
+    },
+    "sameAs": [
+      "revive defer"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-deferred-call-chains"
+  },
+  {
+    "id": 69,
+    "name": "no-explicit-gc",
+    "group": "Best practices",
+    "summary": "Let the runtime choose when to collect garbage.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func handle(r Request) {\n\tprocess(r)\n\truntime.GC()\n}",
+      "right": "func handle(r Request) {\n\tprocess(r)\n}",
+      "message": "runtime.GC blocks until all the garbage is collected; let the runtime choose when to do so"
+    },
+    "sameAs": [
+      "revive call-to-gc"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-explicit-gc"
+  },
+  {
+    "id": 70,
+    "name": "no-insecure-urls",
+    "group": "Best practices",
+    "summary": "Use https:// and wss:// for the servers that are not on this machine or its network.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "Regular expressions for the URLs that can go without encryption.",
+        "example": [
+          "^http://deb\\.debian\\.org/"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "const api = \"http://api.acme.com/v1\"",
+      "right": "const api = \"https://api.acme.com/v1\"",
+      "message": "anyone on the way can read and change what goes to \"http://api.acme.com/v1\"; use https"
+    },
+    "sameAs": [
+      "revive unsecure-url-scheme"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-insecure-urls"
+  },
+  {
+    "id": 71,
+    "name": "no-unchecked-type-assertions",
+    "group": "Best practices",
+    "summary": "Ask whether a type assertion holds: without a second value, it panics when it does not.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "With \"_\", v, _ := x.(T) is a way to say that a zero value will do.",
+        "example": [
+          "_"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "func name(v any) string {\n\treturn v.(string)\n}",
+      "right": "func name(v any) (string, error) {\n\ts, ok := v.(string)\n\tif !ok {\n\t\treturn \"\", fmt.Errorf(\"the name is a %T\", v)\n\t}\n\n\treturn s, nil\n}",
+      "message": "this panics when the value is not of type string; use v, ok := x.(T)"
+    },
+    "sameAs": [
+      "revive unchecked-type-assertion"
+    ],
+    "similarTo": [
+      "forcetypeassert"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-unchecked-type-assertions"
+  },
+  {
+    "id": 72,
+    "name": "use-decimal-dates",
+    "group": "Best practices",
+    "summary": "Write the numbers of a date in decimal digits, without a zero in front: that makes them octal.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "var release = time.Date(2026, 010, 12, 0, 0, 0, 0, time.UTC)",
+      "right": "var release = time.Date(2026, 10, 12, 0, 0, 0, 0, time.UTC)",
+      "message": "010 is octal and means 8; write 8, or the digits without the zero"
+    },
+    "sameAs": [
+      "revive time-date"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-decimal-dates"
+  },
+  {
+    "id": 88,
+    "name": "use-cheap-operand-first",
+    "group": "Best practices",
+    "summary": "Compare variables before calling a function that goes through a text or a list.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func isFlag(arg string, done bool) bool {\n\treturn strings.Contains(arg, \"=\") && !done\n}",
+      "right": "func isFlag(arg string, done bool) bool {\n\treturn !done && strings.Contains(arg, \"=\")\n}",
+      "message": "put !done before the call of strings.Contains, which it can save"
+    },
+    "sameAs": [
+      "revive optimize-operands-order"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-cheap-operand-first"
+  },
+  {
+    "id": 94,
+    "name": "use-fmt-print",
+    "group": "Best practices",
+    "summary": "Use fmt to print: print and println are for the runtime of Go, and may leave the language.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "fmt writes most values that are not a text, a whole number or a bool in another way",
+    "examples": {
+      "wrong": "func main() {\n\tprintln(\"listening on\", addr)\n}",
+      "right": "func main() {\n\tfmt.Fprintln(os.Stderr, \"listening on\", addr)\n}",
+      "message": "println may leave the language; use fmt.Fprintln(os.Stderr, ...)",
+      "fix": "unsafe",
+      "fixed": false
+    },
+    "sameAs": [
+      "revive use-fmt-print"
+    ],
+    "similarTo": [
+      "forbidigo"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-fmt-print"
+  },
+  {
+    "id": 125,
+    "name": "use-string-patterns",
+    "group": "Best practices",
+    "summary": "Give some functions only texts that look as your team agreed.",
+    "presets": {},
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "patterns",
+        "summary": "A list of objects: \"in\" has the functions, \"pattern\" a regular expression that the text has to match, \"not\" one that it must not match, and \"message\" what to say of another text. The text is the first argument: fmt.Errorf[1] is about the second one, and mail.Send[0].Subject about a field.",
+        "example": [
+          {
+            "in": "errors.New, fmt.Errorf",
+            "pattern": "^[^A-Z]",
+            "message": "start with a small letter"
+          }
+        ],
+        "required": true
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "with": {
+        "patterns": [
+          {
+            "in": "slog.Info",
+            "pattern": "^[a-z.]+$"
+          }
+        ]
+      },
+      "wrong": "func add(id int) {\n\tslog.Info(\"New user!\", \"id\", id)\n}",
+      "right": "func add(id int) {\n\tslog.Info(\"user.created\", \"id\", id)\n}",
+      "message": "the text for \"slog.Info\" has to match ^[a-z.]+$"
+    },
+    "sameAs": [
+      "revive string-format"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-string-patterns"
   },
   {
     "id": 17,
@@ -328,6 +1182,9 @@
     "group": "Correctness",
     "summary": "Remove empty blocks, or write what they were meant to do.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
@@ -336,6 +1193,11 @@
       "severity": "warn"
     },
     "fixes": [],
+    "examples": {
+      "wrong": "func load() {\n\tif err := read(); err != nil {\n\t}\n}",
+      "right": "func load() {\n\tif err := read(); err != nil {\n\t\treport(err)\n\t}\n}",
+      "message": "empty block in function \"load\"; remove it or add a clarifying comment"
+    },
     "sameAs": [
       "revive empty-block"
     ],
@@ -347,6 +1209,10 @@
     "group": "Correctness",
     "summary": "Name results that share a type, so that callers can tell them apart.",
     "presets": {
+      "all": {
+        "severity": "error",
+        "max": 1
+      },
       "strict": {
         "severity": "error",
         "max": 1
@@ -356,11 +1222,18 @@
       "severity": "warn",
       "max": 1
     },
-    "setting": {
-      "key": "max",
-      "summary": "The most results of one type that can go without names."
-    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most results of one type that can go without names."
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "wrong": "func bounds() (int, int)",
+      "right": "func bounds() (low, high int)",
+      "message": "function \"bounds\" returns 2 unnamed values of type \"int\"; limit is 1"
+    },
     "sameAs": [
       "revive confusing-results"
     ],
@@ -375,6 +1248,9 @@
     "group": "Correctness",
     "summary": "Drop comparisons with true and false.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
@@ -387,6 +1263,13 @@
       "unsafe"
     ],
     "unsafe": "the operand may not be a plain bool",
+    "examples": {
+      "wrong": "func canStart(ready bool) bool {\n\treturn ready == true\n}",
+      "right": "func canStart(ready bool) bool {\n\treturn ready\n}",
+      "message": "simplify boolean literal expressions in function \"canStart\"",
+      "fix": "safe",
+      "fixed": true
+    },
     "sameAs": [
       "revive bool-literal-in-expr",
       "staticcheck S1002"
@@ -394,12 +1277,725 @@
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-bool-literal-compare"
   },
   {
+    "id": 36,
+    "name": "no-basic-context-keys",
+    "group": "Correctness",
+    "summary": "Give context keys a type of their own, so that no other package can use the same one.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func withUser(ctx context.Context, u User) context.Context {\n\treturn context.WithValue(ctx, \"user\", u)\n}",
+      "right": "type userKey struct{}\n\nfunc withUser(ctx context.Context, u User) context.Context {\n\treturn context.WithValue(ctx, userKey{}, u)\n}",
+      "message": "context key has type string, which other packages can use too; declare a type for it"
+    },
+    "sameAs": [
+      "revive context-keys-type",
+      "staticcheck SA1029"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-basic-context-keys"
+  },
+  {
+    "id": 37,
+    "name": "no-unreachable-code",
+    "group": "Correctness",
+    "summary": "Remove code that never runs, such as what comes after a return.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func load(path string) []byte {\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tpanic(err)\n\t\treturn nil\n\t}\n\n\treturn data\n}",
+      "right": "func load(path string) []byte {\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\n\treturn data\n}",
+      "message": "this code never runs, because of the call of panic above it"
+    },
+    "sameAs": [
+      "revive unreachable-code",
+      "govet unreachable"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-unreachable-code"
+  },
+  {
+    "id": 56,
+    "name": "no-exit-after-defer",
+    "group": "Correctness",
+    "summary": "Do not end the program in a function that has deferred something: it does not run.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func main() {\n\tf, err := os.Create(\"report.txt\")\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tdefer f.Close()\n\n\tif err := write(f); err != nil {\n\t\tlog.Fatal(err)\n\t}\n}",
+      "right": "func main() {\n\tif err := report(); err != nil {\n\t\tlog.Fatal(err)\n\t}\n}\n\nfunc report() error {\n\tf, err := os.Create(\"report.txt\")\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer f.Close()\n\n\treturn write(f)\n}",
+      "message": "log.Fatal ends the program, so what line 12 defers does not run"
+    },
+    "sameAs": [
+      "revive defer",
+      "gocritic exitAfterDefer"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-exit-after-defer"
+  },
+  {
+    "id": 57,
+    "name": "no-identical-branches",
+    "group": "Correctness",
+    "summary": "Do not write the same code in two branches of an if or a switch.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "With \"default\", the default of a switch can do the same as one of its cases.",
+        "example": [
+          "default"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "func price(member bool, amount int) int {\n\tif member {\n\t\treturn amount * 9 / 10\n\t} else {\n\t\treturn amount * 9 / 10\n\t}\n}",
+      "right": "func price(member bool, amount int) int {\n\tif member {\n\t\treturn amount * 9 / 10\n\t}\n\n\treturn amount\n}",
+      "message": "both branches do the same, so the condition decides nothing"
+    },
+    "sameAs": [
+      "revive identical-branches",
+      "revive identical-ifelseif-branches",
+      "revive identical-switch-branches",
+      "gocritic dupBranchBody"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-identical-branches"
+  },
+  {
+    "id": 58,
+    "name": "no-identical-conditions",
+    "group": "Correctness",
+    "summary": "Do not ask the same twice in a chain of else if, or in a switch.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func grade(score int) string {\n\tswitch {\n\tcase score > 90:\n\t\treturn \"A\"\n\tcase score > 90:\n\t\treturn \"B\"\n\t}\n\n\treturn \"C\"\n}",
+      "right": "func grade(score int) string {\n\tswitch {\n\tcase score > 90:\n\t\treturn \"A\"\n\tcase score > 80:\n\t\treturn \"B\"\n\t}\n\n\treturn \"C\"\n}",
+      "message": "line 5 asks the same, so this is never true here"
+    },
+    "sameAs": [
+      "revive identical-ifelseif-conditions",
+      "revive identical-switch-conditions",
+      "staticcheck SA4014",
+      "gocritic dupCase"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-identical-conditions"
+  },
+  {
+    "id": 59,
+    "name": "no-identical-operands",
+    "group": "Correctness",
+    "summary": "Do not give an operator the same on both sides.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func isInside(x, y, size int) bool {\n\treturn x < size && x < size\n}",
+      "right": "func isInside(x, y, size int) bool {\n\treturn x < size && y < size\n}",
+      "message": "&& has the same operand twice; one of them should be something else"
+    },
+    "sameAs": [
+      "revive constant-logical-expr",
+      "staticcheck SA4000",
+      "gocritic dupSubExpr"
+    ],
+    "similarTo": [
+      "govet bools"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-identical-operands"
+  },
+  {
+    "id": 60,
+    "name": "no-invalid-dates",
+    "group": "Correctness",
+    "summary": "Give time.Date numbers that a date can have: it makes another date of the others.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "var deadline = time.Date(2026, 11, 31, 0, 0, 0, 0, time.UTC)",
+      "right": "var deadline = time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC)",
+      "message": "there is no day 31 in November, so time.Date gives another date"
+    },
+    "sameAs": [
+      "revive time-date"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-invalid-dates"
+  },
+  {
+    "id": 61,
+    "name": "no-invalid-struct-tags",
+    "group": "Correctness",
+    "summary": "Write struct tags that the packages which read them understand: they ignore the others.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "The keys to leave alone, such as \"db\", and the options to accept, such as \"json:inline\".",
+        "example": [
+          "db",
+          "json:inline"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "type User struct {\n\tName  string `json:\"name\"`\n\tEmail string `json:\"email,omitemtpy\"`\n}",
+      "right": "type User struct {\n\tName  string `json:\"name\"`\n\tEmail string `json:\"email,omitempty\"`\n}",
+      "message": "json has no option \"omitemtpy\""
+    },
+    "sameAs": [
+      "revive struct-tag",
+      "govet structtag",
+      "staticcheck SA5008"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-invalid-struct-tags"
+  },
+  {
+    "id": 62,
+    "name": "no-recover-outside-defer",
+    "group": "Correctness",
+    "summary": "Call recover in a function that is deferred: it does nothing anywhere else.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func run(job func()) {\n\tdefer recover()\n\n\tjob()\n}",
+      "right": "func run(job func()) {\n\tdefer func() {\n\t\tif cause := recover(); cause != nil {\n\t\t\tlog.Println(\"job failed:\", cause)\n\t\t}\n\t}()\n\n\tjob()\n}",
+      "message": "recover runs too early here to stop a panic; defer a function that calls it"
+    },
+    "sameAs": [
+      "revive defer"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-recover-outside-defer"
+  },
+  {
+    "id": 63,
+    "name": "no-return-in-defer",
+    "group": "Correctness",
+    "summary": "Do not return a value from a deferred function: nothing gets it.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func save(f *os.File) error {\n\tdefer func() error {\n\t\treturn f.Close()\n\t}()\n\n\treturn write(f)\n}",
+      "right": "func save(f *os.File) (err error) {\n\tdefer func() {\n\t\terr = errors.Join(err, f.Close())\n\t}()\n\n\treturn write(f)\n}",
+      "message": "nothing gets what a deferred function returns; give it to a named result of the function around"
+    },
+    "sameAs": [
+      "revive defer"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-return-in-defer"
+  },
+  {
+    "id": 64,
+    "name": "no-unconditional-recursion",
+    "group": "Correctness",
+    "summary": "Do not write a function that calls itself every time that it runs: it never ends.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "type Celsius int\n\nfunc (c Celsius) String() string {\n\treturn c.String() + \"°C\"\n}",
+      "right": "type Celsius int\n\nfunc (c Celsius) String() string {\n\treturn strconv.Itoa(int(c)) + \"°C\"\n}",
+      "message": "String calls itself here every time that it runs, so it never ends"
+    },
+    "sameAs": [
+      "revive unconditional-recursion",
+      "staticcheck SA5007"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-unconditional-recursion"
+  },
+  {
+    "id": 65,
+    "name": "no-value-receiver-changes",
+    "group": "Correctness",
+    "summary": "Give a method that changes its receiver a pointer: any other receiver is a copy.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "type Counter struct{ total int }\n\nfunc (c Counter) Add(n int) {\n\tc.total += n\n}",
+      "right": "type Counter struct{ total int }\n\nfunc (c *Counter) Add(n int) {\n\tc.total += n\n}",
+      "message": "the receiver is a copy, and nothing reads this change of c.total; use a pointer receiver"
+    },
+    "sameAs": [
+      "revive modifies-value-receiver",
+      "staticcheck SA4005"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-value-receiver-changes"
+  },
+  {
+    "id": 66,
+    "name": "no-wrong-marshal-receiver",
+    "group": "Correctness",
+    "summary": "Give methods such as MarshalJSON a value receiver, and those such as UnmarshalJSON a pointer.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "type Level int\n\nfunc (l *Level) MarshalText() ([]byte, error) {\n\treturn []byte(names[*l]), nil\n}",
+      "right": "type Level int\n\nfunc (l Level) MarshalText() ([]byte, error) {\n\treturn []byte(names[l]), nil\n}",
+      "message": "MarshalText is only for pointers, so a value can be written without it; use a value receiver"
+    },
+    "sameAs": [
+      "revive marshal-receiver"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-wrong-marshal-receiver"
+  },
+  {
+    "id": 82,
+    "name": "no-redundant-bool-if",
+    "group": "Correctness",
+    "summary": "Use a condition as it is instead of an if that turns it into true or false.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "a condition with a bool type of its own needs a conversion, both x < y and x >= y are false with numbers that can be NaN, and a call in the condition may change the i of list[i]",
+    "examples": {
+      "wrong": "func isAdult(age int) bool {\n\tif age >= 18 {\n\t\treturn true\n\t}\n\n\treturn false\n}",
+      "right": "func isAdult(age int) bool {\n\treturn age >= 18\n}",
+      "message": "return the condition instead of choosing between true and false",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive unnecessary-if",
+      "staticcheck S1008"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-redundant-bool-if"
+  },
+  {
+    "id": 52,
+    "name": "no-atomic-assign",
+    "group": "Concurrency",
+    "summary": "Do not assign the result of a function of sync/atomic to the variable that it changes.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func hit(count *int64) {\n\t*count = atomic.AddInt64(count, 1)\n}",
+      "right": "func hit(count *int64) {\n\tatomic.AddInt64(count, 1)\n}",
+      "message": "atomic.AddInt64 changes *count already; the assignment is not atomic, and can undo what another goroutine does",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive atomic",
+      "govet atomic"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-atomic-assign"
+  },
+  {
+    "id": 53,
+    "name": "no-captured-results",
+    "group": "Concurrency",
+    "summary": "Do not share a named result with a goroutine that can run after the function returns.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func load() (data []byte, err error) {\n\tgo func() {\n\t\tdata, err = fetch()\n\t}()\n\n\treturn data, err\n}",
+      "right": "type answer struct {\n\tdata []byte\n\terr  error\n}\n\nfunc load() ([]byte, error) {\n\tanswers := make(chan answer, 1)\n\n\tgo func() {\n\t\tdata, err := fetch()\n\t\tanswers <- answer{data, err}\n\t}()\n\n\ta := <-answers\n\n\treturn a.data, a.err\n}",
+      "message": "the goroutine uses the result \"data\" of a function that can return before it ends; give it a variable of its own"
+    },
+    "sameAs": [
+      "revive datarace"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-captured-results"
+  },
+  {
+    "id": 54,
+    "name": "no-sync-by-value",
+    "group": "Concurrency",
+    "summary": "Pass a lock, and what has one, by pointer: a copy is another lock.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func work(wg sync.WaitGroup, job func()) {\n\tdefer wg.Done()\n\n\tjob()\n}",
+      "right": "func work(wg *sync.WaitGroup, job func()) {\n\tdefer wg.Done()\n\n\tjob()\n}",
+      "message": "a call copies the sync.WaitGroup in \"wg\"; use a pointer"
+    },
+    "sameAs": [
+      "revive waitgroup-by-value",
+      "govet copylocks"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-sync-by-value"
+  },
+  {
+    "id": 55,
+    "name": "no-waitgroup-go-misuse",
+    "group": "Concurrency",
+    "summary": "Do not call Done, or panic, in a function given to the Go method of a sync.WaitGroup.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func runAll(jobs []func()) {\n\tvar wg sync.WaitGroup\n\tfor _, job := range jobs {\n\t\twg.Go(func() {\n\t\t\tdefer wg.Done()\n\t\t\tjob()\n\t\t})\n\t}\n\n\twg.Wait()\n}",
+      "right": "func runAll(jobs []func()) {\n\tvar wg sync.WaitGroup\n\tfor _, job := range jobs {\n\t\twg.Go(job)\n\t}\n\n\twg.Wait()\n}",
+      "message": "wg.Go calls Done when the function ends, so this one is once too many"
+    },
+    "sameAs": [
+      "revive forbidden-call-in-wg-go"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-waitgroup-go-misuse"
+  },
+  {
+    "id": 98,
+    "name": "use-waitgroup-go",
+    "group": "Concurrency",
+    "summary": "Start a goroutine with the Go method of a sync.WaitGroup, which calls Add and Done itself.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func fetchAll(urls []string) {\n\tvar wg sync.WaitGroup\n\tfor _, url := range urls {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfetch(url)\n\t\t}()\n\t}\n\n\twg.Wait()\n}",
+      "right": "func fetchAll(urls []string) {\n\tvar wg sync.WaitGroup\n\tfor _, url := range urls {\n\t\twg.Go(func() {\n\t\t\tfetch(url)\n\t\t})\n\t}\n\n\twg.Wait()\n}",
+      "message": "use wg.Go, which calls wg.Add and wg.Done itself",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive use-waitgroup-go",
+      "modernize waitgroupgo"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-waitgroup-go"
+  },
+  {
+    "id": 73,
+    "name": "max-cognitive-complexity",
+    "group": "Complexity",
+    "summary": "Split functions with nested and mixed conditions, which are hard to follow.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "max": 7
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 7
+    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The highest number that a function can have. A loop, an if or a switch counts 1, and 1 more for each other one that it is in."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "func total(orders []Order) (sum int) {\n\tfor _, order := range orders {\n\t\tif order.Paid {\n\t\t\tif order.IsLocal || order.IsFree {\n\t\t\t\tsum += order.Price\n\t\t\t} else {\n\t\t\t\tsum += order.Price + shipping\n\t\t\t}\n\t\t}\n\t}\n\n\treturn sum\n}",
+      "right": "func total(orders []Order) (sum int) {\n\tfor _, order := range orders {\n\t\tif order.Paid {\n\t\t\tsum += cost(order)\n\t\t}\n\t}\n\n\treturn sum\n}\n\nfunc cost(order Order) int {\n\tif order.IsLocal || order.IsFree {\n\t\treturn order.Price\n\t}\n\n\treturn order.Price + shipping\n}",
+      "message": "function \"total\" has a cognitive complexity of 8; limit is 7"
+    },
+    "sameAs": [
+      "revive cognitive-complexity",
+      "gocognit"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-cognitive-complexity"
+  },
+  {
+    "id": 74,
+    "name": "max-cyclomatic-complexity",
+    "group": "Complexity",
+    "summary": "Split functions with many paths, since each one needs a test.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "max": 10
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 10
+    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most paths that a function can have: 1, and 1 more for each if, loop, case, && and ||."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "with": {
+        "max": 3
+      },
+      "wrong": "func status(code int) string {\n\tswitch code {\n\tcase 200:\n\t\treturn \"ok\"\n\tcase 404:\n\t\treturn \"not found\"\n\tcase 500:\n\t\treturn \"server error\"\n\t}\n\n\treturn \"unknown\"\n}",
+      "right": "var statuses = map[int]string{\n\t200: \"ok\",\n\t404: \"not found\",\n\t500: \"server error\",\n}\n\nfunc status(code int) string {\n\tif text, ok := statuses[code]; ok {\n\t\treturn text\n\t}\n\n\treturn \"unknown\"\n}",
+      "message": "function \"status\" has a cyclomatic complexity of 4; limit is 3"
+    },
+    "sameAs": [
+      "revive cyclomatic",
+      "gocyclo",
+      "cyclop"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-cyclomatic-complexity"
+  },
+  {
+    "id": 79,
+    "name": "max-exported-structs",
+    "group": "Complexity",
+    "summary": "Split files with many exported structs by what these are about.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "max": 5
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 5
+    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most exported structs that a file can have."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "with": {
+        "max": 2
+      },
+      "wrong": "package shop\n\ntype Order struct{ Items []Item }\n\ntype Item struct{ Price int }\n\ntype Invoice struct{ Total int }",
+      "right": "package shop\n\ntype Order struct{ Items []Item }\n\ntype Item struct{ Price int }",
+      "message": "file has 3 exported structs; limit is 2"
+    },
+    "sameAs": [
+      "revive max-public-structs"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-exported-structs"
+  },
+  {
+    "id": 78,
+    "name": "max-file-lines",
+    "group": "Complexity",
+    "summary": "Split long files by what their parts are about.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "max": 500
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 500
+    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most lines that a file can have."
+      },
+      {
+        "key": "skip",
+        "summary": "What does not count: \"comments\" for the lines with only a comment, and \"blank-lines\".",
+        "example": [
+          "comments",
+          "blank-lines"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "with": {
+        "max": 6
+      },
+      "wrong": "package shop\n\ntype Order struct{ Items []Item }\n\nfunc (o Order) Total() int { return sum(o.Items) }\n\ntype Item struct{ Price int }\n\nfunc (i Item) IsFree() bool { return i.Price == 0 }",
+      "right": "package shop\n\ntype Order struct{ Items []Item }\n\nfunc (o Order) Total() int { return sum(o.Items) }",
+      "message": "file has 9 lines; limit is 6"
+    },
+    "sameAs": [
+      "revive file-length-limit"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-file-lines"
+  },
+  {
     "id": 20,
     "name": "max-func-lines",
     "group": "Complexity",
     "summary": "Split long functions into steps with clear names.",
     "presets": {
-      "strict": {
+      "all": {
         "severity": "error",
         "max": 40
       }
@@ -408,11 +2004,29 @@
       "severity": "warn",
       "max": 40
     },
-    "setting": {
-      "key": "max",
-      "summary": "The most lines that a function can have."
-    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most lines that a function can have."
+      },
+      {
+        "key": "skip",
+        "summary": "The lines that do not count: those that only have \"comments\", and \"blank-lines\".",
+        "example": [
+          "comments",
+          "blank-lines"
+        ]
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "with": {
+        "max": 4
+      },
+      "wrong": "func greet(name string) {\n\tname = strings.TrimSpace(name)\n\ttext := \"hello \" + name\n\tsend(text)\n\tlog(text)\n}",
+      "right": "func greet(name string) {\n\ttext := greeting(name)\n\tdeliver(text)\n}\n\nfunc greeting(name string) string {\n\treturn \"hello \" + strings.TrimSpace(name)\n}",
+      "message": "function \"greet\" has 6 lines; limit is 4"
+    },
     "sameAs": [
       "revive function-length",
       "funlen"
@@ -420,25 +2034,84 @@
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-func-lines"
   },
   {
+    "id": 75,
+    "name": "max-func-statements",
+    "group": "Complexity",
+    "summary": "Split functions that do many things into steps with clear names.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "max": 50
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 50
+    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most statements that a function can have."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "with": {
+        "max": 4
+      },
+      "wrong": "func signUp(user User) error {\n\tuser.Name = strings.TrimSpace(user.Name)\n\tuser.Email = strings.ToLower(user.Email)\n\tuser.Created = time.Now()\n\n\tif err := save(user); err != nil {\n\t\treturn err\n\t}\n\n\treturn welcome(user)\n}",
+      "right": "func signUp(user User) error {\n\tif err := save(clean(user)); err != nil {\n\t\treturn err\n\t}\n\n\treturn welcome(user)\n}\n\nfunc clean(user User) User {\n\tuser.Name = strings.TrimSpace(user.Name)\n\tuser.Email = strings.ToLower(user.Email)\n\tuser.Created = time.Now()\n\n\treturn user\n}",
+      "message": "function \"signUp\" has 6 statements; limit is 4"
+    },
+    "sameAs": [
+      "revive function-length",
+      "funlen"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-func-statements"
+  },
+  {
     "id": 21,
     "name": "max-line-length",
     "group": "Complexity",
     "summary": "Wrap long lines, so that they fit in reviews and split panes.",
     "presets": {
-      "strict": {
+      "all": {
         "severity": "error",
-        "max": 80
+        "max": 80,
+        "tabWidth": 1
       }
     },
     "default": {
       "severity": "warn",
-      "max": 80
+      "max": 80,
+      "tabWidth": 1
     },
-    "setting": {
-      "key": "max",
-      "summary": "The most characters that a line can have."
-    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most characters that a line can have."
+      },
+      {
+        "key": "tabWidth",
+        "summary": "How many characters a tab counts as."
+      },
+      {
+        "key": "allow",
+        "summary": "Regular expressions for the lines that can be longer, besides imports, directives and comments with a URL that fits in no line.",
+        "example": [
+          "https?://"
+        ]
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "with": {
+        "max": 40
+      },
+      "wrong": "func send(ctx context.Context, to, subject string) error",
+      "right": "func send(\n\tctx context.Context,\n\tto, subject string,\n) error",
+      "message": "line has 56 characters; limit is 40"
+    },
     "sameAs": [
       "revive line-length-limit",
       "lll"
@@ -446,11 +2119,117 @@
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-line-length"
   },
   {
+    "id": 76,
+    "name": "max-nesting",
+    "group": "Complexity",
+    "summary": "Return early, or move code to a function, instead of nesting control flow deeply.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "max": 5
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 5
+    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most levels of if, for, switch and select in a function."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "with": {
+        "max": 3
+      },
+      "wrong": "func unread(boxes []Box) (count int) {\n\tfor _, box := range boxes {\n\t\tif box.IsOpen {\n\t\t\tfor _, mail := range box.Mails {\n\t\t\t\tif !mail.IsRead {\n\t\t\t\t\tcount++\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\treturn count\n}",
+      "right": "func unread(boxes []Box) (count int) {\n\tfor _, box := range boxes {\n\t\tif !box.IsOpen {\n\t\t\tcontinue\n\t\t}\n\n\t\tfor _, mail := range box.Mails {\n\t\t\tif !mail.IsRead {\n\t\t\t\tcount++\n\t\t\t}\n\t\t}\n\t}\n\n\treturn count\n}",
+      "message": "control flow is nested too deeply; limit is 3, so return early or move this to a function"
+    },
+    "sameAs": [
+      "revive max-control-nesting"
+    ],
+    "similarTo": [
+      "nestif"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-nesting"
+  },
+  {
+    "id": 77,
+    "name": "max-results",
+    "group": "Complexity",
+    "summary": "Return a struct when a function has many results.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "max": 3
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "max": 3
+    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most results that a function can have."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "func find(id int) (name, email string, age int, err error)",
+      "right": "type User struct {\n\tName, Email string\n\tAge         int\n}\n\nfunc find(id int) (User, error)",
+      "message": "function \"find\" has 4 results; limit is 3"
+    },
+    "sameAs": [
+      "revive function-result-limit",
+      "gocritic tooManyResultsChecker"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/max-results"
+  },
+  {
+    "id": 80,
+    "name": "min-comment-density",
+    "group": "Complexity",
+    "summary": "Write comments in files that have few of them.",
+    "presets": {},
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "min",
+        "summary": "The lowest percentage of the lines of a file that have a comment. Blank lines do not count.",
+        "example": 10,
+        "required": true
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "with": {
+        "min": 10
+      },
+      "wrong": "package shop\n\nfunc discount(order Order) int {\n\tif order.Age > 365 {\n\t\treturn 20\n\t}\n\n\treturn 0\n}",
+      "right": "package shop\n\n// discount returns the percentage to take off the price.\n// Only orders of more than a year ago have one.\nfunc discount(order Order) int {\n\tif order.Age > 365 {\n\t\treturn 20\n\t}\n\n\treturn 0\n}",
+      "message": "comment density is 0 percent; at least 10 expected"
+    },
+    "sameAs": [
+      "revive comments-density"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/min-comment-density"
+  },
+  {
     "id": 24,
     "name": "max-receiver-name-length",
     "group": "Naming",
     "summary": "Use short receiver names, as is usual in Go.",
     "presets": {
+      "all": {
+        "severity": "error",
+        "max": 1
+      },
       "strict": {
         "severity": "error",
         "max": 1
@@ -460,11 +2239,18 @@
       "severity": "warn",
       "max": 1
     },
-    "setting": {
-      "key": "max",
-      "summary": "The most characters that a receiver name can have."
-    },
+    "settings": [
+      {
+        "key": "max",
+        "summary": "The most characters that a receiver name can have."
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "wrong": "func (client *Client) Close() error",
+      "right": "func (c *Client) Close() error",
+      "message": "receiver name \"client\" in method \"Close\" exceeds the configured limit of 1 characters"
+    },
     "sameAs": [
       "revive receiver-naming"
     ],
@@ -476,7 +2262,7 @@
     "group": "Naming",
     "summary": "Use exported names that match a pattern.",
     "presets": {
-      "strict": {
+      "all": {
         "severity": "error",
         "pattern": "^[A-Z][A-Za-z0-9]*$"
       }
@@ -485,11 +2271,18 @@
       "severity": "warn",
       "pattern": "^[A-Z][A-Za-z0-9]*$"
     },
-    "setting": {
-      "key": "pattern",
-      "summary": "The regular expression that each name must match."
-    },
+    "settings": [
+      {
+        "key": "pattern",
+        "summary": "The regular expression that each name must match."
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "wrong": "type User_ID int",
+      "right": "type UserID int",
+      "message": "exported type \"User_ID\" does not match the configured naming pattern"
+    },
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-exported-name-pattern"
   },
   {
@@ -498,6 +2291,10 @@
     "group": "Naming",
     "summary": "Use import aliases that match a pattern.",
     "presets": {
+      "all": {
+        "severity": "error",
+        "pattern": "^[a-z][a-z0-9]*$"
+      },
       "strict": {
         "severity": "error",
         "pattern": "^[a-z][a-z0-9]*$"
@@ -507,22 +2304,107 @@
       "severity": "warn",
       "pattern": "^[a-z][a-z0-9]*$"
     },
-    "setting": {
-      "key": "pattern",
-      "summary": "The regular expression that each alias must match."
-    },
+    "settings": [
+      {
+        "key": "pattern",
+        "summary": "The regular expression that each alias must match."
+      },
+      {
+        "key": "deny",
+        "summary": "Regular expressions that no alias can match.",
+        "example": [
+          "^v[0-9]+$"
+        ]
+      }
+    ],
     "fixes": [],
+    "examples": {
+      "wrong": "import apiClient \"example.com/api/client\"",
+      "right": "import apiclient \"example.com/api/client\"",
+      "message": "import alias \"apiClient\" for package \"example.com/api/client\" does not match the configured naming rule"
+    },
     "sameAs": [
       "revive import-alias-naming"
     ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-import-alias-pattern"
   },
   {
-    "id": 27,
-    "name": "use-inc-dec",
-    "group": "Style",
-    "summary": "Use ++ and -- to change a value by one.",
+    "id": 38,
+    "name": "no-builtin-shadowing",
+    "group": "Naming",
+    "summary": "Keep the names of the language, such as len and error, for what they are.",
     "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "Names that other things can have.",
+        "example": [
+          "max",
+          "min"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "func cut(text string, len int) string {\n\treturn text[:len]\n}",
+      "right": "func cut(text string, length int) string {\n\treturn text[:length]\n}",
+      "message": "\"len\" hides the predeclared function of the same name"
+    },
+    "sameAs": [
+      "revive redefines-builtin-id",
+      "predeclared",
+      "gocritic builtinShadow",
+      "gocritic builtinShadowDecl"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-builtin-shadowing"
+  },
+  {
+    "id": 39,
+    "name": "no-duration-unit-suffix",
+    "group": "Naming",
+    "summary": "Leave units of time out of the name of a time.Duration, which is the same in all of them.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "const timeoutSecs = 5 * time.Second",
+      "right": "const timeout = 5 * time.Second",
+      "message": "\"timeoutSecs\" is a time.Duration, which has no unit; drop \"Secs\" from its name"
+    },
+    "sameAs": [
+      "revive time-naming",
+      "staticcheck ST1011"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-duration-unit-suffix"
+  },
+  {
+    "id": 40,
+    "name": "no-generic-receiver-names",
+    "group": "Naming",
+    "summary": "Name a receiver after its type, not this or self, and leave it out when the method does not use it.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
@@ -533,10 +2415,1542 @@
     "fixes": [
       "safe"
     ],
+    "examples": {
+      "wrong": "func (this *Client) Close() error",
+      "right": "func (c *Client) Close() error",
+      "message": "receiver name \"this\" says nothing of its type; use a letter or two of \"Client\""
+    },
+    "sameAs": [
+      "revive receiver-naming",
+      "staticcheck ST1006"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-generic-receiver-names"
+  },
+  {
+    "id": 41,
+    "name": "no-repeated-package-name",
+    "group": "Naming",
+    "summary": "Leave the name of the package out of what it exports, since callers write it anyway.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "package user\n\ntype UserStore struct{ path string }",
+      "right": "package user\n\ntype Store struct{ path string }",
+      "message": "other packages will write user.UserStore, which repeats itself; call it \"Store\""
+    },
+    "sameAs": [
+      "revive exported"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-repeated-package-name"
+  },
+  {
+    "id": 42,
+    "name": "use-consistent-receiver-names",
+    "group": "Naming",
+    "summary": "Give the receiver the same name in all the methods of a type.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func (c *Client) Open() error\n\nfunc (cl *Client) Close() error",
+      "right": "func (c *Client) Open() error\n\nfunc (c *Client) Close() error",
+      "message": "receiver name \"cl\" should be \"c\", as in the other methods of its type"
+    },
+    "sameAs": [
+      "revive receiver-naming",
+      "staticcheck ST1016"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-consistent-receiver-names"
+  },
+  {
+    "id": 43,
+    "name": "use-error-naming",
+    "group": "Naming",
+    "summary": "Start the names of error variables with Err, or with err when only the package uses them.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "var NotFound = errors.New(\"not found\")",
+      "right": "var ErrNotFound = errors.New(\"not found\")",
+      "message": "error \"NotFound\" should have a name such as \"ErrNotFound\""
+    },
+    "sameAs": [
+      "revive error-naming",
+      "staticcheck ST1012",
+      "errname"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-error-naming"
+  },
+  {
+    "id": 44,
+    "name": "use-go-naming",
+    "group": "Naming",
+    "summary": "Write names in camel case, as Go does, and not with underscores.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "Regular expressions for the names that can stay as they are.",
+        "example": [
+          "^[A-Z][A-Z0-9_]*$"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "const MAX_RETRIES = 3",
+      "right": "const MaxRetries = 3",
+      "message": "name \"MAX_RETRIES\" should be \"MaxRetries\""
+    },
+    "sameAs": [
+      "revive var-naming",
+      "staticcheck ST1003"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-go-naming"
+  },
+  {
+    "id": 45,
+    "name": "use-initialisms",
+    "group": "Naming",
+    "summary": "Write initialisms such as ID and URL in one case, as the standard library does.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "The usual initialisms that can be in any case.",
+        "example": [
+          "ID"
+        ]
+      },
+      {
+        "key": "words",
+        "summary": "More initialisms, besides the usual ones.",
+        "example": [
+          "GRPC"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "func userUrl(userId int) string",
+      "right": "func userURL(userID int) string",
+      "message": "name \"userUrl\" should be \"userURL\""
+    },
+    "sameAs": [
+      "revive var-naming",
+      "staticcheck ST1003"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-initialisms"
+  },
+  {
+    "id": 102,
+    "name": "no-confusing-names",
+    "group": "Naming",
+    "summary": "Give functions, methods and fields names that differ in more than capital letters.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func readURL(path string) error\n\nfunc readUrl(path string) error",
+      "right": "func readURL(path string) error\n\nfunc readLocalURL(path string) error",
+      "message": "\"readUrl\" and \"readURL\" differ only in capital letters; give one of them another name"
+    },
+    "sameAs": [
+      "revive confusing-naming"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-confusing-names"
+  },
+  {
+    "id": 103,
+    "name": "no-import-shadowing",
+    "group": "Naming",
+    "summary": "Give a variable another name than a package that the file imports, which it would hide.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "import \"net/url\"\n\nfunc host(url *url.URL) string { return url.Host }",
+      "right": "import \"net/url\"\n\nfunc host(u *url.URL) string { return u.Host }",
+      "message": "\"url\" hides the import of \"net/url\"; use another name"
+    },
+    "sameAs": [
+      "revive import-shadowing",
+      "gocritic importShadow"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-import-shadowing"
+  },
+  {
+    "id": 104,
+    "name": "no-std-package-names",
+    "group": "Naming",
+    "summary": "Give a package another name than those of the standard library, so that a file can use both.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "kinds": [
+          "common"
+        ]
+      },
+      "strict": {
+        "severity": "error",
+        "kinds": [
+          "common"
+        ]
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "kinds": [
+        "common"
+      ]
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "Names of the standard library that a package can have.",
+        "example": [
+          "errors"
+        ]
+      },
+      {
+        "key": "kinds",
+        "summary": "The packages that count: those that most programs use, and the other ones."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "package http\n\ntype Client struct{ retries int }",
+      "right": "package httpclient\n\ntype Client struct{ retries int }",
+      "message": "package name \"http\" is that of \"net/http\" in the standard library; use another one"
+    },
+    "sameAs": [
+      "revive package-naming"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-std-package-names"
+  },
+  {
+    "id": 105,
+    "name": "no-vague-package-names",
+    "group": "Naming",
+    "summary": "Name a package after what it is for, and not util or common.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "Names that a package can have.",
+        "example": [
+          "api",
+          "types"
+        ]
+      },
+      {
+        "key": "words",
+        "summary": "More names that say nothing, besides the usual ones.",
+        "example": [
+          "lib"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "package utils\n\nfunc ParseSize(text string) (bytes int64, err error)",
+      "right": "package filesize\n\nfunc Parse(text string) (bytes int64, err error)",
+      "message": "package name \"utils\" says nothing of what the package is for; name it after that"
+    },
+    "sameAs": [
+      "revive package-naming"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-vague-package-names"
+  },
+  {
+    "id": 106,
+    "name": "use-epoch-unit-suffix",
+    "group": "Naming",
+    "summary": "End the name of a Unix time with its unit, since the number does not say which one it is in.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "var started = time.Now().UnixMilli()",
+      "right": "var startedMs = time.Now().UnixMilli()",
+      "message": "\"started\" is in milliseconds; say so in its name, such as \"startedMs\""
+    },
+    "sameAs": [
+      "revive epoch-naming"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-epoch-unit-suffix"
+  },
+  {
+    "id": 107,
+    "name": "use-file-name-pattern",
+    "group": "Naming",
+    "summary": "Use file names that match a pattern.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*\\.go$"
+      },
+      "strict": {
+        "severity": "error",
+        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*\\.go$"
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*\\.go$"
+    },
+    "settings": [
+      {
+        "key": "pattern",
+        "summary": "The regular expression that the name of each file must match."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "// user store.go\npackage store",
+      "right": "// user_store.go\npackage store",
+      "message": "file name \"user store.go\" does not match the configured naming pattern"
+    },
+    "sameAs": [
+      "revive filename-format"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-file-name-pattern"
+  },
+  {
+    "id": 108,
+    "name": "use-lowercase-locals",
+    "group": "Naming",
+    "summary": "Start the names of parameters, results and local variables with a lower-case letter.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func greet(Name string) string { return \"Hello, \" + Name }",
+      "right": "func greet(name string) string { return \"Hello, \" + name }",
+      "message": "\"Name\" is only known in its function; start its name in lower case, as \"name\""
+    },
+    "sameAs": [
+      "revive unexported-naming",
+      "gocritic captLocal"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-lowercase-locals"
+  },
+  {
+    "id": 109,
+    "name": "use-matching-package-name",
+    "group": "Naming",
+    "summary": "Give a package the name of its folder, which is what people see when they import it.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "Folders whose packages can have any name.",
+        "example": [
+          "gen"
+        ]
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "// storage/store.go\npackage store",
+      "right": "// storage/store.go\npackage storage",
+      "message": "package \"store\" is in the folder \"storage\"; give both the same name"
+    },
+    "sameAs": [
+      "revive package-directory-mismatch"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-matching-package-name"
+  },
+  {
+    "id": 110,
+    "name": "use-package-name-format",
+    "group": "Naming",
+    "summary": "Write the name of a package in lower case and without underscores.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "pattern": "^[^A-Z_]+$"
+      },
+      "strict": {
+        "severity": "error",
+        "pattern": "^[^A-Z_]+$"
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "pattern": "^[^A-Z_]+$"
+    },
+    "settings": [
+      {
+        "key": "pattern",
+        "summary": "The regular expression that the name of each package must match."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "package user_store",
+      "right": "package userstore",
+      "message": "package name \"user_store\" should have no capital letters or underscores; use \"userstore\""
+    },
+    "sameAs": [
+      "revive package-naming",
+      "staticcheck ST1003"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-package-name-format"
+  },
+  {
+    "id": 124,
+    "name": "no-restricted-characters",
+    "group": "Naming",
+    "summary": "Write names without the characters that your team agreed to avoid.",
+    "presets": {},
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "characters",
+        "summary": "The characters that no name can have. A text of several is for names with all of them in a row.",
+        "example": [
+          "ß",
+          "é"
+        ],
+        "required": true
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "with": {
+        "characters": [
+          "ß"
+        ]
+      },
+      "wrong": "const straße = \"Main Street\"",
+      "right": "const street = \"Main Street\"",
+      "message": "name \"straße\" has \"ß\", which is not allowed; use another name"
+    },
+    "sameAs": [
+      "revive banned-characters"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-restricted-characters"
+  },
+  {
+    "id": 46,
+    "name": "use-doc-comment-format",
+    "group": "Comments",
+    "summary": "Start the comment on an exported name with that name, so that go doc and searches read well.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "kinds": [
+          "types",
+          "functions",
+          "methods",
+          "constants",
+          "variables"
+        ]
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "kinds": [
+        "types",
+        "functions",
+        "methods",
+        "constants",
+        "variables"
+      ]
+    },
+    "settings": [
+      {
+        "key": "kinds",
+        "summary": "The kinds of names whose comments it checks."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "// Gives the length of the longest word.\nfunc Longest(words []string) int",
+      "right": "// Longest returns the length of the longest word.\nfunc Longest(words []string) int",
+      "message": "comment on exported function \"Longest\" should start with its name"
+    },
+    "sameAs": [
+      "revive exported",
+      "staticcheck ST1020",
+      "staticcheck ST1021",
+      "staticcheck ST1022"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-doc-comment-format"
+  },
+  {
+    "id": 47,
+    "name": "use-exported-comments",
+    "group": "Comments",
+    "summary": "Say what each exported name is for in a comment.",
+    "presets": {
+      "all": {
+        "severity": "error",
+        "kinds": [
+          "types",
+          "functions",
+          "methods",
+          "constants",
+          "variables"
+        ]
+      }
+    },
+    "default": {
+      "severity": "warn",
+      "kinds": [
+        "types",
+        "functions",
+        "methods",
+        "constants",
+        "variables"
+      ]
+    },
+    "settings": [
+      {
+        "key": "kinds",
+        "summary": "The kinds of names that need a comment."
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "wrong": "func Longest(words []string) int",
+      "right": "// Longest returns the length of the longest word.\nfunc Longest(words []string) int",
+      "message": "exported function \"Longest\" has no comment; say what it is for"
+    },
+    "sameAs": [
+      "revive exported"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-exported-comments"
+  },
+  {
+    "id": 48,
+    "name": "use-package-comments",
+    "group": "Comments",
+    "summary": "Say what a package is for in a comment on its package clause, in one of its files.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "package words\n\nfunc longest(words []string) int",
+      "right": "// Package words measures words.\npackage words\n\nfunc longest(words []string) int",
+      "message": "package words has no comment; say what it is for"
+    },
+    "sameAs": [
+      "revive package-comments",
+      "staticcheck ST1000"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-package-comments"
+  },
+  {
+    "id": 111,
+    "name": "use-comment-spacing",
+    "group": "Comments",
+    "summary": "Put a space between the // of a comment and its text.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "allow",
+        "summary": "Starts of comments that need no space, besides those of tools.",
+        "example": [
+          "mytool"
+        ]
+      }
+    ],
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "const retries = 3 //the first request can time out",
+      "right": "const retries = 3 // the first request can time out",
+      "message": "comment has no space after //; add one",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive comment-spacings",
+      "gocritic commentFormatting"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-comment-spacing"
+  },
+  {
+    "id": 112,
+    "name": "use-file-header",
+    "group": "Comments",
+    "summary": "Start each file with the same comment, such as a copyright.",
+    "presets": {},
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "pattern",
+        "summary": "The regular expression for the text above the package clause, where ^ and $ are the ends of a line.",
+        "example": "^// Copyright \\d+ Acme$",
+        "required": true
+      }
+    ],
+    "fixes": [],
+    "examples": {
+      "with": {
+        "pattern": "^// Copyright \\d+ Acme$"
+      },
+      "wrong": "package store",
+      "right": "// Copyright 2026 Acme\n\npackage store",
+      "message": "file does not start with the configured header; add it"
+    },
+    "sameAs": [
+      "revive file-header",
+      "goheader"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-file-header"
+  },
+  {
+    "id": 27,
+    "name": "use-inc-dec",
+    "group": "Style",
+    "summary": "Use ++ and -- to change a value by one.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func count(words []string) (n int) {\n\tfor range words {\n\t\tn += 1\n\t}\n\n\treturn n\n}",
+      "right": "func count(words []string) (n int) {\n\tfor range words {\n\t\tn++\n\t}\n\n\treturn n\n}",
+      "message": "use ++ or -- instead of += 1 or -= 1 for \"n\" in function \"count\"",
+      "fix": "safe",
+      "fixed": true
+    },
     "sameAs": [
       "revive increment-decrement"
     ],
     "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-inc-dec"
+  },
+  {
+    "id": 49,
+    "name": "no-blank-range-value",
+    "group": "Style",
+    "summary": "Leave _ out of a range that does not use the value.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func show(names []string) {\n\tfor i, _ := range names {\n\t\tfmt.Println(i)\n\t}\n}",
+      "right": "func show(names []string) {\n\tfor i := range names {\n\t\tfmt.Println(i)\n\t}\n}",
+      "message": "leave _ out of the range; the loop does the same without it",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive range",
+      "staticcheck S1005"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-blank-range-value"
+  },
+  {
+    "id": 50,
+    "name": "no-redundant-var-declarations",
+    "group": "Style",
+    "summary": "Leave out the zero value of a variable, and a type that its value has already.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "var retries int = 0",
+      "right": "var retries int",
+      "message": "declaration of \"retries\" sets the zero value; drop \"= 0\"",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive var-declaration",
+      "staticcheck ST1023",
+      "staticcheck QF1011"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-redundant-var-declarations"
+  },
+  {
+    "id": 51,
+    "name": "no-superfluous-else",
+    "group": "Style",
+    "summary": "Drop an else after a block that always leaves, to keep the usual path at the left.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "keepScope",
+        "summary": "Allow an else when the code after it would see the variables that it, or its if, declares.",
+        "example": true
+      }
+    ],
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func sign(n int) int {\n\tif n < 0 {\n\t\treturn -1\n\t} else {\n\t\treturn 1\n\t}\n}",
+      "right": "func sign(n int) int {\n\tif n < 0 {\n\t\treturn -1\n\t}\n\n\treturn 1\n}",
+      "message": "the if block ends with a return, so drop this else and outdent its code",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive superfluous-else",
+      "revive indent-error-flow"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-superfluous-else"
+  },
+  {
+    "id": 84,
+    "name": "no-single-case-switch",
+    "group": "Style",
+    "summary": "Use an if instead of a switch with one case.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func skip(t *testing.T) {\n\tswitch runtime.GOOS {\n\tcase \"windows\":\n\t\tt.Skip(\"needs a terminal\")\n\t}\n}",
+      "right": "func skip(t *testing.T) {\n\tif runtime.GOOS == \"windows\" {\n\t\tt.Skip(\"needs a terminal\")\n\t}\n}",
+      "message": "this switch has only one case, so use an if instead",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive unnecessary-stmt",
+      "gocritic singleCaseSwitch"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-single-case-switch"
+  },
+  {
+    "id": 85,
+    "name": "no-useless-break",
+    "group": "Style",
+    "summary": "Leave out a break at the end of a case: a case ends there anyway.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "a break in a switch in a loop may have been meant for the loop, which it does not end",
+    "examples": {
+      "wrong": "func unit(size int) string {\n\tname := \"B\"\n\n\tswitch {\n\tcase size >= 1<<20:\n\t\tname = \"MB\"\n\t\tbreak\n\tcase size >= 1<<10:\n\t\tname = \"KB\"\n\t}\n\n\treturn name\n}",
+      "right": "func unit(size int) string {\n\tname := \"B\"\n\n\tswitch {\n\tcase size >= 1<<20:\n\t\tname = \"MB\"\n\tcase size >= 1<<10:\n\t\tname = \"KB\"\n\t}\n\n\treturn name\n}",
+      "message": "the case ends here anyway, so drop this break",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive useless-break",
+      "revive unnecessary-stmt",
+      "staticcheck S1023",
+      "staticcheck SA4011"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-useless-break"
+  },
+  {
+    "id": 86,
+    "name": "no-useless-fallthrough",
+    "group": "Style",
+    "summary": "List the values of a case that only falls through in the next one.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func isWeekend(day time.Weekday) bool {\n\tswitch day {\n\tcase time.Saturday:\n\t\tfallthrough\n\tcase time.Sunday:\n\t\treturn true\n\t}\n\n\treturn false\n}",
+      "right": "func isWeekend(day time.Weekday) bool {\n\tswitch day {\n\tcase time.Saturday, time.Sunday:\n\t\treturn true\n\t}\n\n\treturn false\n}",
+      "message": "this case only falls through, so list its values in the next one instead",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive useless-fallthrough"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-useless-fallthrough"
+  },
+  {
+    "id": 87,
+    "name": "no-useless-return",
+    "group": "Style",
+    "summary": "Leave out a return at the end of a function without results: it ends there anyway.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func greet(name string) {\n\tfmt.Println(\"Hello,\", name)\n\treturn\n}",
+      "right": "func greet(name string) {\n\tfmt.Println(\"Hello,\", name)\n}",
+      "message": "the function ends here anyway, so drop this return",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive unnecessary-stmt",
+      "staticcheck S1023"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-useless-return"
+  },
+  {
+    "id": 89,
+    "name": "use-default-last",
+    "group": "Style",
+    "summary": "Put the default of a switch after its cases, where readers look for it.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func plural(n int) string {\n\tswitch n {\n\tdefault:\n\t\treturn \"files\"\n\tcase 1:\n\t\treturn \"file\"\n\t}\n}",
+      "right": "func plural(n int) string {\n\tswitch n {\n\tcase 1:\n\t\treturn \"file\"\n\tdefault:\n\t\treturn \"files\"\n\t}\n}",
+      "message": "move this default after the last case: it runs when no case matches, wherever it stands",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive enforce-switch-style"
+    ],
+    "similarTo": [
+      "gocritic defaultCaseOrder"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-default-last"
+  },
+  {
+    "id": 90,
+    "name": "use-early-return",
+    "group": "Style",
+    "summary": "Leave early when a condition does not hold, to keep the usual path at the left.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "keepScope",
+        "summary": "Allow an else when the code after it would see the variables that the if declares.",
+        "example": true
+      },
+      {
+        "key": "max",
+        "summary": "The most lines of an if without an else that ends a function or a loop. Without it, any number.",
+        "example": 5
+      }
+    ],
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "with numbers that can be NaN, both x < y and x >= y are false",
+    "examples": {
+      "wrong": "func remove(files map[string]int, name string) error {\n\tif files[name] > 0 {\n\t\tfiles[name]--\n\t} else {\n\t\treturn fmt.Errorf(\"no file %s\", name)\n\t}\n\n\treturn nil\n}",
+      "right": "func remove(files map[string]int, name string) error {\n\tif files[name] <= 0 {\n\t\treturn fmt.Errorf(\"no file %s\", name)\n\t}\n\n\tfiles[name]--\n\n\treturn nil\n}",
+      "message": "the else ends with a return, so turn the condition around to leave early, and outdent this block",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive early-return"
+    ],
+    "similarTo": [
+      "gocritic nestingReduce"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-early-return"
+  },
+  {
+    "id": 91,
+    "name": "use-switch-default",
+    "group": "Style",
+    "summary": "Say with a default what a switch does when no case matches.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func apply(mode string, c *Config) {\n\tswitch mode {\n\tcase \"fast\":\n\t\tc.Workers = 16\n\tcase \"slow\":\n\t\tc.Workers = 1\n\t}\n}",
+      "right": "func apply(mode string, c *Config) error {\n\tswitch mode {\n\tcase \"fast\":\n\t\tc.Workers = 16\n\tcase \"slow\":\n\t\tc.Workers = 1\n\tdefault:\n\t\treturn fmt.Errorf(\"unknown mode %q\", mode)\n\t}\n\n\treturn nil\n}",
+      "message": "this switch does not say what happens when no case matches; add a default"
+    },
+    "sameAs": [
+      "revive enforce-switch-style"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-switch-default"
+  },
+  {
+    "id": 92,
+    "name": "use-any",
+    "group": "Style",
+    "summary": "Write any, the short name of interface{}.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "type Event struct {\n\tName string\n\tData map[string]interface{}\n}",
+      "right": "type Event struct {\n\tName string\n\tData map[string]any\n}",
+      "message": "use any instead of interface{}",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive use-any",
+      "modernize any"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-any"
+  },
+  {
+    "id": 95,
+    "name": "use-new",
+    "group": "Style",
+    "summary": "Use new to get the address of a value, not a variable or a function that is only there for that.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "the value moves to the next statement, where other calls may run before it",
+    "examples": {
+      "wrong": "func defaults() Options {\n\ttimeout := 30 * time.Second\n\treturn Options{Timeout: &timeout}\n}",
+      "right": "func defaults() Options {\n\treturn Options{Timeout: new(30 * time.Second)}\n}",
+      "message": "use new(30 * time.Second) instead of timeout, which is only there for its address",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive use-new",
+      "modernize newexpr"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-new"
+  },
+  {
+    "id": 99,
+    "name": "no-redundant-build-tags",
+    "group": "Style",
+    "summary": "Do not say when to build a file when go knows it from another line, the file name or go.mod.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "a line with go1.21 or older also keeps the loops of that version, where the iterations share a variable",
+    "examples": {
+      "wrong": "//go:build linux\n// +build linux\n\npackage disk",
+      "right": "//go:build linux\n\npackage disk",
+      "message": "remove this line: the //go:build line says it already",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive redundant-build-tag",
+      "modernize plusbuild"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-redundant-build-tags"
+  },
+  {
+    "id": 101,
+    "name": "no-redundant-test-main-exit",
+    "group": "Style",
+    "summary": "Do not call os.Exit with the result of m.Run: the test program does it, and after the deferred functions.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "the deferred functions of TestMain run then, which os.Exit skips",
+    "examples": {
+      "wrong": "func TestMain(m *testing.M) {\n\tstartDatabase()\n\tcode := m.Run()\n\tstopDatabase()\n\tos.Exit(code)\n}",
+      "right": "func TestMain(m *testing.M) {\n\tstartDatabase()\n\tdefer stopDatabase()\n\n\tm.Run()\n}",
+      "message": "remove os.Exit: the test program exits with the result of m.Run by itself",
+      "fix": "safe",
+      "fixed": false
+    },
+    "sameAs": [
+      "revive redundant-test-main-exit"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-redundant-test-main-exit"
+  },
+  {
+    "id": 96,
+    "name": "use-slices-concat",
+    "group": "Style",
+    "summary": "Join slices with slices.Concat instead of an append for each: it is easier to read, and allocates once.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe",
+      "unsafe"
+    ],
+    "unsafe": "slices.Concat gives nil instead of an empty slice when all the slices are empty",
+    "examples": {
+      "wrong": "func files(pkg Package) []string {\n\tnames := append([]string{}, pkg.Files...)\n\tnames = append(names, pkg.TestFiles...)\n\n\treturn names\n}",
+      "right": "func files(pkg Package) []string {\n\treturn slices.Concat(pkg.Files, pkg.TestFiles)\n}",
+      "message": "use slices.Concat instead of 2 appends"
+    },
+    "sameAs": [
+      "revive use-slices-concat"
+    ],
+    "similarTo": [
+      "modernize appendclipped"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-slices-concat"
+  },
+  {
+    "id": 97,
+    "name": "use-slices-sort",
+    "group": "Style",
+    "summary": "Sort with the package slices: it is faster than sort, and the compiler checks what it compares.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func order(names []string, users []User) {\n\tsort.Strings(names)\n\tsort.Slice(users, func(i, j int) bool {\n\t\treturn users[i].ID < users[j].ID\n\t})\n}",
+      "right": "func order(names []string, users []User) {\n\tslices.Sort(names)\n\tslices.SortFunc(users, func(a, b User) int {\n\t\treturn cmp.Compare(a.ID, b.ID)\n\t})\n}",
+      "message": "use slices.Sort instead of sort.Strings",
+      "fix": "safe",
+      "fixed": false
+    },
+    "sameAs": [
+      "revive use-slices-sort",
+      "modernize slicessort"
+    ],
+    "similarTo": [
+      "staticcheck S1032"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-slices-sort"
+  },
+  {
+    "id": 100,
+    "name": "no-redundant-format",
+    "group": "Style",
+    "summary": "Do not call a function that formats, such as fmt.Printf, for a text that has nothing to format.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      },
+      "strict": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func usage(w io.Writer) {\n\tfmt.Fprintf(w, \"usage: copy [flags] from to\\n\")\n}",
+      "right": "func usage(w io.Writer) {\n\tfmt.Fprint(w, \"usage: copy [flags] from to\\n\")\n}",
+      "message": "fmt.Fprintf has nothing to format here; use fmt.Fprint",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive unnecessary-format"
+    ],
+    "similarTo": [
+      "staticcheck S1039",
+      "perfsprint"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-redundant-format"
+  },
+  {
+    "id": 118,
+    "name": "no-padded-blocks",
+    "group": "Style",
+    "summary": "Start and end a block with code, and not with an empty line.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "wrong": "func area(width, height int) int {\n\n\treturn width * height\n\n}",
+      "right": "func area(width, height int) int {\n\treturn width * height\n}",
+      "message": "drop the empty line at the start of this block",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive empty-lines",
+      "whitespace"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-padded-blocks"
+  },
+  {
+    "id": 117,
+    "name": "no-multiline-if-init",
+    "group": "Style",
+    "summary": "Write a statement of several lines above an if, and not before its condition.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "func open(name string) error {\n\tif err := connect(Options{\n\t\tName:  name,\n\t\tRetry: true,\n\t}); err != nil {\n\t\treturn fmt.Errorf(\"open %s: %w\", name, err)\n\t}\n\n\treturn nil\n}",
+      "right": "func open(name string) error {\n\terr := connect(Options{\n\t\tName:  name,\n\t\tRetry: true,\n\t})\n\tif err != nil {\n\t\treturn fmt.Errorf(\"open %s: %w\", name, err)\n\t}\n\n\treturn nil\n}",
+      "message": "the statement before the condition takes 4 lines; write it above the if"
+    },
+    "sameAs": [
+      "revive multiline-if-init"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-multiline-if-init"
+  },
+  {
+    "id": 116,
+    "name": "no-nested-structs",
+    "group": "Style",
+    "summary": "Give the struct in a field a name, so that other code can use its type.",
+    "presets": {
+      "all": {
+        "severity": "error"
+      }
+    },
+    "default": {
+      "severity": "warn"
+    },
+    "fixes": [],
+    "examples": {
+      "wrong": "type Config struct {\n\tServer struct {\n\t\tHost string\n\t\tPort int\n\t}\n}",
+      "right": "type Config struct {\n\tServer Server\n}\n\ntype Server struct {\n\tHost string\n\tPort int\n}",
+      "message": "the struct in field \"Server\" has no name; declare a type for it"
+    },
+    "sameAs": [
+      "revive nested-structs"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/no-nested-structs"
+  },
+  {
+    "id": 120,
+    "name": "use-map-style",
+    "group": "Style",
+    "summary": "Write all empty maps the same: with make, or as a literal.",
+    "presets": {},
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "style",
+        "summary": "How to write an empty map: \"make\" for make(map[K]V), or \"literal\" for map[K]V{}.",
+        "example": "make",
+        "required": true
+      }
+    ],
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "with": {
+        "style": "make"
+      },
+      "wrong": "func count(words []string) map[string]int {\n\tcounts := map[string]int{}\n\tfor _, word := range words {\n\t\tcounts[word]++\n\t}\n\n\treturn counts\n}",
+      "right": "func count(words []string) map[string]int {\n\tcounts := make(map[string]int)\n\tfor _, word := range words {\n\t\tcounts[word]++\n\t}\n\n\treturn counts\n}",
+      "message": "use make for an empty map, not a literal",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive enforce-map-style"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-map-style"
+  },
+  {
+    "id": 121,
+    "name": "use-slice-style",
+    "group": "Style",
+    "summary": "Write all empty slices the same: with make, as a literal, or as nil.",
+    "presets": {},
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "style",
+        "summary": "How to write an empty slice: \"make\" for make([]T, 0), \"literal\" for []T{}, or \"nil\" for var list []T. The last one has no fix: a nil slice is null in JSON.",
+        "example": "literal",
+        "required": true
+      }
+    ],
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "with": {
+        "style": "literal"
+      },
+      "wrong": "func tags() []string {\n\treturn make([]string, 0)\n}",
+      "right": "func tags() []string {\n\treturn []string{}\n}",
+      "message": "use a literal for an empty slice, not make",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive enforce-slice-style"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-slice-style"
+  },
+  {
+    "id": 122,
+    "name": "use-param-type-style",
+    "group": "Style",
+    "summary": "Write the type of parameters that share it the same everywhere: once, or after each name.",
+    "presets": {},
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "style",
+        "summary": "How to write the types: \"short\" for a, b int, or \"full\" for a int, b int.",
+        "example": "short",
+        "required": true
+      }
+    ],
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "with": {
+        "style": "short"
+      },
+      "wrong": "func resize(width int, height int) error",
+      "right": "func resize(width, height int) error",
+      "message": "parameters \"width\" and \"height\" have the same type; write it once, after the last name",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive enforce-repeated-arg-type-style",
+      "gocritic paramTypeCombine"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-param-type-style"
+  },
+  {
+    "id": 123,
+    "name": "use-result-type-style",
+    "group": "Style",
+    "summary": "Write the type of results that share it the same everywhere: once, or after each name.",
+    "presets": {},
+    "default": {
+      "severity": "warn"
+    },
+    "settings": [
+      {
+        "key": "style",
+        "summary": "How to write the types: \"short\" for a, b int, or \"full\" for a int, b int.",
+        "example": "short",
+        "required": true
+      }
+    ],
+    "fixes": [
+      "safe"
+    ],
+    "examples": {
+      "with": {
+        "style": "short"
+      },
+      "wrong": "func bounds() (low int, high int)",
+      "right": "func bounds() (low, high int)",
+      "message": "results \"low\" and \"high\" have the same type; write it once, after the last name",
+      "fix": "safe",
+      "fixed": true
+    },
+    "sameAs": [
+      "revive enforce-repeated-arg-type-style",
+      "gocritic paramTypeCombine"
+    ],
+    "docs": "https://serenity-website-amber.vercel.app/docs/rules/use-result-type-style"
   },
   {
     "id": 28,
