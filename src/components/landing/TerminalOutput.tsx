@@ -12,7 +12,7 @@ const parts: { key: Part; name: string; detail: string }[] = [
   { key: "place", name: "Where is it?", detail: "File, line and column. Most terminals open it in one click." },
   { key: "frame", name: "What does it look like?", detail: "Your own code, with a marker on the exact spot." },
   { key: "hint", name: "What do I do?", detail: "A plain sentence that names your function and variable." },
-  { key: "summary", name: "What’s next?", detail: "A total, plus the flag that fixes the rest." },
+  { key: "summary", name: "What’s next?", detail: "A total, plus the command that fixes the rest." },
 ];
 
 // Real output of `serenity check ./storage ./users` with the recommended preset.
@@ -42,7 +42,9 @@ const output: Line[] = [
   { part: "hint", text: [['  provide slice capacity when initializing "rows" in function "ExportRows"']] },
   { text: [[""]] },
   { text: [["──────────────────", "dim"]] },
-  { part: "summary", text: [["2 issues found (1 error and 1 warning), 1 issue is fixable. Use --write to apply automatic fixes.", "yellow"]] },
+  { part: "summary", text: [["fail", "red"], ["  2 issues found (1 error and 1 warning)"]] },
+  { text: [[""]] },
+  { part: "summary", text: [["  fix      ", "dim"], ["serenity check ./storage ./users --write"], [" • 1 issue", "dim"]] },
 ];
 
 export default function TerminalOutput() {
