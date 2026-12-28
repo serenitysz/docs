@@ -2,7 +2,9 @@ import facts from "../../data/rules.json";
 
 type Severity = "error" | "warn" | "info";
 /** What a preset or a config sets for a rule. */
-export type Settings = { severity: Severity; max?: number; pattern?: string };
+export type Settings = {
+  severity: Severity; max?: number; pattern?: string; allow?: number[]; packages?: string[] | Record<string, string>;
+};
 
 /** What only the docs say about a rule. */
 type Notes = {
@@ -28,10 +30,13 @@ type Facts = {
   /** What the rule has when a config only turns it on. */
   default: Settings;
   /** The setting that only this rule has. */
-  setting?: { key: "max" | "pattern" | "packages"; summary: string };
+  setting?: { key: Exclude<keyof Settings, "severity">; summary: string };
   fixes: string[];
   /** Why some of its fixes are unsafe. */
   unsafe?: string;
+  /** What does the same in golangci-lint and Revive, such as "funlen" and "revive function-length", and what is only close. */
+  sameAs?: string[];
+  similarTo?: string[];
 };
 
 export type Rule = Facts & Notes & { fix: "Safe fix" | "Unsafe fix" | "Manual" };
@@ -68,11 +73,12 @@ const notes: Record<string, Notes> = {
     before: 'import . "strings"\n\nupper := ToUpper(name)', after: 'import "strings"\n\nupper := strings.ToUpper(name)' },
   "no-restricted-imports": {
     checks: [
-      "Import paths that exactly match an entry in `packages`.",
-      "Matching is exact: `log` blocks `log` but not `log/slog`.",
+      "Imports of the packages in `packages`. `log` is only that package, and not `log/slog`. `log/...` is `log` and all the packages below it, as in a Go command.",
+      "`packages` is an object that says what to use instead of each package, or a list without that, such as `[\"log\", \"io/ioutil\"]`.",
+      "When several entries match an import, the hint is that of the closest one: `log/slog` before `log/...`.",
       "Without `packages`, the rule has nothing to check. That is a configuration error (exit code `2`).",
     ],
-    message: 'package "log" is disallowed by configuration',
+    message: 'package "log" is not allowed: use log/slog',
     before: 'import "log"\n\nlog.Printf("user %d", id)', after: 'import "log/slog"\n\nslog.Info("user", "id", id)' },
   "no-redundant-import-alias": {
     checks: ["Imports whose alias equals the last element of the path, such as `http \"net/http\"`.",
@@ -101,13 +107,16 @@ const notes: Record<string, Notes> = {
     message: 'parameter "ctx" in function "Load" has type context.Context and must be the first parameter',
     before: "func Load(id int, ctx context.Context) error", after: "func Load(ctx context.Context, id int) error" },
   "no-bare-returns": {
-    checks: ["A `return` without values in a function or function literal that has named results."],
+    checks: [
+      "A `return` without values in a function or function literal that has named results.",
+      "With `max`, functions of up to that many lines can have them, counted from `func` to the closing brace. A function literal has its own lines.",
+    ],
     message: 'avoid bare returns in function "split"',
     before: "func split(n int) (a, b int) {\n\ta = n / 2\n\tb = n - a\n\treturn\n}", after: "func split(n int) (a, b int) {\n\ta = n / 2\n\tb = n - a\n\treturn a, b\n}" },
   "no-magic-numbers": {
     checks: [
       "Integer and floating-point literals other than `0` and `1`, in any spelling: `1.0` and `0x00` are skipped too.",
-      "Values in `const` declarations are skipped, since naming the number is the fix.",
+      "Values in `const` declarations are skipped, since naming the number is the fix. So are the numbers in `allow`, however they are written: `100` also allows `1e2` and `0x64`.",
       "Arguments to `strconv` functions, such as the base in `strconv.FormatInt(n, 10)`, are skipped, and so are file permissions passed to `os.WriteFile`, `os.Mkdir`, `os.MkdirAll`, `os.Chmod`, `os.OpenFile`, `os.FileMode` and `fs.FileMode`.",
       "Array sizes, indexes and test files are checked. To leave tests out, turn the rule off [for them](/docs/configuration#overrides).",
     ],
@@ -238,13 +247,19 @@ export const rules: Rule[] = (facts as Facts[]).filter(rule => rule.default).map
   return { ...rule, ...notes[rule.name], fix };
 });
 
-/** What turns a rule on in a config. */
-export const ruleSettings = ({ setting, default: set }: Rule, severity = set.severity) => !setting ? severity
-  : { severity, [setting.key]: setting.key === "packages" ? ["log"] : set[setting.key] };
+/** Values to show for the settings that have no default. A rule can go without `max` or `allow`. */
+const samples: Partial<Settings> = { packages: { log: "use log/slog" }, max: 30, allow: [10, 100] };
+
+/** What turns a rule on in a config, with only the settings that it needs or with all of them. */
+export const ruleSettings = ({ setting, default: set }: Rule, severity = set.severity, all = false) => {
+  const key = setting?.key;
+  const value = key && (set[key] ?? (all || key === "packages" ? samples[key] : undefined));
+  return value === undefined ? severity : { severity, [key!]: value };
+};
 
 /** A config as people write it: what a rule has goes on one line. */
 export const json = (config: object) => JSON.stringify(config, null, 2)
-  .replace(/\{\s+"severity"[^}]+\}/g, rule => rule.replace(/\s*\n\s*/g, " ").replace(/\[ | \]/g, bracket => bracket.trim()));
+  .replace(/\{\s+"severity"(?:[^{}]|\{[^{}]*\})+\}/g, rule => rule.replace(/\s*\n\s*/g, " ").replace(/\[ | \]/g, bracket => bracket.trim()));
 
 export const groups = [...new Set(rules.map(rule => rule.group))];
 export const groupId = (group: string) => group.toLowerCase().replace(" ", "-");

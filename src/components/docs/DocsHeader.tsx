@@ -11,7 +11,7 @@ type Result = { title: string; context: string; url: string; text: string; code?
 
 const results: Result[] = allPages.flatMap(page => page.rule
   ? [{ title: page.title, context: "Rule " + page.rule.id, url: page.path, code: true,
-      text: [page.rule.summary, page.rule.fix].join(" ") }]
+      text: [page.rule.summary, page.rule.fix, page.rule.sameAs, page.rule.similarTo].join(" ") }]
   : [
       { title: page.title, context: page.group, url: page.path, text: page.intro },
       ...page.sections.map(s => ({ title: s.title, context: page.title, url: page.path + "#" + s.id, text: JSON.stringify(s.blocks) })),

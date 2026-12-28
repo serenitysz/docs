@@ -40,6 +40,15 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
         "Show the configuration diff and validation result. " + report,
         config.filename + "\n```" + config.filename.split(".").pop() + "\n" + config.output + "\n```",
       ].join("\n\n");
+    case "/docs/migrate":
+      return [
+        "Migrate this Go module from Revive or golangci-lint to Serenity. Find the config of the other linter, inspect git status and preserve existing work.",
+        "Run serenity migrate --dry-run -f json first. In the document, rules has what does the same here, differences what is not the same, unmatched what Serenity has no rule for, and similar what --similar would add. Explain what matters for this project, then run serenity migrate. It creates serenity.json and leaves the other config as it is.",
+        "Compare serenity check -f json --max-issues 0 ./... with the other linter: golangci-lint needs --max-issues-per-linter 0 --max-same-issues 0 to show everything. Explain each group of issues that only one of them reports.",
+        "Then run serenity migrate --comments, which edits the //nolint and //revive:disable comments in Go files. Review the git diff and list the comments.left of its JSON output. Run it a second time to confirm that nothing else changes.",
+        "Show, as a diff to approve, the config of the other linter without what Serenity does now. Do not edit that config or the CI, and do not push.",
+        report,
+      ].join("\n\n");
     case "/docs/fixes":
       return [
         "Apply only safe Serenity fixes in the current Go module. Inspect git status and preserve existing work. Skip files with unrelated edits if you cannot isolate the changes.",

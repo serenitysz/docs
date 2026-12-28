@@ -10,7 +10,7 @@ const icons = { "Safe fix": Sparkles, "Unsafe fix": ShieldAlert, "Manual": Hand 
 export function matches(rule: Rule, { query, fix }: RuleFilter) {
   if (fix !== "all" && rule.fix !== fix) return false;
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const text = [rule.name, rule.group, String(rule.id), rule.summary].join(" ").toLowerCase();
+  const text = [rule.name, rule.group, String(rule.id), rule.summary, rule.sameAs, rule.similarTo].join(" ").toLowerCase();
   return terms.every(term => text.includes(term));
 }
 
