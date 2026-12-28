@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import DocsHeader from "./DocsHeader";
 import DocsSidebar from "./DocsSidebar";
 import DocPage from "./DocPage";
-import { matches, type RuleFilter } from "./RulesTable";
+import { matches, noFilter } from "./ruleFilter";
 import NotFound from "@/pages/NotFound";
 import { findPage, pages, rulePages, type Page } from "@/pages/docs/content";
 import { markdownPath } from "@/pages/docs/markdown";
@@ -68,8 +68,8 @@ function useSystemTheme() {
 
 function Document({ page }: { page: Page }) {
   const { hash, key } = useLocation();
-  const [filter, setFilter] = useState<RuleFilter>({ query: "", fix: "all" });
-  const filtering = page.path === "/docs/rules" && (filter.query.trim() !== "" || filter.fix !== "all");
+  const [filter, setFilter] = useState(noFilter);
+  const filtering = page.path === "/docs/rules" && (filter.query.trim() !== "" || filter.fix !== "all" || filter.preset !== "any");
   const sections = useMemo(() => !filtering ? page.sections : page.sections
     .map(s => ({ ...s, blocks: s.blocks.map(b => typeof b === "object" && "rules" in b ? { rules: b.rules.filter(r => matches(r, filter)) } : b) }))
     .filter(s => s.blocks.some(b => typeof b === "object" && "rules" in b && b.rules.length)), [filtering, filter, page]);
@@ -84,7 +84,7 @@ function Document({ page }: { page: Page }) {
     return () => alternate.remove();
   }, [page]);
 
-  useEffect(() => setFilter({ query: "", fix: "all" }), [page]);
+  useEffect(() => setFilter(noFilter), [page]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {

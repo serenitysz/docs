@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { pages, repository, rulePages, type Page } from "@/pages/docs/content";
+import { groups } from "@/pages/docs/rules";
 
 export default function DocsSidebar({ current, close }: { current: Page; close?: () => void }) {
   const inRules = current.path.startsWith("/docs/rules");
@@ -17,15 +18,22 @@ export default function DocsSidebar({ current, close }: { current: Page; close?:
                   {page.path === "/docs/rules" && <small>{rulePages.length}</small>}
                 </Link>
                 {page.path === "/docs/rules" && inRules && (
-                  <ul className="doc-subnav">
-                    {rulePages.map(rule => (
-                      <li key={rule.path}>
-                        <Link to={rule.path} onClick={close} aria-current={current === rule ? "page" : undefined}>
-                          <span>{rule.title}</span>
-                        </Link>
-                      </li>
+                  <div className="doc-subnav">
+                    {groups.map(group => (
+                      <details key={group} open={current.rule?.group === group}>
+                        <summary><ChevronRight aria-hidden />{group}</summary>
+                        <ul>
+                          {rulePages.filter(page => page.rule!.group === group).map(rule => (
+                            <li key={rule.path}>
+                              <Link to={rule.path} onClick={close} aria-current={current === rule ? "page" : undefined}>
+                                <span>{rule.title}</span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
                     ))}
-                  </ul>
+                  </div>
                 )}
               </li>
             ))}

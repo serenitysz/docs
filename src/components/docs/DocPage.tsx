@@ -3,11 +3,12 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, CircleCheck, CircleX, Info, Link2 
 import CodeBlock from "./CodeBlock";
 import ConfigGenerator from "./ConfigGenerator";
 import AgentMenu from "./AgentMenu";
-import RulesTable, { FixLabel, RuleFilters, type RuleFilter } from "./RulesTable";
+import RulesTable, { FixLabel, RuleFilters } from "./RulesTable";
+import { noFilter, type RuleFilter } from "./ruleFilter";
 import { useConfig } from "./useConfig";
 import { pagePrompt } from "@/pages/docs/prompts";
 import { equivalents, pages, presetText, rulePages, type Block, type Page } from "@/pages/docs/content";
-import { fixes, groupId, type Rule } from "@/pages/docs/rules";
+import { fixes, groupId, revised, type Rule } from "@/pages/docs/rules";
 
 function Inline({ text }: { text: string }) {
   return <>{text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
@@ -27,11 +28,9 @@ function Inline({ text }: { text: string }) {
   })}</>;
 }
 
-const afterCaption = { "Safe fix": "After --write", "Unsafe fix": "After --write --unsafe", Manual: "Revised" };
-
 // Side by side only when both snippets fit half the column.
-const pairable = (rule: Rule) =>
-  Math.max(...(rule.before + "\n" + rule.after).split("\n").map(line => line.length)) <= 42;
+const pairable = ({ examples: { wrong, right } }: Rule) =>
+  Math.max(...(wrong + "\n" + right).split("\n").map(line => line.length)) <= 42;
 
 function Content({ block, generator, query }: { block: Block; generator: JSX.Element; query: string }) {
   if (typeof block === "string") return <p><Inline text={block} /></p>;
@@ -41,8 +40,8 @@ function Content({ block, generator, query }: { block: Block; generator: JSX.Ele
   if ("rules" in block) return <RulesTable list={block.rules} query={query} />;
   if ("compare" in block) return (
     <div className={pairable(block.compare) ? "doc-compare is-pair" : "doc-compare"}>
-      <CodeBlock language="go" code={block.compare.before} caption={<><CircleX className="doc-bad" aria-hidden />Flagged</>} />
-      <CodeBlock language="go" code={block.compare.after} caption={<><CircleCheck className="doc-good" aria-hidden />{afterCaption[block.compare.fix]}</>} />
+      <CodeBlock language="go" code={block.compare.examples.wrong} caption={<><CircleX className="doc-bad" aria-hidden />Flagged</>} />
+      <CodeBlock language="go" code={block.compare.examples.right} caption={<><CircleCheck className="doc-good" aria-hidden />{revised(block.compare)}</>} />
     </div>
   );
   if ("table" in block) return (
@@ -107,8 +106,8 @@ export default function DocPage({ page, sections, filter, onFilter, outline }: {
       <article className="doc-body">
         {rulesIndex && sections.length === 0 && (
           <p className="doc-empty" role="status">
-            No rule matches “{filter.query || filter.fix}”.{" "}
-            <button type="button" onClick={() => onFilter({ query: "", fix: "all" })}>Clear filters</button>
+            No rule matches{filter.query.trim() ? <> “{filter.query.trim()}”</> : " these filters"}.{" "}
+            <button type="button" onClick={() => onFilter(noFilter)}>Clear filters</button>
           </p>
         )}
         {sections.map(({ id, title, blocks, step }) => (

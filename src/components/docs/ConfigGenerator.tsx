@@ -1,7 +1,7 @@
 import { ChevronRight, Download } from "lucide-react";
-import { groups, rules } from "@/pages/docs/rules";
+import { groups, presets, rules, title } from "@/pages/docs/rules";
 import CodeBlock from "./CodeBlock";
-import type { Preset, useConfig } from "./useConfig";
+import type { Start, useConfig } from "./useConfig";
 
 export default function ConfigGenerator({ config }: { config: ReturnType<typeof useConfig> }) {
   const { preset, choose, selected, toggle, filename, output } = config;
@@ -9,10 +9,8 @@ export default function ConfigGenerator({ config }: { config: ReturnType<typeof 
     <div className="doc-generator">
       <label className="doc-field">
         <span>Preset</span>
-        <select value={preset} onChange={e => choose(e.target.value as Preset)}>
-          <option value="recommended">Recommended</option>
-          <option value="strict">Strict</option>
-          <option value="none">None</option>
+        <select value={preset} onChange={e => choose(e.target.value as Start)}>
+          {[...presets, "none"].map(name => <option key={name} value={name}>{title(name)}</option>)}
         </select>
       </label>
       <details className="doc-picker">
