@@ -210,26 +210,36 @@ export const pages: Page[] = [
         "`serenity config` shows every setting and rule, with the line of the config that sets it, or the preset that has it.",
         { code: `Serenity • serenity.json
 
-  linter.preset       serenity.json:4   recommended
-  files.exclude       serenity.json:14  internal/gen
-  files.maxSize       default           no limit
-  files.generated     default           skip
-  issues.max          serenity.json:15  50
-  issues.failOn       serenity.json:15  error
-  cache               default           on
+  linter.preset               serenity.json:4   recommended
+  files.exclude               serenity.json:14  internal/gen
+  files.maxSize               default           no limit
+  files.generated             default           skip
+  issues.max                  serenity.json:15  50
+  issues.failOn               serenity.json:15  error
+  git.base                    default           the default branch of origin
+  cache                       default           on
 
-  max-func-lines      serenity.json:8   error  max 60
-  max-params          serenity.json:7   warn   max 4
-  no-bare-returns     recommended       error
-  no-defer-in-loop    recommended       error
-  no-dot-imports      recommended       error
-  no-empty-structs    recommended       warn
-  use-const           serenity.json:6   off
-  use-context-first   recommended       warn
-  use-slice-capacity  recommended       warn
+  max-func-lines              serenity.json:8   error  max 60
+  max-params                  serenity.json:7   warn   max 4
+  no-atomic-assign            recommended       error
+  no-bare-returns             recommended       error
+  no-captured-results         recommended       error
+  no-defer-in-loop            recommended       error
+  no-dot-imports              recommended       error
+  no-empty-structs            recommended       warn
+  no-identical-conditions     recommended       error
+  no-identical-operands       recommended       error
+  no-recover-outside-defer    recommended       error
+  no-return-in-defer          recommended       error
+  no-sync-by-value            recommended       error
+  no-unconditional-recursion  recommended       error
+  no-value-receiver-changes   recommended       error
+  use-const                   serenity.json:6   off
+  use-context-first           recommended       warn
+  use-slice-capacity          recommended       warn
 
   *_test.go
-  max-func-lines      serenity.json:11  off`, language: "text", filename: "serenity config" },
+  max-func-lines              serenity.json:11  off`, language: "text", filename: "serenity config" },
         "Name a Go file to see the rules of that file, after the [overrides](#overrides) that cover it, or why it is not checked. `-f json` prints a `serenity.json` that says the same.",
         { code: "serenity config internal/api/user_test.go\nserenity config -f json" }),
       section("discovery", "File discovery",

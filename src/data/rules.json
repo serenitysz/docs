@@ -1408,12 +1408,15 @@
       "all": {
         "severity": "error"
       },
+      "recommended": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
     },
     "default": {
-      "severity": "warn"
+      "severity": "error"
     },
     "fixes": [],
     "examples": {
@@ -1438,12 +1441,15 @@
       "all": {
         "severity": "error"
       },
+      "recommended": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
     },
     "default": {
-      "severity": "warn"
+      "severity": "error"
     },
     "fixes": [],
     "examples": {
@@ -1536,12 +1542,15 @@
       "all": {
         "severity": "error"
       },
+      "recommended": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
     },
     "default": {
-      "severity": "warn"
+      "severity": "error"
     },
     "fixes": [],
     "examples": {
@@ -1563,12 +1572,15 @@
       "all": {
         "severity": "error"
       },
+      "recommended": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
     },
     "default": {
-      "severity": "warn"
+      "severity": "error"
     },
     "fixes": [],
     "examples": {
@@ -1590,12 +1602,15 @@
       "all": {
         "severity": "error"
       },
+      "recommended": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
     },
     "default": {
-      "severity": "warn"
+      "severity": "error"
     },
     "fixes": [],
     "examples": {
@@ -1618,12 +1633,15 @@
       "all": {
         "severity": "error"
       },
+      "recommended": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
     },
     "default": {
-      "severity": "warn"
+      "severity": "error"
     },
     "fixes": [],
     "examples": {
@@ -1704,12 +1722,15 @@
       "all": {
         "severity": "error"
       },
+      "recommended": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
     },
     "default": {
-      "severity": "warn"
+      "severity": "error"
     },
     "fixes": [
       "safe"
@@ -1736,12 +1757,15 @@
       "all": {
         "severity": "error"
       },
+      "recommended": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
     },
     "default": {
-      "severity": "warn"
+      "severity": "error"
     },
     "fixes": [],
     "examples": {
@@ -1763,12 +1787,15 @@
       "all": {
         "severity": "error"
       },
+      "recommended": {
+        "severity": "error"
+      },
       "strict": {
         "severity": "error"
       }
     },
     "default": {
-      "severity": "warn"
+      "severity": "error"
     },
     "fixes": [],
     "examples": {
