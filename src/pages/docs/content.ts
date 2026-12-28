@@ -41,7 +41,9 @@ Hint:
   provide slice capacity when initializing "totals" in function "Totals"
 
 ──────────────────
-1 issue found (1 warning), 1 issue is fixable. Use --write to apply automatic fixes.`;
+fail  1 issue found (1 warning)
+
+  fix      serenity check ./... --write • 1 issue`;
 
 const changedOutput = `Warn • use-slice-capacity (10) [fixable]
 orders.go:32:2
@@ -55,7 +57,9 @@ Hint:
   provide slice capacity when initializing "totals" in function "Totals"
 
 ──────────────────
-1 new issue found since origin/main (1 warning), 1 issue is fixable. Use --write to apply automatic fixes.`;
+fail  1 new issue found since origin/main (1 warning)
+
+  fix      serenity check --changed --write • 1 issue`;
 
 const migrateOutput = `done  created serenity.json from .golangci.yml, with 6 rules
 
@@ -362,7 +366,11 @@ hint: every key and its values: ${site}/docs/configuration#reference`, language:
           ["[fixed]", "`fixed`", "Serenity changed the file during this run."],
           ["no label", "`none`", "You fix the code yourself."],
         ]),
-        "The summary line repeats the counts, for example `1 issue is fixable with --write and 1 issue requires --write --unsafe to apply automatic fixes`."),
+        "The summary has the commands that apply them, ready to copy, and how many issues each one fixes:",
+        { code: `fail  4 issues found (4 warnings)
+
+  fix      serenity check --write • 3 issues
+  unsafe   serenity check --write --unsafe • 1 more`, language: "text", filename: "Output" }),
       section("catalog", "What each fix changes",
         grid(["Rule", "Fix", "Rewrite"], fixRows())),
       section("write", "Apply safe fixes",
@@ -479,7 +487,8 @@ hint: every key and its values: ${site}/docs/configuration#reference`, language:
           "**Location:** `file:line:column`, relative to the working directory when possible.",
           "**Frame:** the reported line with one line of context on each side. A caret marks the column. Long lines are cropped around it.",
           "**Hint:** what is wrong, with names from your code such as the function or variable.",
-          "**Summary:** the total, the count per severity, how many issues [comments suppress](/docs/suppressions) and what can be fixed. A second line says when the run stopped at its [limit](/docs/configuration#limits).",
+          "**Summary:** the total, the count per severity and how many issues [comments suppress](/docs/suppressions). It starts with `fail` when the exit code is `1`, and with `warn` or `done` when it is `0`.",
+          "**Next commands:** the ones that fix the issues, and the one that shows the rest when the run stopped at its [limit](/docs/configuration#limits).",
         )),
       section("concise", "Concise",
         "One `path:line:col: severity rule: message` line per remaining issue. Fixable issues end with `[fixable]` or `[unsafe fix]`. Fixed issues are left out. When the run stops at its [limit](/docs/configuration#limits), a line on stderr says so.",
@@ -580,8 +589,8 @@ hint: pass a Go file, a directory or a pattern such as ./...`, language: "text",
         "`--changed` reports only the issues that your branch adds, and only they make the command fail. It looks at the files as they are now, with the work that is not committed yet and the files that git does not track.",
         { code: "serenity check --changed" },
         { code: changedOutput, language: "text", filename: "Output" },
-        "The last line always names what the code was compared with. Without new issues, that line is all there is:",
-        { code: "No new issues in 5 changed files since origin/main", language: "text", filename: "Output" },
+        "The summary always names what the code was compared with. Without new issues, that line is all there is:",
+        { code: "done  no new issues in 5 changed files since origin/main", language: "text", filename: "Output" },
         "Only the packages with changes are checked, so it stays fast in a large repository."),
       section("base", "Choose what to compare with",
         "Your branch is compared with the commit where it left the default branch of `origin`, so what others added there since then does not count. `--since` takes another branch, tag or commit:",
@@ -670,23 +679,25 @@ hint: a shallow clone may lack it: run git fetch --unshallow, or set fetch-depth
         { code: "SERENITY_CACHE_DIR=.serenity-cache serenity check ./...\nserenity cache dir" }),
       section("size", "See its size",
         "Each project and config has its own index in the cache, and nothing removes the old ones on its own. `serenity cache info` shows how much there is.",
-        { code: `Directory:  /home/ana/.cache/serenity/lint-cache
-Size:       5.2 MB
-Indexes:    3 (one per project and config)
-Packages:   428
-Oldest:     2026-12-02 09:14
-Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info" },
+        { code: `Serenity cache
+
+  folder   /home/ana/.cache/serenity/lint-cache
+  size     5.2 MB • 428 packages in 3 index files
+  written  2026-12-02 09:14 • the oldest index file
+           2026-12-26 18:29 • the newest one
+
+  clean    serenity cache clean`, language: "text", filename: "serenity cache info" },
         list(
-          "`Oldest` and `Newest` are when an index was last written. A run that the cache answers in full writes nothing.",
-          "An `Outdated` line appears when there are files that this version of Serenity does not read. They count in the size.",
-          "Add `-f json` for a JSON document with `bytes`, `indexes`, `packages`, `oldest`, `newest` and `outdated`.",
+          "`written` is when an index file last changed. A run that the cache answers in full writes nothing.",
+          "An `unused` line appears when there are files that this version of Serenity does not read. They count in the size.",
+          "Add `-f json` for a JSON document with `bytes`, `indexes`, `packages`, `oldest`, `newest` and `outdated`, the unused files.",
         )),
       section("clean", "Clean it",
         "The cache only holds derived data, so you can remove it at any time. The next check analyzes the packages again.",
         { code: "serenity cache clean                  # everything\nserenity cache clean .                # the packages in this directory and below\nserenity cache clean --project ../api # the same, for another project\nserenity cache clean --dry-run        # only show what would be removed" },
         list(
           "A path and `--project` do the same: they remove the packages at or below a directory, for every config. Both can be repeated, and the directory may no longer exist.",
-          "Outdated files are only removed when you clean the whole cache, since they do not tell which packages they are for.",
+          "Unused files are only removed when you clean the whole cache, since they do not tell which packages they are for.",
           "Only files that Serenity wrote are removed, even if `SERENITY_CACHE_DIR` is a directory with other files.",
           "A path with nothing in the cache is not an error. The command says so and exits with `0`.",
           "Add `-f json` for a JSON document with `bytes`, `packages`, `dryRun` and `notCached`, the paths that had nothing in the cache.",
@@ -703,7 +714,8 @@ Newest:     2026-12-26 18:29`, language: "text", filename: "serenity cache info"
         "The rules that depend on the whole package, such as [use-const](/docs/rules/use-const), decide after its last file.",
         "The number of threads never changes the result. A run with an issue limit uses all of them too, and stops reading packages that can no longer reach the output. Output is written in order while the check runs."),
       section("memory", "Memory",
-        "A check is a short job that allocates a lot and keeps little, so `serenity check` runs Go's garbage collector less often than usual (`GOGC=200`), with a soft memory limit at half the memory available. In containers and CI that is the cgroup limit. Set `GOGC` or `GOMEMLIMIT` yourself to use your own values instead."),
+        "A check is a short job that allocates a lot and keeps little, so `serenity check` runs Go's garbage collector less often than usual. The first collection starts when the process has 32 MB plus 8 MB for each thread, up to 128 MB, and many projects are done before that. From there on, the heap can grow to three times what is in use.",
+        "On Linux and macOS there is also a soft limit at half the memory of the machine, or of the container when it has less. Set `GOGC` or `GOMEMLIMIT` yourself to use your own values instead."),
       section("large-files", "Large files",
         "[Generated files](/docs/configuration#generated) are skipped by default. Skip other large files with `--max-file-size` or `files.maxSize`, in bytes, or by name with [`files.exclude`](/docs/configuration#exclude).",
         { code: "serenity check --max-file-size 1048576 ./..." }),
@@ -749,14 +761,15 @@ store.go:20:4: warn invalid-suppression: unknown rule "no-magic-number"; did you
 store.go:31:14: warn invalid-suppression: suppression has no reason; write one after a colon: "@serenity-ignore max-params: <reason>"`, language: "text", filename: "serenity check -f concise ./..." }),
       section("list", "List them all",
         "`serenity suppressions` lists every suppression in the files that `serenity check` would read. It runs no rule, so it is fast even in a large repository.",
-        { code: `internal/codec/decode.go
-  14:4   max-func-lines    block  one case per opcode
-  14:4   no-magic-numbers  block  one case per opcode
-internal/server/server.go
-  9:15   no-magic-numbers  line   fixed wire protocol port
-  42:16  no-magic-numbers  line   (no reason)
+        { code: `  internal/codec/decode.go
+  14:4   max-func-lines (block): one case per opcode
+  14:4   no-magic-numbers (block): one case per opcode
 
-4 suppressions in 2 files, 1 without a reason`, language: "text", filename: "serenity suppressions" },
+  internal/server/server.go
+  9:15   no-magic-numbers: fixed wire protocol port
+  42:16  no-magic-numbers: no reason
+
+warn  4 suppressions in 2 files, 1 without a reason`, language: "text", filename: "serenity suppressions" },
         { code: "serenity suppressions ./internal/...\nserenity suppressions --rule no-magic-numbers\nserenity suppressions -f json | jq '.suppressions[] | select(.reason == \"\")'" },
         "In JSON, each suppression has `path`, `line`, `column`, `rule`, `scope` (`line`, `block`, `range` or `file`), `startLine`, `endLine` and `reason`, and `summary` has `total`, `files` and `withoutReason`.",
         "The summary of `serenity check` counts the issues that comments hide, as in `3 issues found (3 warnings; 8 suppressed)`."),
@@ -829,7 +842,7 @@ internal/server/server.go
       section("global-flags", "Global flags", table(["Flag", "Description"], [
         ["--no-color", "Print without ANSI colors."],
         ["--config, -c <path>", "Use this config file instead of searching for one. The file must exist."],
-        ["--verbose", "Accepted, but has no effect in this release."],
+        ["--verbose", "Print the long lists of `serenity migrate` in full. The other commands have nothing more to print."],
         ["--help, -h", "Show help for any command."],
       ])),
       section("targets", "Target paths",
