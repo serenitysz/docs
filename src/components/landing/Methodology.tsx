@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { CircleHelp } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 /** The "?" next to the benchmark. Opens on hover, and on click or tap so it works without a mouse. */
@@ -57,12 +58,12 @@ export default function Methodology() {
           <dt>Default rules</dt>
           <dd>Serenity's recommended preset, Revive's defaults and golangci-lint's default linters.</dd>
           <dt>Same rules</dt>
-          <dd>Dot imports, context as first parameter, parameter limit, magic numbers, defer in a loop, bare returns and function length. The tools count a few cases differently, so issue counts are close but not equal.</dd>
+          <dd>Revive and golangci-lint report 539 issues with the 23 rules, and 11,824 with the 90. Serenity reports 543 and 10,800, since it <Link to="/docs/migrate#differences">differs in a few cases</Link>.</dd>
           <dt>Machine and versions</dt>
-          <dd>GitHub-hosted Linux runner with 4 CPUs, Go 1.27.4, December 27, 2026. Serenity at 20536c4, Revive 1.17.1, golangci-lint 2.16.0.</dd>
+          <dd>GitHub-hosted Linux runner with 4 CPUs, Go 1.27.4, December 28, 2026. Serenity at cd7ff1a, Revive 1.17.1, golangci-lint 2.16.0.</dd>
         </dl>
         <p>
-          See the <a href="https://github.com/serenitysz/serenity/actions/runs/52152222661">original run</a> or{" "}
+          See the <a href="https://github.com/serenitysz/serenity/actions/runs/52366335271">original run</a> or{" "}
           <a href="https://github.com/serenitysz/serenity/tree/main/bench">reproduce it</a> with <code>python3 bench/compare.py</code>.
           Times change with the processor.
         </p>
