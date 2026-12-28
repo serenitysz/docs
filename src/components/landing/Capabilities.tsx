@@ -6,7 +6,7 @@ import { linters, readableTime } from "./benchmark";
 import "./race.css";
 
 // The race replays the measured "same rules, first run" times, slowed down so you can see it.
-const slowdown = 8;
+const slowdown = 2;
 
 const reasons = [
   {
@@ -42,7 +42,7 @@ export default function Capabilities() {
       <div className="story-width" data-nav-tint="#a5e2ff">
         <div className="race-intro">
           <h2 id="race-title">Faster than a <em>blink.</em></h2>
-          <p>122,000 lines of Go, checked in <strong>0.03 seconds</strong>. That is about 20× faster than golangci-lint running the same rules, so you can lint on every save, commit and push.</p>
+          <p>122,000 lines of Go, checked in <strong>0.05 seconds</strong>. That is more than 50× faster than Revive and golangci-lint running the same rules, so you can lint on every save, commit and push.</p>
         </div>
 
         <ol className="race-track" ref={track}>
@@ -64,7 +64,7 @@ export default function Capabilities() {
         </ol>
         <div className="race-foot">
           <button onClick={() => setHeat(heat + 1)}><RotateCcw aria-hidden="true" /> Race again</button>
-          <span>Same seven rules, first run, shown {slowdown}× slower.</span>
+          <span>Same 23 rules, first run, shown {slowdown}× slower.</span>
           <a href="#comparison">See the full benchmark</a>
         </div>
 

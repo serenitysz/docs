@@ -24,8 +24,13 @@ const ruleSets = [
   },
   {
     key: "same",
-    label: "Same for all",
-    note: "The seven Serenity rules that Revive also has, configured alike in all three. golangci-lint runs them through its Revive linter.",
+    label: "Same 23",
+    note: <>Revive's 23 default rules in all three. golangci-lint runs them through its Revive linter, and Serenity runs what <code>serenity migrate</code> makes of them.</>,
+  },
+  {
+    key: "all",
+    label: "Same 90",
+    note: "90 rules of Revive in all three: every one that Serenity has too, but for those that need a choice of yours.",
   },
 ] as const;
 
