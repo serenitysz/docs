@@ -35,7 +35,7 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
     case "/docs/configuration":
       return [
         `Configure Serenity for this Go module using the following ${config.filename}. Locate go.mod and inspect any existing Serenity settings before editing.`,
-        "If a config exists, preserve unrelated settings and flag conflicting values before replacing them. Avoid creating competing configs. Save the selected settings, then validate them with serenity status --config <actual-config-path>, which exits with 2 and lists every problem if the config is invalid. Run serenity config with the same --config to confirm which rules apply, then serenity check.",
+        "If a config exists, preserve unrelated settings and flag conflicting values before replacing them. Avoid creating competing configs: in a folder below another one, extend it and write only what is different. Save the selected settings, then validate them with serenity status --config <actual-config-path>, which exits with 2 and lists every problem if the config is invalid. Run serenity config with the same --config to confirm which rules apply, then serenity check.",
         review + " Leave Go source files untouched.",
         "Show the configuration diff and validation result. " + report,
         config.filename + "\n```" + config.filename.split(".").pop() + "\n" + config.output + "\n```",
@@ -81,9 +81,9 @@ export function pagePrompt(page: Page, config: { filename: string; output: strin
       return [rulesTask, review, report].join("\n\n");
     case "/docs/suppressions":
       return [
-        "Audit the @serenity-ignore comments in this Go module. Run serenity suppressions -f json ./... to list them with their scope and reason, and serenity check -f json --max-issues 0 ./... for the unused-suppression and invalid-suppression diagnostics. Identify stale, overly broad, unexplained or misplaced exceptions.",
+        "Audit the @serenity-ignore comments in this Go module. Run serenity suppressions -f json ./... to list them with their scope, reason and last day, and serenity check -f json --max-issues 0 ./... for the unused-suppression, expired-suppression and invalid-suppression diagnostics. Identify stale, overly broad, unexplained or misplaced exceptions.",
         review,
-        "Use the CLI rule name for suppressions, followed by a colon and the reason. A comment at the end of a line covers that line, one above code covers the whole declaration or statement, @serenity-ignore-start and @serenity-ignore-end cover the lines between them, and @serenity-ignore-file goes before the package declaration. Propose the narrowest justified exception or a code fix. Do not edit files or hide findings.",
+        "Use the CLI rule name for suppressions, followed by a colon and the reason. An exception that is only for a while has its last day before the colon, as in until 2027-03-01. A comment at the end of a line covers that line, one above code covers the whole declaration or statement, @serenity-ignore-start and @serenity-ignore-end cover the lines between them, and @serenity-ignore-file goes before the package declaration. Propose the narrowest justified exception or a code fix. Do not edit files or hide findings.",
         report,
       ].join("\n\n");
     case "/docs/agents":
