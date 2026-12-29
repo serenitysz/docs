@@ -2,7 +2,7 @@ import { installCommand, site, skillCommand, type Page } from "./content";
 import { ruleSettings, type Rule } from "./rules";
 
 const review = "Before checking, run serenity status to find the active configuration (it honors SERENITY_CONFIG_PATH and parent directories). Use serenity check -f json --max-issues 0 ./... so you get every issue as one JSON document on stdout; runs otherwise stop at 20 issues. A check edits files only with --write.";
-const report = "Report the commands you ran and their exit codes (0 clean, 1 issues at or above failOn, 2 usage or config error, 3 internal error). Treat parse-error diagnostics as files that were not linted. Include the rule, file and line for each finding.";
+const report = "Report the commands you ran and their exit codes (0 clean, 1 issues at or above failOn, 2 it could not run, or not in every folder, 3 a bug of Serenity). Treat parse-error diagnostics as files that were not linted. Include the rule, file and line for each finding.";
 const rulesTask = "Audit the active Serenity lint rules in this Go module. Run serenity config to see them, with the line of the config that sets each one or the preset that has it, and serenity explain -f json for what each rule does. Run serenity check -f json --max-issues 0 ./... and group findings by rule. Explain the impact and show a minimal Go revision for each group. Separate safe rewrites, manual changes and changes that may break callers. Leave source and configuration unchanged.";
 
 export function rulePrompt(rule: Rule) {
