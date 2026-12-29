@@ -875,6 +875,7 @@ store.go:31:14: warn invalid-suppression: suppression has no reason; write one a
 warn  6 suppressions in 3 files, 1 expired, 1 without a reason`, language: "text", filename: "serenity suppressions" },
         { code: "serenity suppressions ./internal/...\nserenity suppressions --rule no-magic-numbers\nserenity suppressions -f json | jq '.suppressions[] | select(.expired)'" },
         "In JSON, each suppression has `path`, `line`, `column`, `rule`, `scope` (`line`, `block`, `range` or `file`), `startLine`, `endLine`, `reason`, `until` and `expired`. `reason` and `until` are empty when the comment has none. `summary` has `total`, `files`, `withoutReason` and `expired`.",
+        "If the config of [a folder below](/docs/configuration#monorepos) has a mistake, the list has only the other folders. The command then says what is wrong, also in the `error` of the JSON, and exits with `2`.",
         "The summary of `serenity check` counts the issues that comments hide, as in `3 issues found (3 warnings; 8 suppressed)`."),
     ],
   },
