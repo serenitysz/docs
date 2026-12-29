@@ -3989,6 +3989,15 @@
     "docs": "https://serenity-website-amber.vercel.app/docs/output#special"
   },
   {
+    "id": 126,
+    "name": "expired-suppression",
+    "group": "Always on",
+    "summary": "Fix what a comment ignores once the last day that it gives is over, or write a later one.",
+    "presets": {},
+    "fixes": [],
+    "docs": "https://serenity-website-amber.vercel.app/docs/output#special"
+  },
+  {
     "id": 29,
     "name": "invalid-suppression",
     "group": "Always on",
