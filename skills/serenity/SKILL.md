@@ -70,13 +70,13 @@ Serenity reuses the results of packages that did not change, so there is no need
 
 ## Suppress an exception
 
-Prefer fixing the code. When the exception is right, write `// @serenity-ignore <rule>[, <rule>...]: <reason>`, with a reason that explains why the code is fine:
+Prefer fixing the code. When the exception is right, write `//serenity:ignore <rule>[, <rule>...]: <reason>`, with a reason that explains why the code is fine. It is a directive of Go: one line, without a space after the slashes.
 
-- At the end of a line, it covers that line: `x := 42 // @serenity-ignore no-magic-numbers: reason`.
+- At the end of a line, it covers that line: `x := 42 //serenity:ignore no-magic-numbers: reason`.
 - On its own line right above code, it covers the whole declaration or statement below.
-- `// @serenity-ignore-start <rule>: <reason>` covers up to `// @serenity-ignore-end`.
-- `// @serenity-ignore-file <rule>: <reason>` before the `package` line covers the file.
+- `//serenity:ignore-start <rule>: <reason>` covers up to `//serenity:ignore-end`.
+- `//serenity:ignore-file <rule>: <reason>` before the `package` line covers the file.
 
-When the exception is only for a while, give it a last day, before the colon: `// @serenity-ignore max-params until 2027-03-01: <reason>`. From the next day on, `expired-suppression` is an issue at the comment. Then fix the code that it hides, and do not write a later date unless the user asks for it.
+When the exception is only for a while, give it a last day, before the colon: `//serenity:ignore max-params until 2027-03-01: <reason>`. From the next day on, `expired-suppression` is an issue at the comment. Then fix the code that it hides, and do not write a later date unless the user asks for it.
 
 Use the smallest scope that fits. There is no way to turn every rule off in a comment. Rerun the check afterwards: `invalid-suppression` and `unused-suppression` say what is wrong with a comment. `serenity suppressions -f json` lists every one with its scope, reason, last day (`until`) and whether it is over (`expired`).
