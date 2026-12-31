@@ -492,7 +492,7 @@ hint: every key and its values:
         "`--comments` turns the comments that hide issues into [those of Serenity](/docs/suppressions). Use it right away, or later: with a `serenity.json` in the project, nothing else changes.",
         { code: "serenity migrate --comments\ngit diff" },
         { code: "//nolint:gosec,revive // the signature of the old API\nfunc create(name, city, street, zip, phone string) (out string) {\n\tout = strings.ToUpper(name + city + street + zip + phone)\n\n\treturn //nolint:nakedret\n}", language: "go", filename: "Before" },
-        { code: "// @serenity-ignore max-params: the signature of the old API\n//\n//nolint:gosec // the signature of the old API\nfunc create(name, city, street, zip, phone string) (out string) {\n\tout = strings.ToUpper(name + city + street + zip + phone)\n\n\treturn // @serenity-ignore no-bare-returns: migrated from golangci-lint\n}", language: "go", filename: "After" },
+        { code: "//serenity:ignore max-params: the signature of the old API\n//nolint:gosec // the signature of the old API\nfunc create(name, city, street, zip, phone string) (out string) {\n\tout = strings.ToUpper(name + city + street + zip + phone)\n\n\treturn //serenity:ignore no-bare-returns: migrated from golangci-lint\n}", language: "go", filename: "After" },
         list(
           "A comment gets the rules whose issues it hides, so it hides as much as before. `//nolint`, `//revive:disable-line`, `//revive:disable-next-line` and the ranges of `//revive:disable` all work.",
           "What Serenity has no rule for, such as `gosec`, stays in its comment, for the linter that you keep.",
@@ -661,9 +661,9 @@ hint: pass a Go file, a directory or a pattern such as ./...`, language: "text",
       section("special", "Special diagnostics",
         "Four diagnostics do not come from lint rules and cannot be configured.",
         table(["Name", "ID", "Severity", "Meaning"], [
-          ["unused-suppression", "`28`", "`warn`", "A `@serenity-ignore` comment covers no issue of its rule."],
-          ["expired-suppression", "`126`", "That of the worst issue it hides", "The [last day](/docs/suppressions#until) of a `@serenity-ignore` comment is over."],
-          ["invalid-suppression", "`29`", "`warn`", "A `@serenity-ignore` comment has [a mistake](/docs/suppressions#mistakes), such as an unknown rule or no reason."],
+          ["unused-suppression", "`28`", "`warn`", "A `//serenity:ignore` comment covers no issue of its rule."],
+          ["expired-suppression", "`126`", "That of the worst issue it hides", "The [last day](/docs/suppressions#until) of a `//serenity:ignore` comment is over."],
+          ["invalid-suppression", "`29`", "`warn`", "A `//serenity:ignore` comment has [a mistake](/docs/suppressions#mistakes), such as an unknown rule, no reason or a space after the slashes."],
           ["parse-error", "`30`", "`error`", "The file has a syntax error and was not linted."],
         ])),
     ],
@@ -813,64 +813,66 @@ hint: a shallow clone may lack it: run git fetch --unshallow, or set fetch-depth
     intro: "Document an exception while keeping the rule active elsewhere.",
     sections: [
       section("inline", "Ignore a line",
-        "Write `@serenity-ignore`, the rule's name and, after a colon, the reason. At the end of a line, the comment covers that line.",
-        { code: "listen(8080) // @serenity-ignore no-magic-numbers: fixed wire protocol port", language: "go" }),
+        "Write `//serenity:ignore`, the rule's name and, after a colon, the reason. At the end of a line, the comment covers that line.",
+        { code: "listen(8080) //serenity:ignore no-magic-numbers: fixed wire protocol port", language: "go" }),
       section("block", "Ignore a block",
         "On a line of its own, the comment covers the whole declaration, statement or element below it: a function with its body, an `if` with its `else`, a `case`, a field of a struct.",
-        { code: "// @serenity-ignore max-func-lines, no-magic-numbers: one case per opcode\nfunc decode(op byte) int {\n\t// ...\n}\n\nfunc retry() {\n\t// @serenity-ignore no-magic-numbers: retry budget agreed with the API team\n\tfor i := 0; i < 5; i++ {\n\t\ttime.Sleep(200 * time.Millisecond)\n\t}\n}", language: "go" },
-        "The comment can be among the lines of a function's documentation. A blank line below it separates it from the code, so it covers nothing and Serenity says so."),
+        { code: "//serenity:ignore max-func-lines, no-magic-numbers: one case per opcode\nfunc decode(op byte) int {\n\t// ...\n}\n\nfunc retry() {\n\t//serenity:ignore no-magic-numbers: retry budget agreed with the API team\n\tfor i := 0; i < 5; i++ {\n\t\ttime.Sleep(200 * time.Millisecond)\n\t}\n}", language: "go" },
+        "In the documentation of a function, `gofmt` moves the comment to the end. Wherever it is, it covers the documentation too. A blank line below it separates it from the code, so it covers nothing and Serenity says so."),
       section("range", "Ignore a range",
-        "`@serenity-ignore-start` covers everything up to `@serenity-ignore-end`. Use it for neighbors that are not one block, such as a list of declarations.",
-        { code: "// @serenity-ignore-start no-magic-numbers: tables from RFC 1951\nvar lengths = []int{3, 4, 5, 6, 7, 8, 9, 10}\nvar extra = []int{0, 0, 0, 0, 1, 1, 2, 2}\n// @serenity-ignore-end", language: "go" },
-        "An end closes the last start that is still open. To close one rule of several, name it: `// @serenity-ignore-end no-magic-numbers`."),
+        "`//serenity:ignore-start` covers everything up to `//serenity:ignore-end`. Use it for neighbors that are not one block, such as a list of declarations.",
+        { code: "//serenity:ignore-start no-magic-numbers: tables from RFC 1951\nvar lengths = []int{3, 4, 5, 6, 7, 8, 9, 10}\nvar extra = []int{0, 0, 0, 0, 1, 1, 2, 2}\n//serenity:ignore-end", language: "go" },
+        "An end closes the last start that is still open. To close one rule of several, name it: `//serenity:ignore-end no-magic-numbers`."),
       section("whole-file", "Ignore a file",
-        "`@serenity-ignore-file` covers every line in the file. Put it before the `package` declaration.",
-        { code: '// @serenity-ignore-file no-dot-imports: test DSL\npackage example_test\n\nimport . "example.org/testdsl"', language: "go" },
+        "`//serenity:ignore-file` covers every line in the file. Put it before the `package` declaration.",
+        { code: '//serenity:ignore-file no-dot-imports: test DSL\npackage example_test\n\nimport . "example.org/testdsl"', language: "go" },
         "There is no comment that turns every rule off. To leave a file out, list it in [`files.exclude`](/docs/configuration#exclude)."),
       section("until", "Ignore until a day",
         "What is only for a while can have a last day. Write `until` and the date before the colon, in any of the comments above:",
-        { code: "// @serenity-ignore max-params until 2027-03-01: the next version takes a struct\nfunc Charge(customer, plan, coupon, currency string, units, tax int) float64 {\n\t// ...\n}", language: "go" },
+        { code: "//serenity:ignore max-params until 2027-03-01: the next version takes a struct\nfunc Charge(customer, plan, coupon, currency string, units, tax int) float64 {\n\t// ...\n}", language: "go" },
         "The comment is for that day too, in UTC, so that your machine and CI agree. From the next one on, there is an issue at the comment, as severe as what it hides:",
-        { code: "billing/prices.go:6:4: error expired-suppression: suppression was only until 2027-03-01; fix what it hides, or write a later date", language: "text", filename: "serenity check -f concise" },
+        { code: "billing/prices.go:6:1: error expired-suppression: suppression was only until 2027-03-01; fix what it hides, or write a later date", language: "text", filename: "serenity check -f concise" },
         list(
           "It is one issue for each comment. What the comment hides stays hidden.",
           "With [`--changed`](/docs/changes), only a comment that your branch adds is reported. The others are in a check of the whole project.",
         )),
       section("syntax", "Syntax",
-        { code: "// @serenity-ignore <rule>[, <rule>...][ until <YYYY-MM-DD>]: <reason>", language: "text", filename: "Comment" },
+        { code: "//serenity:ignore <rule>[, <rule>...][ until <YYYY-MM-DD>]: <reason>", language: "text", filename: "Comment" },
         list(
           "Use the name of the rule, as in the output and in the config.",
           "Separate several rules with commas. Serenity checks each one on its own.",
           "The reason tells reviewers why the exception exists. A comment without one still works, but Serenity asks for it.",
-          "Comments can be stacked, one per line, and block comments (`/* ... */`) work too.",
+          "All of it goes in one line, also a long reason. For several reasons, stack several comments.",
           "`--write` leaves suppressed code untouched.",
           "`serenity migrate --comments` turns `//nolint` and `//revive:disable` comments [into these](/docs/migrate#comments).",
-        )),
+        ),
+        "The comments are [directives](https://go.dev/doc/comment#directives) of Go, as `//go:generate` is: there is no space after the slashes, and `go doc` does not take them for documentation. It only shows them where it prints code, as it does for the fields of a struct and their comments.",
+        "In another form, such as `// serenity:ignore`, with a space, or in `/* ... */`, a comment still works, but it is text for Go. Serenity says so, and `serenity check --write` makes a directive of it when all of it is in one line."),
       section("mistakes", "Mistakes and stale comments",
         "Serenity also checks the comments. Three diagnostics, which cannot be turned off, tell you when one does not do what it says:",
         table(["Diagnostic", "Reported when"], [
           ["unused-suppression", "The comment covers no issue of its rule. The code was fixed, or the comment is in the wrong place: remove or move it."],
           ["expired-suppression", "The [last day](#until) of the comment is over."],
-          ["invalid-suppression", "The rule does not exist, the reason is missing, the date is not a day such as `2027-03-01`, there is no code under the comment, a range has no start or no end, or `@serenity-ignore-file` comes after `package`."],
+          ["invalid-suppression", "The rule does not exist, the reason is missing, the date is not a day such as `2027-03-01`, there is no code under the comment, a range has no start or no end, `//serenity:ignore-file` comes after `package`, or the comment is [not a directive](#syntax)."],
         ]),
         { code: `store.go:12:1: warn unused-suppression: suppression for rule "no-magic-numbers" does not match any issue
-store.go:20:4: warn invalid-suppression: unknown rule "no-magic-number"; did you mean "no-magic-numbers"?
-store.go:31:14: warn invalid-suppression: suppression has no reason; write one after a colon: "@serenity-ignore max-params: <reason>"`, language: "text", filename: "serenity check -f concise ./..." }),
+store.go:20:1: warn invalid-suppression: unknown rule "no-magic-number"; did you mean "no-magic-numbers"?
+store.go:31:1: warn invalid-suppression: suppression has no reason; write one after a colon: "//serenity:ignore max-params: <reason>"`, language: "text", filename: "serenity check -f concise ./..." }),
       section("list", "List them all",
         "`serenity suppressions` lists every suppression in the files that `serenity check` would read. It runs no rule, so it is fast even in a large repository.",
         { code: `  billing/prices.go
-  3:4    no-magic-numbers (block, until 2026-12-01,
+  3:1    no-magic-numbers (block, until 2026-12-01,
          expired): legacy pricing table
-  6:4    max-params (block, until 2027-03-01): the next
+  6:1    max-params (block, until 2027-03-01): the next
          version takes a struct
 
   internal/codec/decode.go
-  14:4   max-func-lines (block): one case per opcode
-  14:4   no-magic-numbers (block): one case per opcode
+  14:1   max-func-lines (block): one case per opcode
+  14:1   no-magic-numbers (block): one case per opcode
 
   internal/server/server.go
-  9:17   no-magic-numbers: fixed wire protocol port
-  42:17  no-magic-numbers: no reason
+  9:14   no-magic-numbers: fixed wire protocol port
+  42:14  no-magic-numbers: no reason
 
 warn  6 suppressions in 3 files, 1 expired, 1 without a reason`, language: "text", filename: "serenity suppressions" },
         { code: "serenity suppressions ./internal/...\nserenity suppressions --rule no-magic-numbers\nserenity suppressions -f json | jq '.suppressions[] | select(.expired)'" },
@@ -994,7 +996,7 @@ To set it, in linter.rules of serenity.json:
 
 To ignore it, above the code or on its line:
 
-  // @serenity-ignore max-params: the reason`, language: "text", filename: "serenity explain max-params" },
+  //serenity:ignore max-params: the reason`, language: "text", filename: "serenity explain max-params" },
         "The last line of the list is a [link](/docs/output#hyperlinks) to the page of the rule. Terminals without links get the URL.",
         "The name of a rule of Revive or golangci-lint works too, when one here [does the same](/docs/migrate#rules): `serenity explain argument-limit`.",
         "Name several rules to read about each, or none to list all of them. `-f json` has everything about every rule, for scripts and agents."),
@@ -1211,8 +1213,8 @@ export const rulePages: Page[] = rules.map(rule => ({
         [key, required ? "Required" : key in rule.default ? value(rule.default[key]) : "—", summary]))] : [],
       ...rule.settings?.some(({ key }) => key === "max") ? [`A number on its own sets \`max\`: \`"${rule.name}": ${rule.default.max ?? 30}\`.`] : []),
     section("suppress", "Suppress",
-      "Keep the rule on and document one exception with the rule name. At the end of a line the comment covers that line, and above a declaration or statement it covers all of it. `@serenity-ignore-file` covers the file. `--write` never changes suppressed code. See [Suppressions](/docs/suppressions).",
-      { code: `value := compute() // @serenity-ignore ${rule.name}: explain why\n\n// @serenity-ignore-file ${rule.name}: explain why\npackage store`, language: "go" }),
+      "Keep the rule on and document one exception with the rule name. At the end of a line the comment covers that line, and above a declaration or statement it covers all of it. `//serenity:ignore-file` covers the file. `--write` never changes suppressed code. See [Suppressions](/docs/suppressions).",
+      { code: `value := compute() //serenity:ignore ${rule.name}: explain why\n\n//serenity:ignore-file ${rule.name}: explain why\npackage store`, language: "go" }),
   ],
 }));
 

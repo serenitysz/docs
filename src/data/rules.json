@@ -4001,9 +4001,11 @@
     "id": 29,
     "name": "invalid-suppression",
     "group": "Always on",
-    "summary": "Fix a comment that Serenity cannot follow: it ignores nothing, or has no reason.",
+    "summary": "Fix a comment for Serenity with a mistake: it ignores nothing, has no reason, or go doc shows it.",
     "presets": {},
-    "fixes": [],
+    "fixes": [
+      "safe"
+    ],
     "docs": "https://serenity-website-amber.vercel.app/docs/output#special"
   },
   {

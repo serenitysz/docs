@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     question: "Can I ignore a single warning?",
-    answer: <>Yes. Put a comment like <code>// @serenity-ignore no-magic-numbers: HTTP status code</code> at the end of the line, or above a function to cover all of it. The rule stays active everywhere else.</>,
+    answer: <>Yes. Put a comment like <code>//serenity:ignore no-magic-numbers: HTTP status code</code> at the end of the line, or above a function to cover all of it. The rule stays active everywhere else.</>,
   },
   {
     question: "How do I keep the first run manageable?",
